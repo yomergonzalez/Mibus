@@ -20,6 +20,7 @@
 
   // Coordenadas tomadas de las paradas más cercanas del GTFS; El Corte Inglés, aproximada.
   const POPULARES = [
+    { nombre: 'Praza das Conchiñas', detalle: 'Agra do Orzán', pos: [43.36144, -8.41956], alias: ['conchinas', 'conchillas', 'plaza de las conchinas', 'mercado', 'agra', 'orzan'] }, // pin de Yomer (28 nov)
     { nombre: 'El Corte Inglés', detalle: 'Ramón y Cajal', pos: [43.3535, -8.404], alias: ['corte ingles', 'eci', 'ramon y cajal'] },
     { nombre: 'Hospital (CHUAC)', detalle: 'As Xubias', pos: [43.3445, -8.388], alias: ['chuac', 'hospital', 'urgencias', 'xubias', 'materno'] },
     { nombre: 'Campus de Elviña', detalle: 'Universidade', pos: [43.3335, -8.41], alias: ['campus', 'elvina', 'universidad', 'universidade', 'udc', 'facultad'] },

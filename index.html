@@ -707,7 +707,7 @@ const ICON = {
 const ICON_CHEVR = '<svg class="sc" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
 // «📍 Ronda de Nelle 109 · 160 m · sentido El Corte Inglés · Ver parada ›» en la tarjeta grande: abre el mapa.
 function stopBtn(id) {
-  const q = posOf(id), me = stHere();
+  const q = posOf(id), me = cfg.temp && !cfg.origen.aqui && tab === 'ida' ? { p: cfg.origen.pos } : stHere();
   const m = q && me ? Math.round(km(me.p, q) * 1000 * RODEO / 10) * 10 : null;
   const sub = (m != null && m <= 2500 ? m + ' m · ' : '') + 'sentido ' + names(cfg).to;
   return '<button class="stpb" data-map="' + id + '" aria-haspopup="dialog"><span class="pi">' + ICON.pin + '</span><span><b>' + esc(stopName(id)) + '</b><small>' + esc(sub) + '</small></span>' +
@@ -930,11 +930,13 @@ function centre(list) {
 function km(a, b) { const dx = (a[1] - b[1]) * 111.32 * Math.cos(a[0] * Math.PI / 180), dy = (a[0] - b[0]) * 110.57; return Math.sqrt(dx * dx + dy * dy); }
 // Minutos desde donde estás hasta la parada, margen incluido; null si no hay ubicación fiable o estás lejos.
 function walkTo(id) {
-  if (!here || Date.now() - here.t > 5 * 60000 || here.acc > 100) return null;
+  // Con «Salgo de otro sitio» (destino temporal desde un punto elegido) se anda desde ese punto, no desde donde estás.
+  const fijo = cfg.temp && !cfg.origen.aqui && tab === 'ida' ? cfg.origen.pos : null;
+  if (!fijo && (!here || Date.now() - here.t > 5 * 60000 || here.acc > 100)) return null;
   const q = posOf(id); if (!q) return null;
-  const m = km(here.p, q) * 1000;
+  const m = km(fijo || here.p, q) * 1000;
   if (m > 2000) return null;
-  if (m < Math.max(60, here.acc)) return 0; // ya estás en la parada (dentro del error del GPS): sin margen
+  if (m < Math.max(60, fijo ? 0 : here.acc)) return 0; // ya estás en la parada (dentro del error del GPS): sin margen
   return Math.ceil(m * RODEO / ANDAR_M_MIN) + margen();
 }
 function autoTab() {
@@ -1893,7 +1895,7 @@ function hBody() {
     H.rec = store.recent.filter((r) => r && r.pos && !todos.some((x) => km(x.pos, r.pos) < 0.15) && !(yo && km(yo, r.pos) <= CERCA_DESTINO_KM)).slice(0, 4);
     if (H.rec.length) h += '<div class="lab">Recientes</div><div class="lst">' + H.rec.map((r, i) => '<button class="hrow" data-r="' + i + '"><span class="hi">' + IC_CLOCK + '</span><span class="ht"><b>' + esc(r.nombre) + '</b><small>' + esc(cuando(r.at)) + '</small></span></button>').join('') + '</div>';
   }
-  H.pop = LIB ? LIB.B.populares('').filter((r) => !todos.some((x) => km(x.pos, r.pos) < 0.15)) : [];
+  H.pop = LIB ? LIB.B.populares('').filter((r) => !todos.some((x) => km(x.pos, r.pos) < 0.05)) : [];
   if (H.pop.length) h += '<div class="lab">Sugeridos</div><div class="grid2">' + H.pop.map((r, i) => '<button class="pop" data-p="' + i + '"><b>' + esc(r.nombre) + '</b><small>' + esc(r.detalle) + '</small></button>').join('') + '</div>';
   else if (!LIB) h += '<p class="note">Cargando sitios…</p>';
   box.innerHTML = h;
@@ -1936,7 +1938,7 @@ async function goTo(d, anyway) {
     const vta = km(o.pos, b) <= CERCA_INICIO_KM && km(d.pos, a) <= CERCA_DESTINO_KM;
     if (ida || vta) { addRecent(d); closeHome(); setTrip(t.id, ida ? 'ida' : 'vuelta'); window.scrollTo(0, 0); return; }
   }
-  if (km(o.pos, d.pos) <= 0.15) { H.msg = { t: 'Ya estás en ' + d.nombre }; hBody(); return; }
+  if (km(o.pos, d.pos) <= 0.06) { H.msg = { t: 'Ya estás en ' + d.nombre }; hBody(); return; }
   H.busy = d.nombre; H.msg = null; hBody();
   try { await ensureLibs(); } catch (e) { H.busy = ''; H.msg = { t: 'No se pudieron cargar las paradas', s: 'Comprueba la conexión y vuelve a intentarlo.' }; hBody(); return; }
   H.busy = '';
@@ -1945,6 +1947,9 @@ async function goTo(d, anyway) {
   addRecent(d);
   const ida = chosenStops(pl.ida);
   if (!ida.length) { H.msg = sinBus(pl, d); hBody(); $('home').scrollTop = 0; return; }
+  // Las opciones con cambio no miran si andando llegas antes (p. ej. casa → Praza das Conchiñas, a una calle).
+  const best = Math.min.apply(null, pl.opts.map((x) => x.best.total));
+  if (!anyway && pl.walkMin <= best) { H.msg = { t: 'Mejor andando', s: 'Está a ' + wDist(pl.walkM) + ', unos ' + pl.walkMin + ' min a pie. En bus tardarías lo mismo o más.', anyway: d }; hBody(); $('home').scrollTop = 0; return; }
   cfg = { id: 'aqui', temp: true, origen: { nombre: o.nombre, pos: o.pos, aqui: !!o.aqui, cerca: o.cerca || '' }, destino: d, ida, vuelta: chosenStops(pl.vta) };
   tab = 'ida'; manual = true; byLoc = false; filt = null; manualFilt = false; nearId = null; H.origen = null;
   closeHome(); save(); render(); refresh(); window.scrollTo(0, 0);
