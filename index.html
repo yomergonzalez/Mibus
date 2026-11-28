@@ -319,7 +319,52 @@ body.editing .add{display:grid}
 footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
 :focus-visible{outline:3px solid #ffb400;outline-offset:2px}
 @media (prefers-reduced-motion:no-preference){.min.now{animation:p 1.4s ease-in-out infinite}@keyframes p{50%{opacity:.45}}}
+#splash{position:fixed;inset:0;z-index:9999;background:#0f2a44;overflow:hidden;transition:opacity .35s ease,visibility .35s}
+#splash.out{opacity:0;visibility:hidden;pointer-events:none}
+#splash .stg{position:absolute;left:50%;top:50%;width:390px;height:844px;transform:translate(-50%,-50%) scale(var(--k,1))}
+#splash svg :not(g){transform-box:fill-box;transform-origin:center}
+#splash .mv{position:absolute;top:0;left:0;offset-path:path('M -30 720 C 60 720 90 610 170 600 C 260 590 330 520 300 440 C 275 370 250 300 195 300');offset-rotate:0deg;offset-anchor:center}
+#splash .st{width:10px;height:10px;border-radius:50%;background:#0f2a44;border:3px solid #4a6580;animation:sp-hit .25s var(--d) both,sp-fade .2s .85s both}
+#splash .bus{width:20px;height:20px;border-radius:50%;background:#2bd47d;box-shadow:0 0 0 7px rgba(43,212,125,.25);animation:sp-go .6s .1s cubic-bezier(.37,0,.63,1) both,sp-pop .3s .7s ease-out both}
+#splash .trk{animation:sp-fade .2s .85s both}#splash .done{animation:sp-draw .6s .1s cubic-bezier(.37,0,.63,1) both,sp-fade .2s .85s both}
+#splash .ring{animation:sp-draw .35s .72s cubic-bezier(.65,0,.35,1) both}#splash .pole{transform-origin:top;animation:sp-pole .25s .85s cubic-bezier(.2,.8,.2,1) both}
+#splash .halo{animation:sp-halo .25s .95s ease-out both}#splash .pl{opacity:0;animation:sp-pulse 1s 1s cubic-bezier(.1,.6,.3,1) infinite}#splash .p2{animation-delay:1.45s}
+#splash .txt{position:absolute;left:0;right:0;top:412px;display:flex;flex-direction:column;align-items:center;gap:12px}
+#splash .word{margin:0;font:700 46px/1 'DM Sans',Figtree,sans-serif;letter-spacing:-.03em;color:#fff;animation:sp-up .35s .95s cubic-bezier(.2,.8,.2,1) both}
+#splash .tag{margin:0;font:500 17px Figtree,system-ui,sans-serif;color:#a9bdd1;animation:sp-up .35s 1.07s cubic-bezier(.2,.8,.2,1) both}
+#splash .load{position:absolute;left:0;right:0;bottom:76px;display:flex;flex-direction:column;align-items:center;gap:14px;animation:sp-in .3s 1.6s both}
+#splash .load i{display:block;width:112px;height:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}
+#splash .load b{display:block;width:40%;height:100%;border-radius:2px;background:#2bd47d;animation:sp-bar 1.3s cubic-bezier(.45,0,.55,1) infinite}
+#splash .load span{font:500 13px Figtree,system-ui,sans-serif;color:#8fa6bd}
+@keyframes sp-go{from{offset-distance:0%}to{offset-distance:100%}}@keyframes sp-pop{0%{transform:scale(1)}40%{transform:scale(1.45);box-shadow:0 0 0 7px rgba(43,212,125,.25)}100%{transform:scale(1.12);box-shadow:0 0 0 0 rgba(43,212,125,0)}}
+@keyframes sp-hit{0%{border-color:#4a6580;transform:scale(1)}40%{border-color:#2bd47d;transform:scale(1.4)}100%{border-color:#2bd47d;transform:scale(1)}}
+@keyframes sp-fade{to{opacity:0}}@keyframes sp-in{from{opacity:0}}@keyframes sp-draw{from{stroke-dashoffset:1.01;opacity:0}1%{opacity:1}to{stroke-dashoffset:0;opacity:1}}
+@keyframes sp-pole{from{transform:scaleY(0)}}@keyframes sp-halo{from{opacity:0;transform:scale(.5)}to{opacity:.45}}
+@keyframes sp-pulse{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(3.2)}}@keyframes sp-up{from{opacity:0;transform:translateY(14px)}}
+@keyframes sp-bar{from{transform:translateX(-110%)}to{transform:translateX(260%)}}
+@media (prefers-reduced-motion:reduce){#splash *{animation:none!important}#splash .trk,#splash .done,#splash .st,#splash .pl{display:none}#splash .bus{offset-distance:100%;transform:scale(1.12);box-shadow:none}}
 </style></head><body>
+<div id="splash" aria-hidden="true"><div class="stg">
+<svg width="390" height="844" viewBox="0 0 390 844" overflow="visible" style="position:absolute;top:0;left:0">
+<path class="trk" d="M -30 720 C 60 720 90 610 170 600 C 260 590 330 520 300 440 C 275 370 250 300 195 300" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 9"/>
+<path class="done" d="M -30 720 C 60 720 90 610 170 600 C 260 590 330 520 300 440 C 275 370 250 300 195 300" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" pathLength="1" stroke-dasharray="1 2"/>
+<g transform="translate(115 236) scale(1.6)"><circle class="pl" cx="50" cy="40" r="13" fill="none" stroke="#2bd47d" stroke-width="1.4"/><circle class="pl p2" cx="50" cy="40" r="13" fill="none" stroke="#2bd47d" stroke-width="1.4"/><rect class="pole" x="45.5" y="60" width="9" height="24" rx="4.5" fill="#fff"/><circle class="ring" cx="50" cy="40" r="22" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" pathLength="1" stroke-dasharray="1 2" transform="rotate(90)"/><circle class="halo" cx="50" cy="40" r="12.5" fill="none" stroke="#2bd47d" stroke-width="2.5" opacity=".45"/></g>
+</svg>
+<i class="mv st" style="offset-distance:22%;--d:.29s"></i><i class="mv st" style="offset-distance:52%;--d:.41s"></i><i class="mv st" style="offset-distance:80%;--d:.52s"></i><i class="mv bus"></i>
+<div class="txt"><p class="word">corunauta</p><p class="tag">No hace falta saber tu parada.</p></div>
+<div class="load"><i><b></b></i><span>Buscando buses en vivo…</span></div>
+</div></div>
+<script>
+// Splash de arranque (solo al abrir en frío): se va cuando hay datos y la animación terminó (1,35 s), o a los 4 s como mucho.
+(function () {
+  var s = document.getElementById('splash'), t0 = performance.now(), gone = false;
+  var min = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1350;
+  s.style.setProperty('--k', Math.min(innerWidth / 390, innerHeight / 844, 1.3));
+  function go() { if (gone) return; gone = true; s.classList.add('out'); setTimeout(function () { s.remove(); }, 400); }
+  window.splashDone = function () { setTimeout(go, Math.max(0, min - (performance.now() - t0))); };
+  setTimeout(go, 4000);
+})();
+</script>
 <header>
   <div class="top"><h1 class="brand"><svg width="30" height="30" viewBox="10 10 80 80" aria-hidden="true"><rect x="45.5" y="60" width="9" height="24" rx="4.5" fill="#fff"/><circle cx="50" cy="40" r="22" fill="none" stroke="#fff" stroke-width="9"/><circle cx="50" cy="40" r="12.5" fill="none" stroke="#2bd47d" stroke-width="2.5" opacity=".45"/><circle cx="50" cy="40" r="7" fill="#2bd47d"/></svg>corunauta</h1><div class="live"><span id="upd" class="upd">Cargando…</span><button id="refresh" aria-label="Actualizar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button></div></div>
   <button class="godest" id="godest"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>¿A dónde vas?</span></button>
@@ -2034,8 +2079,9 @@ document.addEventListener('visibilitychange', () => {
 
 render();
 if (!store.trips.length) openHome();
+if (cfg[tab].every((x) => data[x.id])) window.splashDone(); // con datos guardados (< 15 min), no esperar a la red
 autoTab();
-refresh().then(() => getMeta().then((m) => { meta = m || meta; render(); }).catch(() => {}));
+refresh().then(() => { window.splashDone(); return getMeta(); }).then((m) => { meta = m || meta; render(); }).catch(() => {});
 setInterval(refresh, 30000);
 setInterval(() => { if (!document.hidden) autoTab(); }, 20000); // al ir andando a la parada, que se entere de que ya llegaste
 setInterval(() => { tick(); }, 1000);
