@@ -2,21 +2,23 @@
 <html lang="es"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Corunauta · Buses de A Coruña en vivo</title>
-<meta name="description" content="Cuándo pasa tu bus en A Coruña y cuándo tienes que salir.">
+<title>Corunauta · Bus urbano de A Coruña en tiempo real</title>
+<meta name="description" content="Qué bus coger y cuándo salir en A Coruña. Dinos a dónde vas: te damos la parada en el sentido correcto y los minutos en vivo de iTranvías.">
+<link rel="canonical" href="https://corunauta.es/">
 <meta name="theme-color" content="#0f2a44">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Corunauta">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Corunauta">
-<meta property="og:title" content="Corunauta · Buses de A Coruña en vivo">
-<meta property="og:description" content="Cuándo pasa tu bus en A Coruña y cuándo tienes que salir.">
+<meta property="og:title" content="Corunauta · Bus urbano de A Coruña en tiempo real">
+<meta property="og:description" content="Qué bus coger y cuándo salir en A Coruña. Dinos a dónde vas: te damos la parada en el sentido correcto y los minutos en vivo de iTranvías.">
 <meta property="og:url" content="https://corunauta.es/">
 <meta property="og:image" content="https://corunauta.es/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="es_ES">
 <meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Corunauta", "url": "https://corunauta.es/", "description": "Qué bus coger y cuándo salir en A Coruña. Dinos a dónde vas: te damos la parada en el sentido correcto y los minutos en vivo de iTranvías.", "inLanguage": "es", "applicationCategory": "TravelApplication", "operatingSystem": "Web, iOS, Android", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "areaServed": {"@type": "City", "name": "A Coruña"}, "image": "https://corunauta.es/og.png", "author": {"@type": "Person", "name": "Yomer González", "url": "https://github.com/yomergonzalez"}}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -316,6 +318,7 @@ body.editing .add{display:grid}
 .res .ghost{display:flex;align-items:center;gap:8px;justify-content:center;border:1.5px dashed var(--line);border-radius:12px}
 .res .ghost.back{justify-content:flex-start;border:0;padding:0 2px;min-height:36px}
 .toast{display:flex;align-items:center;gap:14px}.toast button{border:0;background:none;color:#ffb400;font:800 14px Figtree,system-ui,sans-serif;min-height:32px;padding:0}
+.about{max-width:620px;margin:0 auto 18px;margin-inline:max(10px,calc(50% - 310px))}.about p{margin:6px 0 12px}.about .alines{display:flex;flex-wrap:wrap;gap:5px}.about .chip{min-width:34px;height:24px;font-size:13px;padding:0 6px}
 footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
 :focus-visible{outline:3px solid #ffb400;outline-offset:2px}
 @media (prefers-reduced-motion:no-preference){.min.now{animation:p 1.4s ease-in-out infinite}@keyframes p{50%{opacity:.45}}}
@@ -462,6 +465,11 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
   </div>
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
+<section class="card about" aria-labelledby="about-t">
+  <h2 id="about-t">Bus urbano de A Coruña en tiempo real</h2>
+  <p class="sub">Dinos a dónde vas: te damos la parada buena, en el sentido correcto, y cuándo salir para no perder el bus. No hace falta saber tu parada.</p>
+  <div class="alines"><span class="chip" style="background:#982135">1</span><span class="chip" style="background:#E46078">1A</span><span class="chip" style="background:#FDB515">2</span><span class="chip" style="background:#FDCB5A">2A</span><span class="chip" style="background:#C0910F">3</span><span class="chip" style="background:#D3B255">3A</span><span class="chip" style="background:#00B17A">4</span><span class="chip" style="background:#6792BC">5</span><span class="chip" style="background:#F96B09">6</span><span class="chip" style="background:#FC9751">6A</span><span class="chip" style="background:#019FA2">7</span><span class="chip" style="background:#F94F8E">11</span><span class="chip" style="background:#019F02">12</span><span class="chip" style="background:#4DB94C">12A</span><span class="chip" style="background:#025BBF">14</span><span class="chip" style="background:#A15011">17</span><span class="chip" style="background:#982135">20</span><span class="chip" style="background:#355787">21</span><span class="chip" style="background:#934165">22</span><span class="chip" style="background:#8E47AD">23</span><span class="chip" style="background:#AE7FC5">23A</span><span class="chip" style="background:#056E74">24</span><span class="chip" style="background:#35264F">BUH</span><span class="chip" style="background:#D61D3F">UDC</span></div>
+</section>
 <footer>Tiempos en vivo de iTranvías (Compañía de Tranvías de A Coruña). Se actualiza cada 30 s.</footer>
 <script>
 {
