@@ -1564,9 +1564,17 @@ function planear(a, b, prevIda, prevVta, anyway) {
   const P = LIB.P, r = { radioOrigenM: 600, radioDestinoM: 400, inclusoSiAndarEsMejor: !!anyway };
   // Si no hay directo cerca, se mira hasta 1 km de tu origen (no del destino): «andando hasta el 11»
   // (casa → Marineda, la parada del 11 está a 12–13 min a pie) también es una forma de ir y hay que poder compararla.
+  // Las que te bajan algo más lejos del destino (`amplio`, el 6 a la Torre) no cuentan como «directo cerca»:
+  // con solo esas se mira también hasta 1 km y se juntan (el 6 desde Fisterra 147 y el 3A desde Av. da Habana).
   const dirs = (x, y, lejos) => {
     const l = P.opcionesDirectas(x, y, r);
-    return l.length ? l : P.opcionesDirectas(x, y, Object.assign({}, r, lejos));
+    if (l.some((o) => !o.amplio)) return l;
+    const m = {};
+    for (const o of l.concat(P.opcionesDirectas(x, y, Object.assign({}, r, lejos)))) {
+      const k = o.linea + '|' + o.sube.id;
+      if (!m[k] || o.total < m[k].total) m[k] = o;
+    }
+    return Object.keys(m).map((k) => m[k]).sort((a, b) => a.total - b.total || a.minAndandoIni - b.minAndandoIni);
   };
   const ida = stopGroups(dirs(a, b, { radioOrigenM: 1000 }), prevIda);
   const vta = stopGroups(dirs(b, a, { radioDestinoM: 1000 }), prevVta);

@@ -28,6 +28,8 @@
   const R = 6371000;
   const CAMINO = 1.2;        // las calles no son línea recta (Google desde casa: 680 m en recta = 800 m por la calle)
   const PASO = 72;           // metros por minuto andando (~4,3 km/h, con semáforos)
+  const AMPLIO_M = 800;      // bajada «un poco más lejos» del destino, si esa línea llega igual de rápido (Torre de Hércules y el 6)
+  const AMPLIO_MIN = 2;      // …o hasta 2 min más lenta (el 6A a la Torre: 32 frente a 30; Google la pone primera)
   const ALPIE_M = 1000;      // hasta dónde una parada «se coge andando» desde el origen (mismo km que el Directo lejano)
 
   function distM(a, b) {
@@ -111,35 +113,57 @@
 
     /**
      * Opciones directas de origen a destino (puntos [lat, lon]).
-     * opts: radioM (400 m por defecto), o radioOrigenM / radioDestinoM por separado.
+     * opts: radioM (400 m por defecto), o radioOrigenM / radioDestinoM por separado;
+     * radioDestinoAmplioM (AMPLIO_M; 0 para no usarlo): líneas que te bajan más lejos, solo si no
+     * tardan más (± AMPLIO_MIN) que la mejor de las que te bajan dentro de radioDestinoM; van con `amplio: true`.
      * Devuelve una opción por línea y parada de subida (la mejor bajada para esa pareja),
      * ordenadas por tiempo total. No incluye las que tardan más que ir andando.
      */
     function opcionesDirectas(origen, destino, opts) {
       opts = opts || {};
       const radio = opts.radioM || 400;
+      const radioDestino = opts.radioDestinoM || radio;
       const desde = paradasCerca(origen, opts.radioOrigenM || radio);
-      const hasta = paradasCerca(destino, opts.radioDestinoM || radio);
       const andando = minAndando(distM(origen, destino));
-      const mejor = {};
-      for (const t of tramos(desde, hasta)) {
-        const total = t.ini.minAndando + t.minBus + t.fin.minAndando;
-        const k = t.r.linea + '|' + t.ini.id;
-        if (mejor[k] && mejor[k].total <= total) continue;
-        mejor[k] = {
-          linea: t.r.linea,
-          nombreLinea: nombreLinea(t.r.linea),
-          sentido: t.r.sentido,
-          sube: { id: t.ini.id, nombre: t.ini.nombre },
-          baja: { id: t.fin.id, nombre: t.fin.nombre },
-          minAndandoIni: t.ini.minAndando,
-          minBus: t.minBus,
-          minAndandoFin: t.fin.minAndando,
-          total,
-        };
+      const calcular = (desde, hasta) => {
+        const mejor = {};
+        for (const t of tramos(desde, hasta)) {
+          const total = t.ini.minAndando + t.minBus + t.fin.minAndando;
+          const k = t.r.linea + '|' + t.ini.id;
+          if (mejor[k] && mejor[k].total <= total) continue;
+          mejor[k] = {
+            linea: t.r.linea,
+            nombreLinea: nombreLinea(t.r.linea),
+            sentido: t.r.sentido,
+            sube: { id: t.ini.id, nombre: t.ini.nombre },
+            baja: { id: t.fin.id, nombre: t.fin.nombre },
+            minAndandoIni: t.ini.minAndando,
+            minBus: t.minBus,
+            minAndandoFin: t.fin.minAndando,
+            total,
+          };
+        }
+        let l = Object.keys(mejor).map((k) => mejor[k]);
+        if (opts.inclusoSiAndarEsMejor !== true) l = l.filter((o) => o.total < andando);
+        return l;
+      };
+      const hastaCerca = paradasCerca(destino, radioDestino);
+      let out = calcular(desde, hastaCerca);
+      // Bajada algo más lejos del destino (hasta AMPLIO_M): una línea que no llega a radioDestino pero
+      // con la que llegas igual de rápido o antes que con la mejor que sí llega, aunque esa mejor
+      // salga de una parada a hasta ALPIE_M del origen (el 3A desde Av. da Habana, a 11 min a pie). Caso real (28 nov):
+      // a la Torre de Hércules el 6 te deja en Monte Alto, a 560 m, y desde Av. de Fisterra 147 tardas
+      // 29 min puerta a puerta frente a 30 con el 3A (que te deja a 390 m pero sales andando 11 min).
+      // Sin esto salía de vuelta (subida a ≤ 600 m) pero no de ida (bajada a ≤ 400 m).
+      const amplio = opts.radioDestinoAmplioM == null ? AMPLIO_M : opts.radioDestinoAmplioM;
+      if (amplio > radioDestino) {
+        const lineas = new Set(out.map((o) => o.linea));
+        const ref = calcular(paradasCerca(origen, Math.max(opts.radioOrigenM || radio, ALPIE_M)), hastaCerca);
+        const tope = ref.length ? Math.min.apply(null, ref.map((o) => o.total)) : Infinity;
+        const extra = calcular(desde, paradasCerca(destino, amplio)).filter((o) => !lineas.has(o.linea) && o.total <= tope + AMPLIO_MIN);
+        extra.forEach((o) => { o.amplio = true; });
+        out = out.concat(extra);
       }
-      let out = Object.keys(mejor).map((k) => mejor[k]);
-      if (opts.inclusoSiAndarEsMejor !== true) out = out.filter((o) => o.total < andando);
       out.sort((a, b) => a.total - b.total || a.minAndandoIni - b.minAndandoIni);
       return out;
     }
