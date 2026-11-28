@@ -134,3 +134,27 @@ test('andar calibrado con Google desde casa (27 nov): Pla y Cancela 11 min, Av. 
   assert.ok(arteixo >= 13 && arteixo <= 14, 'Av. de Arteixo, fronte ó 105: ' + arteixo);
   assert.ok(min('94') <= 5, 'Rda. de Outeiro, 249: 5 min reales');
 });
+
+// Bajada algo más lejos del destino (28 nov, Torre de Hércules): el 6 te deja en Monte Alto, a ~560 m.
+// De vuelta salía (subida a ≤ 600 m) y de ida no (bajada a ≤ 400 m), aunque llega igual de rápido que el 3A.
+test('opcionesDirectas: línea que te baja a ≤ 800 m si llega igual de rápido (el 6 a la Torre)', () => {
+  const real = MiBusPlanner.crear({
+    meta: JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'gtfs', 'meta.json'), 'utf8')),
+    routes: JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'gtfs', 'routes.json'), 'utf8')),
+  });
+  const CASA = [43.36185, -8.41825], TORRE = [43.3858, -8.4065], ECI = [43.3555, -8.4045];
+  const r = { radioOrigenM: 600, radioDestinoM: 400 };
+  const ida = real.opcionesDirectas(CASA, TORRE, r);
+  const seis = ida.find((o) => o.nombreLinea === '6');
+  assert.ok(seis && seis.amplio, JSON.stringify(ida.map((o) => o.nombreLinea)));
+  assert.equal(seis.sube.nombre, 'Av. de Fisterra, 147');
+  assert.ok(ida.some((o) => o.nombreLinea === '6A'));
+  // Con el 3A desde 1 km (lo que junta planear()), el 6 sigue y no tarda más que él (± 2 min).
+  const lejos = real.opcionesDirectas(CASA, TORRE, Object.assign({}, r, { radioOrigenM: 1000 }));
+  const tresA = lejos.find((o) => o.nombreLinea === '3A');
+  assert.ok(tresA && !tresA.amplio);
+  assert.ok(lejos.filter((o) => o.amplio).every((o) => o.total <= tresA.total + 2));
+  // Se puede desactivar, y donde ya hay buses cerca no cambia nada (casa → El Corte Inglés: solo el 12).
+  assert.equal(real.opcionesDirectas(CASA, TORRE, Object.assign({}, r, { radioDestinoAmplioM: 0 })).length, 0);
+  assert.deepEqual([...new Set(real.opcionesDirectas(CASA, ECI, r).map((o) => o.nombreLinea))], ['12']);
+});
