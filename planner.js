@@ -31,6 +31,7 @@
   const AMPLIO_M = 800;      // bajada «un poco más lejos» del destino, si esa línea llega igual de rápido (Torre de Hércules y el 6)
   const AMPLIO_MIN = 2;      // …o hasta 2 min más lenta (el 6A a la Torre: 32 frente a 30; Google la pone primera)
   const ALPIE_M = 1000;      // hasta dónde una parada «se coge andando» desde el origen (mismo km que el Directo lejano)
+  const SIGUE_MIN = 3;       // paradas hasta 3 min antes de la cabecera sirven para el sentido que sale de ella (el 22 en Pza. Pontevedra)
 
   function distM(a, b) {
     const rad = Math.PI / 180;
@@ -62,6 +63,36 @@
             (porParada[id] = porParada[id] || []).push({ r, i });
           });
         });
+      }
+    }
+
+    // Paso por la cabecera: casi todas las líneas acaban un sentido en la parada donde empieza el otro
+    // y siguen sin esperar (GTFS: 0–1 min de espera). Las últimas paradas antes de esa cabecera (≤ SIGUE_MIN)
+    // sirven también para subir al sentido que sale de ella. Caso real (29 nov): en Pza. Pontevedra
+    // (IES Eusebio da Guarda) el 22 pasa 2 min antes de salir de Juan Flórez 10, su cabecera hacia
+    // Fisterra; el panel de la parada lo anunciaba y la app mandaba a Juan Flórez 10.
+    // Solo se indexan las paradas de la cola: desde las del propio sentido todo sigue igual.
+    for (const a of recorridos.slice()) {
+      const fin = a.paradas[a.paradas.length - 1];
+      const tFin = a.min[a.min.length - 1];
+      for (const b of recorridos) {
+        if (b.linea !== a.linea || b.sentido === a.sentido || b.paradas[0] !== fin || b.cola) continue;
+        const enB = new Set(b.paradas);
+        let k = a.paradas.length - 1;
+        while (k > 0 && tFin - a.min[k - 1] <= SIGUE_MIN && !enB.has(a.paradas[k - 1])) k--;
+        if (k === a.paradas.length - 1) continue;
+        const r = {
+          linea: b.linea, sentido: b.sentido, variante: b.variante, cola: a.sentido,
+          paradas: a.paradas.slice(k, -1).concat(b.paradas),
+          min: a.min.slice(k, -1).map((m) => m - tFin).concat(b.min),
+        };
+        recorridos.push(r);
+        for (let i = 0; i < a.paradas.length - 1 - k; i++) {
+          const id = r.paradas[i];
+          // La misma parada puede entrar por varias variantes del sentido: basta una por variante del que sale.
+          if ((porParada[id] || []).some((x) => x.r.cola && x.r.linea === r.linea && x.r.sentido === r.sentido && x.r.variante === r.variante)) continue;
+          (porParada[id] = porParada[id] || []).push({ r, i });
+        }
       }
     }
 
