@@ -878,6 +878,24 @@ function viaHero(s) {
 // Lista agrupada por parada: el «sal en» depende de la parada (lo que tardas andando), así que va una vez por parada
 // y dentro cada línea con sus próximas horas. Paradas en orden de su primer bus (la del grande, primero).
 // Los que ya no alcanzas, plegados al final.
+// De los buses que alcanzas, con el que antes llegas al destino: hora de paso + minutos en bus +
+// andar desde la bajada (como Google, por hora de llegada). Uso real (28 nov): un 14 que pasa un
+// minuto antes que el 12 te dejaba en El Corte Inglés 4 min más tarde. Necesita planner.js
+// (`directFrom`): mientras no está, o si a algún bus le falta el dato, null → el primero que pasa.
+function llegaAntes(list) {
+  if (list.length < 2) return list[0] || null;
+  if (!LIB) { ensureLibs().then(render).catch(() => {}); return null; }
+  const df = {};
+  let best = null, bt = Infinity;
+  for (const b of list) {
+    if (!(b.stop in df)) df[b.stop] = directFrom(b.stop) || {};
+    const x = df[b.stop][Number(b.linea)];
+    if (!x) return null;
+    const t = b.at + (x.bus + x.pie) * 60000;
+    if (t < bt) { bt = t; best = b; }
+  }
+  return best;
+}
 function renderList(stops) {
   const viaS = stops.find((s) => s.via);
   // Una parada puede estar dos veces (directa y con cambio): una sola tarjeta, con las líneas de las dos.
@@ -909,8 +927,8 @@ function renderList(stops) {
   const pinId = cfg.pin && cfg.pin[tab];
   const pinned = stops.some((s) => s.id === pinId) ? pinId : null;
   const atPin = pinned == null ? [] : (favs.some((b) => b.stop === pinned) ? favs : all).filter((b) => b.stop === pinned && !b.miss);
-  // Con ubicación, el grande es el primero al que llegas andando.
-  const first = atPin[0] || favs.find((b) => !b.miss) || favs[0];
+  // Con ubicación, el grande es el que antes te deja en el destino (si no, el primero al que llegas andando).
+  const first = atPin[0] || llegaAntes(favs.filter((b) => !b.miss)) || favs.find((b) => !b.miss) || favs[0];
   heroBus = first || null;
   const fromPin = !!atPin[0];
   // Después del grande, las siguientes de la misma línea en la misma parada.
