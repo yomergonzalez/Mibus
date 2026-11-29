@@ -2008,6 +2008,21 @@ function sinBus(pl, d) {
   if (m <= 15) return { t: 'Mejor andando', s: 'Está a ' + lejos + ', unos ' + m + ' min a pie, y no hay ningún bus directo que te acerque.' };
   return { t: 'No hay bus hasta ' + d.nombre, s: 'Ni directo ni con un cambio cerca de ti. Prueba con un sitio cercano.' };
 }
+// Destino temporal («Aquí → …»): sus paradas no se pueden editar, así que además de las marcadas
+// (la más rápida y otra a ≤ 2 min) salen hasta TEMP_MAX con alguna línea nueva y como mucho
+// TEMP_MAS_MIN más lentas que la más rápida. Caso real (28 nov): casa → El Corte Inglés daba 12 en
+// Nelle 109 y 22 en Fisterra 192 (15 min) y dejaba fuera el 14 de Outeiro 249 (19 min).
+const TEMP_MAX = 3, TEMP_MAS_MIN = 5;
+function tempSel(d) {
+  const top = d.list[0] ? d.list[0].best.total : 0, lin = new Set();
+  d.list.filter((x) => d.sel.has(x.id)).forEach((x) => x.lineas.forEach((l) => lin.add(l)));
+  for (const x of d.list) {
+    if (d.sel.size >= TEMP_MAX) break;
+    if (d.sel.has(x.id) || x.best.total > top + TEMP_MAS_MIN || !x.lineas.some((l) => !lin.has(l))) continue;
+    d.sel.add(x.id); x.lineas.forEach((l) => lin.add(l));
+  }
+  return d;
+}
 async function goTo(d, anyway) {
   const o = origin();
   if (!o) { H.pend = d; H.pick = true; H.msg = { t: 'Primero, ¿desde dónde sales?', s: 'No vemos tu ubicación. Escribe tu calle o elige un sitio y te decimos cómo llegar a ' + d.nombre + '.' }; hRender(); return; }
@@ -2025,12 +2040,12 @@ async function goTo(d, anyway) {
   if ($('home').hidden) return;
   const pl = planear(o.pos, d.pos, null, null, anyway);
   addRecent(d);
-  const ida = chosenStops(pl.ida);
+  const ida = chosenStops(tempSel(pl.ida));
   if (!ida.length) { H.msg = sinBus(pl, d); hBody(); $('home').scrollTop = 0; return; }
   // Las opciones con cambio no miran si andando llegas antes (p. ej. casa → Praza das Conchiñas, a una calle).
   const best = Math.min.apply(null, pl.opts.map((x) => x.best.total));
   if (!anyway && pl.walkMin <= best) { H.msg = { t: 'Mejor andando', s: 'Está a ' + wDist(pl.walkM) + ', unos ' + pl.walkMin + ' min a pie. En bus tardarías lo mismo o más.', anyway: d }; hBody(); $('home').scrollTop = 0; return; }
-  cfg = { id: 'aqui', temp: true, origen: { nombre: o.nombre, pos: o.pos, aqui: !!o.aqui, cerca: o.cerca || '' }, destino: d, ida, vuelta: chosenStops(pl.vta) };
+  cfg = { id: 'aqui', temp: true, origen: { nombre: o.nombre, pos: o.pos, aqui: !!o.aqui, cerca: o.cerca || '' }, destino: d, ida, vuelta: chosenStops(tempSel(pl.vta)) };
   tab = 'ida'; manual = true; byLoc = false; filt = null; manualFilt = false; nearId = null; H.origen = null;
   closeHome(); save(); render(); refresh(); window.scrollTo(0, 0);
 }
