@@ -24,6 +24,51 @@
   const ATRIB = '© ' + A('https://www.openstreetmap.org/copyright', 'OpenStreetMap');
   const ESPERA_ESTILO = 8000; // si el fondo vectorial no ha cargado en 8 s, se pasa al de OSM
 
+  // El «dark» de OpenFreeMap es casi negro (fondo rgb(12,12,12), calles #181818, edificios rgb(10,10,10)):
+  // más oscuro que las tarjetas de la app (#1b1b20) y no se distinguían las calles (Yomer, 28 nov 2026).
+  // Se aclara al cargar el estilo, al estilo del modo oscuro de Apple/Google Maps: suelo gris, calles
+  // más claras que el suelo, agua azulada, parques verdosos y nombres legibles.
+  const CALLE = '#4a4f59', CALLE_GRANDE = '#5b616d', BORDE = '#2a2d33';
+  const OSCURO = {
+    background: { 'background-color': '#2a2d33' },
+    water: { 'fill-color': '#1b2a3d' },
+    waterway: { 'line-color': '#1b2a3d' },
+    water_name: { 'text-color': '#7f9bbd', 'text-halo-color': '#1b2a3d' },
+    landuse_residential: { 'fill-color': '#2e3138', 'fill-opacity': 1 },
+    landuse_park: { 'fill-color': '#27352d' },
+    landcover_wood: { 'fill-color': '#27352d' },
+    building: { 'fill-color': '#363a42', 'fill-outline-color': '#2a2d33' },
+    road_area_pier: { 'fill-color': '#2a2d33' },
+    road_pier: { 'line-color': '#2a2d33' },
+    highway_path: { 'line-color': '#5c6270', 'line-opacity': 1 },
+    highway_minor: { 'line-color': CALLE, 'line-opacity': 1 },
+    highway_major_casing: { 'line-color': BORDE },
+    highway_major_inner: { 'line-color': CALLE_GRANDE },
+    highway_major_subtle: { 'line-color': CALLE },
+    highway_motorway_casing: { 'line-color': BORDE },
+    highway_motorway_inner: { 'line-color': '#6b6555' },
+    highway_motorway_subtle: { 'line-color': CALLE },
+    'aeroway-taxiway': { 'line-color': CALLE },
+    'aeroway-area': { 'fill-color': '#30333a' },
+    'aeroway-runway': { 'line-color': CALLE },
+    railway_transit: { 'line-color': '#50555f' }, railway_minor: { 'line-color': '#50555f' }, railway: { 'line-color': '#50555f' },
+    railway_transit_dashline: { 'line-color': '#2a2d33' }, railway_minor_dashline: { 'line-color': '#2a2d33' }, railway_dashline: { 'line-color': '#2a2d33' },
+    highway_name_other: { 'text-color': '#b4b8c0', 'text-halo-color': '#22252b', 'text-halo-width': 1.2 },
+    highway_name_motorway: { 'text-color': '#c2c5cc' },
+    place_other: { 'text-color': '#a3a7b0', 'text-halo-color': '#22252b' },
+    place_suburb: { 'text-color': '#a3a7b0', 'text-halo-color': '#22252b' },
+    place_village: { 'text-color': '#a3a7b0', 'text-halo-color': '#22252b' },
+    place_town: { 'text-color': '#b4b8c0', 'text-halo-color': '#22252b' },
+    place_city: { 'text-color': '#c2c5cc', 'text-halo-color': '#22252b' },
+    place_city_large: { 'text-color': '#c2c5cc', 'text-halo-color': '#22252b' },
+  };
+  function aclarar(gl) {
+    for (const id in OSCURO) {
+      if (!gl.getLayer(id)) continue; // si OpenFreeMap cambia el estilo, lo que falte se queda como venía
+      for (const k in OSCURO[id]) { try { gl.setPaintProperty(id, k, OSCURO[id][k]); } catch (e) { /* propiedad que ya no existe */ } }
+    }
+  }
+
   function conWebGL() {
     try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; }
   }
@@ -52,6 +97,7 @@
         el.classList.remove('vector');
         aRaster();
       };
+      if (oscuro) gl.once('style.load', () => aclarar(gl)); // antes de pintar: sin fogonazo negro
       gl.once('load', () => { listo = true; });
       gl.on('error', () => caer()); // antes de «load»: estilo caído o sin red. Después, se ignoran (una tesela suelta)
       setTimeout(caer, ESPERA_ESTILO);

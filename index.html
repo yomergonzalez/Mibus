@@ -250,7 +250,7 @@ main{max-width:640px;margin:0 auto;padding:10px 10px 14px;display:grid;gap:10px}
 .stopb{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:44px;margin:-11px 0 -11px -14px;padding:0 0 0 14px;border:0;background:transparent;color:inherit;font:inherit;text-align:left}
 .stopb .ic{color:var(--red)!important}.stopb .sc{flex:none;color:var(--mute);width:14px;height:14px}
 #stsheet .pane{gap:12px;padding-top:8px}#stsheet [hidden]{display:none!important}
-.smapw{position:relative;height:290px;max-height:42vh;border-radius:16px;overflow:hidden;background:light-dark(#eef0f2,#1f1f24)}
+.smapw{position:relative;height:290px;max-height:42vh;border-radius:16px;overflow:hidden;background:light-dark(#eef0f2,#2a2d33)}
 .smap{position:absolute;inset:0}
 .srec{position:absolute;right:10px;top:10px;z-index:500;width:44px;height:44px;border:0;border-radius:12px;background:var(--card);color:var(--ink);display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.18)}
 .smsg{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:14px;text-align:center;padding:20px}
@@ -264,13 +264,14 @@ a.bigbtn{display:flex;align-items:center;justify-content:center;gap:10px;text-de
 #stnote{text-align:center;margin-top:-6px;font-size:13px}
 .mm-stop{background:none;border:0}.mm-stop svg{display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
 .mm-chips{position:absolute;bottom:44px;left:50%;transform:translateX(-50%);display:flex;gap:3px}.mm-chips span{min-width:26px;height:18px;padding:0 4px;border-radius:5px;color:#fff;font:800 12px/18px Figtree,system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff}
-.wmapw{position:relative;height:170px;border-radius:16px;overflow:hidden;background:light-dark(#eef0f2,#1f1f24)}.wmapw[hidden]{display:none}.wmap{position:absolute;inset:0}
+.wmapw{position:relative;height:170px;border-radius:16px;overflow:hidden;background:light-dark(#eef0f2,#2a2d33)}.wmapw[hidden]{display:none}.wmap{position:absolute;inset:0}
 .wl{width:22px;height:22px;border-radius:50%;background:#6e6e76;color:#fff;font:800 12px/22px Figtree,system-ui,sans-serif;text-align:center;flex:none}.wl.on{background:var(--red)}
 .mm-lbl{position:absolute;left:50%;top:22px;transform:translateX(-50%);background:#fff;color:#1a56b8;border-radius:999px;padding:1px 7px;font:800 11px/16px Figtree,system-ui,sans-serif;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.2)}
 .mm-me{background:none;border:0}.mm-me i{display:block;width:16px;height:16px;margin:3px;border-radius:50%;background:#1a73e8;box-shadow:0 0 0 3px #fff,0 1px 4px rgba(0,0,0,.3)}
 .leave.nt{background:light-dark(#f3f3f6,#26262c);color:var(--ink)}.leave.nt small{color:var(--mute)}
 .smap.oscuro .leaflet-tile-pane,.wmap.oscuro .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.9) saturate(.6)}
-.smap.leaflet-container{font-family:Figtree,system-ui,sans-serif;background:light-dark(#eef0f2,#1f1f24)}.leaflet-control-attribution{font-size:10px}
+.smap.leaflet-container{font-family:Figtree,system-ui,sans-serif;background:light-dark(#eef0f2,#2a2d33)}.leaflet-control-attribution{font-size:10px}
+@media (prefers-color-scheme:dark){.smap .leaflet-control-attribution,.wmap .leaflet-control-attribution{background:rgba(27,27,32,.8);color:#9d9da6}.smap .leaflet-control-attribution a,.wmap .leaflet-control-attribution a{color:#8ab4f8}}
 .then{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.then>span{font-size:13px;color:var(--mute);font-weight:600;margin-right:2px}
 .t.gone{opacity:.7}.t.gone::before{animation:none}
 .none{padding:12px 14px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}.none.err{color:var(--red)}
