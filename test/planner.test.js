@@ -154,7 +154,36 @@ test('opcionesDirectas: línea que te baja a ≤ 800 m si llega igual de rápido
   const tresA = lejos.find((o) => o.nombreLinea === '3A');
   assert.ok(tresA && !tresA.amplio);
   assert.ok(lejos.filter((o) => o.amplio).every((o) => o.total <= tresA.total + 2));
-  // Se puede desactivar, y donde ya hay buses cerca no cambia nada (casa → El Corte Inglés: solo el 12).
+  // Se puede desactivar, y donde ya hay buses cerca no cambia nada (casa → El Corte Inglés: el 12 primero, ninguna «amplio»;
+  // desde el paso por cabecera también sale el 20 desde Fisterra 69, más lento).
   assert.equal(real.opcionesDirectas(CASA, TORRE, Object.assign({}, r, { radioDestinoAmplioM: 0 })).length, 0);
-  assert.deepEqual([...new Set(real.opcionesDirectas(CASA, ECI, r).map((o) => o.nombreLinea))], ['12']);
+  const eci = real.opcionesDirectas(CASA, ECI, r);
+  assert.equal(eci[0].nombreLinea, '12');
+  assert.ok(!eci.some((o) => o.amplio));
+});
+
+test('cabecera: las paradas justo antes de la cabecera sirven para el sentido que sale de ella (el 22 en Pza. Pontevedra)', () => {
+  // Línea 900: sentido 1 … P (2 min antes) → J (cabecera); sentido 0 sale de J → F (destino).
+  const m = {
+    lines: { 900: { n: '22' } },
+    stops: { 11: 'Q', 12: 'P', 13: 'J', 14: 'F', 15: 'Lejos' },
+    pos: { 11: [43.1, -8.02], 12: [43.1, -8.0], 13: [43.1025, -8.0], 14: [43.12, -8.0], 15: [43.1, -8.05] },
+  };
+  const r = {
+    900: {
+      0: [{ n: 40, p: [[13, 0], [14, 6]] }],
+      1: [{ n: 40, p: [[15, 0], [11, 10], [12, 18], [13, 20]] }],
+    },
+  };
+  const p = MiBusPlanner.crear({ meta: m, routes: r });
+  const o = p.opcionesDirectas([43.1, -8.0], [43.12, -8.0]);
+  const sube = o.map((x) => x.sube.id);
+  assert.ok(sube.includes('12'), JSON.stringify(o));
+  const enP = o.find((x) => x.sube.id === '12');
+  assert.equal(enP.minBus, 8); // 2 hasta la cabecera + 6
+  assert.equal(enP.sentido, '0');
+  // Q está a 10 min de la cabecera (> SIGUE_MIN): no vale para seguir.
+  assert.ok(!p.tramos([{ id: '11', minAndando: 0 }], [{ id: '14', minAndando: 0 }]).length);
+  // El sentido que llega a la cabecera sigue igual: de Q a P.
+  assert.equal(p.tramos([{ id: '11', minAndando: 0 }], [{ id: '12', minAndando: 0 }]).length, 1);
 });
