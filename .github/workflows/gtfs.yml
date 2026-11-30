@@ -25,6 +25,14 @@ jobs:
         with:
           node-version: "22"
 
+      - name: TEMP sondeo
+        run: |
+          for u in https://files.mobilitydatabase.org/mdb-2767/latest.zip https://files.mobilitydatabase.org/mdb-2767/latest/mdb-2767.zip https://nap.transportes.gob.es/api/Fichero/download/1574; do
+            echo "$u -> $(curl -s -o /dev/null -w '%{http_code} %{size_download}' -L "$u")"
+          done
+          curl -sL https://files.mobilitydatabase.org/feeds_v2.csv -o feeds.csv; wc -c feeds.csv
+          grep -iE "coru|tranv" feeds.csv | cut -c1-600 || true
+
       - name: Descargar GTFS de Tranvías
         run: |
           for u in \
