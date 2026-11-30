@@ -36,7 +36,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,syste
 header{background:#0f2a44;color:#fff;padding:max(12px,env(safe-area-inset-top)) 14px 10px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:640px;margin:0 auto}
 h1{font-size:22px;line-height:1.05;margin:0;font-weight:800}
-h1.brand{display:flex;align-items:center;gap:7px;font:700 24px/1 'DM Sans',Figtree,system-ui,sans-serif;letter-spacing:-.03em}
+h1.brand{margin:0}.brandb{display:flex;align-items:center;gap:7px;border:0;background:none;color:inherit;padding:4px 0;cursor:pointer;font:700 24px/1 'DM Sans',Figtree,system-ui,sans-serif;letter-spacing:-.03em}
 h1.brand svg{flex:none;margin:-2px 0 -4px -3px}
 .trip{display:flex;align-items:center;gap:8px;max-width:640px;margin:10px auto 0}
 .route{flex:1;display:flex;align-items:center;gap:6px;font:800 19px/1.2 Figtree,system-ui,sans-serif;white-space:nowrap}.route .from{flex:none;max-width:45%;overflow:hidden;text-overflow:ellipsis;opacity:.75;font-weight:700}.route svg{flex:none;opacity:.75}.route .to{overflow:hidden;text-overflow:ellipsis}
@@ -101,6 +101,7 @@ h1.brand svg{flex:none;margin:-2px 0 -4px -3px}
 .a2hs{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:10px 10px 10px 14px}.a2hs>span{flex:1;min-width:0}.a2hs b{display:block;font-size:15px}.a2hs small{display:block;font-size:13px;color:var(--mute)}
 .a2hs button{flex:none;min-height:40px;padding:0 14px;border:0;border-radius:20px;background:var(--red);color:#fff;font:700 14px Figtree,system-ui,sans-serif}.a2hs button.x{background:transparent;color:var(--mute);padding:0 10px}
 .pbact{display:flex;gap:8px;flex-wrap:wrap}
+.pbtodas{margin-top:8px}.pbhint{margin:0 0 8px}
 .pbback{align-self:flex-start;justify-self:start;border:0;background:none;color:var(--redtx);font:700 15px Figtree,system-ui,sans-serif;padding:6px 0;margin:-4px 0 -6px}
 .toast.top{width:max-content;bottom:auto;top:max(14px,env(safe-area-inset-top))}
 .pbl .chip{border:0;font:inherit;cursor:pointer}.pbl .ln.hl .chip{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
@@ -434,7 +435,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
 })();
 </script>
 <header>
-  <div class="top"><h1 class="brand"><svg width="30" height="30" viewBox="10 10 80 80" aria-hidden="true"><rect x="45.5" y="60" width="9" height="24" rx="4.5" fill="#fff"/><circle cx="50" cy="40" r="22" fill="none" stroke="#fff" stroke-width="9"/><circle cx="50" cy="40" r="12.5" fill="none" stroke="#2bd47d" stroke-width="2.5" opacity=".45"/><circle cx="50" cy="40" r="7" fill="#2bd47d"/></svg>corunauta</h1><div class="live"><button class="lang" data-lang translate="no">EN</button><button id="upd" class="upd" disabled>Cargando…</button><button id="refresh" aria-label="Actualizar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button></div></div>
+  <div class="top"><h1 class="brand"><button class="brandb" data-inicio aria-label="corunauta: ir al inicio"><svg width="30" height="30" viewBox="10 10 80 80" aria-hidden="true"><rect x="45.5" y="60" width="9" height="24" rx="4.5" fill="#fff"/><circle cx="50" cy="40" r="22" fill="none" stroke="#fff" stroke-width="9"/><circle cx="50" cy="40" r="12.5" fill="none" stroke="#2bd47d" stroke-width="2.5" opacity=".45"/><circle cx="50" cy="40" r="7" fill="#2bd47d"/></svg>corunauta</button></h1><div class="live"><button class="lang" data-lang translate="no">EN</button><button id="upd" class="upd" disabled>Cargando…</button><button id="refresh" aria-label="Actualizar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button></div></div>
   <button class="godest" id="godest"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>¿A dónde vas?</span></button>
   <div class="trip">
     <div class="route" id="route"></div>
@@ -562,7 +563,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
 </div>
 <div class="wiz home" id="home" hidden role="dialog" aria-modal="true" aria-labelledby="hq-t">
   <header>
-    <div class="top"><h1 class="brand"><svg width="30" height="30" viewBox="10 10 80 80" aria-hidden="true"><rect x="45.5" y="60" width="9" height="24" rx="4.5" fill="#fff"/><circle cx="50" cy="40" r="22" fill="none" stroke="#fff" stroke-width="9"/><circle cx="50" cy="40" r="12.5" fill="none" stroke="#2bd47d" stroke-width="2.5" opacity=".45"/><circle cx="50" cy="40" r="7" fill="#2bd47d"/></svg>corunauta</h1><span class="htopr"><button class="lang" data-lang translate="no">EN</button><button class="wnav" id="hclose" hidden>✕ Cerrar</button></span></div>
+    <div class="top"><h1 class="brand"><button class="brandb" data-inicio aria-label="corunauta: ir al inicio"><svg width="30" height="30" viewBox="10 10 80 80" aria-hidden="true"><rect x="45.5" y="60" width="9" height="24" rx="4.5" fill="#fff"/><circle cx="50" cy="40" r="22" fill="none" stroke="#fff" stroke-width="9"/><circle cx="50" cy="40" r="12.5" fill="none" stroke="#2bd47d" stroke-width="2.5" opacity=".45"/><circle cx="50" cy="40" r="7" fill="#2bd47d"/></svg>corunauta</button></h1><span class="htopr"><button class="lang" data-lang translate="no">EN</button><button class="wnav" id="hclose" hidden>✕ Cerrar</button></span></div>
     <p class="hwhere" id="hwhere" aria-live="polite"></p>
     <h1 class="hq" id="hq-t" tabindex="-1">¿A dónde vas?</h1>
     <label class="srch"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="hq" type="search" autocomplete="off" enterkeyhint="search" aria-label="A dónde vas" placeholder="Calle, sitio, parada o línea…"></label><p id="hcount" class="vh" aria-live="polite"></p>
@@ -792,6 +793,8 @@ function lineInfo(id) {
 function render() {
   if (render.tab !== tab + cfg.id) { render.tab = tab + cfg.id; planLabel(); }
   renderTrip();
+  // Con un resultado en pantalla, el buscador de arriba es para otro destino (Yomer, 30 nov: «no hay forma de ver otro destino»).
+  $('godest').querySelector('span').textContent = store.trips.length || cfg.temp ? 'Otro destino…' : '¿A dónde vas?';
   if (!store.trips.length && !cfg.temp) { $('list').innerHTML = '<section class="card" style="padding-bottom:14px"><h2>¿A dónde vas?</h2><p class="sub">Dinos a dónde vas y te damos la parada y el bus.</p><button class="bigbtn" data-a="wizard">Buscar destino</button></section>'; return; }
   const stops = cfg[tab];
   if (!stops.length) { $('list').innerHTML = '<div class="card"><p class="sub">' + (cfg.temp ? 'No hay bus de vuelta desde ' + esc(cfg.destino.nombre) + '.' : document.body.classList.contains('editing') ? 'No hay paradas. Añade una abajo.' : 'No hay paradas. Pulsa «Editar paradas» para añadir una.') + '</p></div>'; if (document.body.classList.contains('editing') && AD.key !== tab + cfg.id) renderAdd(); return; }
@@ -1055,6 +1058,14 @@ function porQue(list, first) {
   const n1 = lineInfo(first.linea).n, n2 = lineInfo(alt.linea).n;
   return '<p class="porque">Elegimos el ' + esc(n1) + ': llegas antes (' + hhmm(t1) + '). El ' + esc(n2) + ' llegaría a las ' + hhmm(ta) + '.</p>';
 }
+// La parada fijada de este trayecto y sentido: la que fijaste aquí (o quitaste: null), si no la que fijaste
+// en otro trayecto (store.fijas) o tienes en Mis paradas. Solo si es una de sus paradas.
+function pinDe(stops) {
+  const has = (id) => id != null && stops.some((s) => Number(s.id) === Number(id));
+  if (cfg.pin && tab in cfg.pin) return has(cfg.pin[tab]) ? Number(cfg.pin[tab]) : null;
+  for (const id of (store.fijas || []).concat(store.paradas.map((x) => x.id))) if (has(id)) return Number(id);
+  return null;
+}
 function renderList(stops) {
   const viaS = stops.find((s) => s.via);
   // Una parada puede estar dos veces (directa y con cambio): una sola tarjeta, con las líneas de las dos.
@@ -1083,9 +1094,12 @@ function renderList(stops) {
   busesAll = all;
   const favs = all.filter((b) => b.fav);
   // Parada fijada (por trayecto y sentido): va la primera y el grande es su próximo bus.
-  const pinId = cfg.pin && cfg.pin[tab];
-  const pinned = stops.some((s) => s.id === pinId) ? pinId : null;
-  const atPin = pinned == null ? [] : (favs.some((b) => b.stop === pinned) ? favs : all).filter((b) => b.stop === pinned && !b.miss);
+  // Yomer (30 nov, el caso de Carlos: «siempre el 12 en Nelle 109»): había que fijarla en cada búsqueda.
+  // Ahora vale para cualquier trayecto: si una de sus paradas está fijada en otro o en Mis paradas, sale fijada.
+  const pinned = pinDe(stops);
+  const lPin = pinned == null ? null : (store.paradas.find((x) => String(x.id) === String(pinned)) || {}).linea;
+  const enPin = pinned == null ? [] : (favs.some((b) => b.stop === pinned) ? favs : all).filter((b) => b.stop === pinned && !b.miss);
+  const atPin = lPin != null && enPin.some((b) => Number(b.linea) === Number(lPin)) ? enPin.filter((b) => Number(b.linea) === Number(lPin)).concat(enPin.filter((b) => Number(b.linea) !== Number(lPin))) : enPin;
   // Con ubicación, el grande es el que antes te deja en el destino (si no, el primero al que llegas andando).
   const first = atPin[0] || llegaAntes(favs.filter((b) => !b.miss)) || favs.find((b) => !b.miss) || favs[0];
   heroBus = first || null;
@@ -1406,9 +1420,13 @@ $('list').onclick = (e) => {
   if (b.dataset.a === 'mg') { openMg(b); return; }
   if (b.dataset.via) { viaPick[cfg.id + tab] = { v: b.dataset.via, t: Date.now() }; render(); const again = $('list').querySelector('[data-via="' + b.dataset.via + '"]'); if (again) again.focus(); return; }
   if (b.dataset.pin) {
-    const id = Number(b.dataset.pin);
+    const id = Number(b.dataset.pin), era = pinDe(cfg[tab]) === id;
     cfg.pin = cfg.pin || {};
-    cfg.pin[tab] = cfg.pin[tab] === id ? null : id;
+    cfg.pin[tab] = era ? null : id;
+    // Se recuerda para los demás trayectos y las búsquedas nuevas (no solo este destino).
+    store.fijas = (store.fijas || []).filter((x) => x !== id);
+    if (!era) store.fijas.unshift(id);
+    store.fijas = store.fijas.slice(0, 6);
     save(); render();
     const again = $('list').querySelector('[data-pin="' + id + '"]'); if (again) again.focus();
     return;
@@ -1887,19 +1905,27 @@ function pbRender() {
   $('pb-sub').textContent = 'Parada nº ' + id + (d && ls.length ? ' · ' + ls.length + (ls.length > 1 ? ' líneas' : ' línea') : '');
   const on = pbSaved(id);
   $('pbsave').setAttribute('aria-pressed', on);
-  $('pbsave').innerHTML = IC_STAR + (on ? 'Guardada en Mis paradas' : 'Guardar parada');
+  const ln = PB.linea != null ? ' · línea ' + lineInfo(PB.linea).n : '';
+  $('pbsave').innerHTML = IC_STAR + (on ? 'Guardada' + (ln || ' en Mis paradas') : 'Guardar parada' + ln);
   $('pbgo').hidden = !q; if (q) $('pbgo').href = mapsLink(q);
   $('pbmap').hidden = !q;
   let h;
   if (!d) h = '<div class="none">Consultando…</div>';
   else if (d.err && !(d.lineas || []).length) h = '<div class="none err">Sin datos de iTranvías ahora mismo. Lo volvemos a intentar en 30 s.</div>';
   else if (!ls.length) h = '<div class="none">Sin buses próximos ahora mismo.</div>';
-  else h = '<div class="pbl">' + ls.map((l) => {
-    const li = lineInfo(l), list = by.get(l).slice(0, 3);
+  else {
+  // Con tu línea elegida, solo la tuya (con más horas) y las demás a un toque (Yomer, 30 nov: «queda a medias»).
+  const solo = PB.linea != null && !PB.todas && by.has(PB.linea) && ls.length > 1;
+  const vis = solo ? [PB.linea] : ls;
+  h = (PB.linea == null && ls.length > 1 ? '<p class="note pbhint">¿Cuál es tu línea? Toca su número y la guardamos con la parada.</p>' : '') +
+    '<div class="pbl">' + vis.map((l) => {
+    const li = lineInfo(l), list = by.get(l).slice(0, solo ? 4 : 3);
     // Tocar la línea la marca como la tuya: sale primero y, si guardas la parada, se guarda con ella.
     return '<div class="ln' + (l === PB.linea ? ' hl' : '') + '"><button class="chip" data-mia="' + l + '" style="background:' + li.c + '" aria-pressed="' + (l === PB.linea) + '" aria-label="Línea ' + esc(li.n) + (l === PB.linea ? ', tu línea' : ', marcar como tu línea') + '">' + esc(li.n) + '</button><div class="ts">' +
       (list.length ? list.map(tchip).join('') : '<span class="none">Sin buses próximos</span>') + '</div></div>';
-  }).join('') + '</div>';
+  }).join('') + '</div>' +
+    (solo ? '<button class="ghost pbtodas" data-todas="1">Ver las otras ' + (ls.length - 1) + (ls.length - 1 > 1 ? ' líneas' : ' línea') + '</button>' : PB.todas && PB.linea != null ? '<button class="ghost pbtodas" data-todas="0">Solo la ' + esc(lineInfo(PB.linea).n) + '</button>' : '');
+  }
   $('pbbody').innerHTML = h;
 }
 // ---------- Página de la línea: sus paradas por sentido → el panel de la parada ----------
@@ -1978,9 +2004,11 @@ $('pbback').onclick = () => {
 $('pbx').onclick = closePanel;
 $('pbmap').onclick = () => { if (!PB) return; const id = PB.id, f = PB.from, l = PB.linea; closePanel(); openStop(id, f, { libre: true, linea: l }); };
 $('pbbody').onclick = (e) => {
+  const t = e.target.closest('[data-todas]');
+  if (t && PB) { PB.todas = t.dataset.todas === '1'; pbRender(); const n = $('pbbody').querySelector('[data-todas]') || $('pbbody').querySelector('[data-mia]'); if (n) n.focus(); return; }
   const b = e.target.closest('[data-mia]'); if (!b || !PB) return;
   const l = Number(b.dataset.mia);
-  PB.linea = PB.linea === l ? null : l;
+  PB.linea = PB.linea === l ? null : l; PB.todas = true; // acabas de elegir: sigues viendo todas
   const x = store.paradas.find((y) => String(y.id) === PB.id);
   if (x) { x.linea = PB.linea; save(); if (!$('home').hidden) hBody(); }
   pbRender();
@@ -1993,10 +2021,14 @@ $('pbsave').onclick = () => {
   if (!PB) return;
   const id = PB.id;
   if (pbSaved(id)) store.paradas = store.paradas.filter((x) => String(x.id) !== id);
-  else store.paradas = [{ id: id, nombre: pbName(id), linea: PB.linea }].concat(store.paradas).slice(0, 8);
+  else {
+    const ls = LIB ? LIB.P.lineasDe(id).map(Number) : [];
+    if (PB.linea == null && ls.length === 1) PB.linea = ls[0];
+    store.paradas = [{ id: id, nombre: pbName(id), linea: PB.linea }].concat(store.paradas.filter((x) => String(x.id) !== id)).slice(0, 8);
+  }
   save(); pbRender();
   if (!$('home').hidden) hBody();
-  toast(pbSaved(id) ? 'Guardada en Mis paradas' : 'Quitada de Mis paradas');
+  toast(pbSaved(id) ? (PB.linea != null ? 'Guardada con la línea ' + lineInfo(PB.linea).n + ', fijada en tus trayectos' : 'Guardada en Mis paradas. Toca el número de tu línea para guardarla también') : 'Quitada de Mis paradas');
 };
 $('stall').onclick = () => { const id = ST && ST.id; if (id == null) return; closeStop(); openPanel(id); };
 function planLabel() { margenLabel(); $('pl').textContent = tab === 'ida' ? 'Quiero llegar a las' : 'Quiero salir a las'; try { const v = localStorage.getItem('mibus-plan-' + tab); $('pt').value = v || (tab === 'ida' ? '10:00' : '22:00'); } catch (e) {} $('pr').innerHTML = ''; }
@@ -2767,6 +2799,13 @@ $('hq').oninput = () => { H.q = $('hq').value; H.msg = null; hSearch(); };
 $('hclose').onclick = closeHome;
 $('home').addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('hclose').hidden) closeHome(); });
 $('godest').onclick = openHome;
+// El logo lleva al inicio («¿A dónde vas?») desde cualquier sitio: cierra lo que haya abierto encima.
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('[data-inicio]')) return;
+  closePanel(); closeLine(); closeStop(); closeHz(); closePay(); closeMg(); closeSave();
+  if (document.body.classList.contains('editing')) $('editbtn').click();
+  openHome();
+});
 // Las líneas de «Bus urbano de A Coruña»: parecían botones y no hacían nada. Ahora abren la página de esa línea.
 document.addEventListener('click', (e) => {
   const b = e.target.closest('.alines [data-linea]'); if (!b) return;
