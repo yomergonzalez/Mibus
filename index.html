@@ -246,6 +246,8 @@ main{max-width:640px;margin:0 auto;padding:10px 10px 14px;display:grid;gap:10px}
 .stpb{display:flex;align-items:center;gap:10px;min-height:48px;margin:-4px -6px;padding:4px 6px;border:0;border-radius:12px;background:transparent;color:var(--ink);font:inherit;text-align:left;width:calc(100% + 12px)}
 .stpb .pi{width:32px;height:32px;border-radius:10px;background:var(--soft);color:var(--red);display:grid;place-items:center;flex:none}.stpb .pi .ic{width:18px;height:18px}
 .stpb>span:nth-child(2){flex:1;min-width:0}.stpb b{display:block;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stpb small{display:block;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ride{display:flex;align-items:center;gap:10px;margin:-6px 0 0}.ride .pi{width:32px;height:32px;border-radius:10px;background:var(--soft);color:var(--ink);display:grid;place-items:center;flex:none}
+.ride>span:nth-child(2){flex:1;min-width:0}.ride b{display:block;font-size:15px;font-weight:700}.ride small{display:block;font-size:13px;color:var(--mute)}
 .stpb .vp{flex:none;display:flex;align-items:center;gap:2px;font-size:14px;font-weight:800;color:var(--red);white-space:nowrap}
 .stopb{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:44px;margin:-11px 0 -11px -14px;padding:0 0 0 14px;border:0;background:transparent;color:inherit;font:inherit;text-align:left}
 .stopb .ic{color:var(--red)!important}.stopb .sc{flex:none;color:var(--mute);width:14px;height:14px}
@@ -756,6 +758,7 @@ const ICON = {
   pinb: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>',
   arrow: '<svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
   go: '<svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-8-8 18-2-8z"/></svg>',
+  flag: '<svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 22V4M5 4h11l-2 4 2 4H5"/></svg>',
   chev: '<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>'
 };
 const ICON_CHEVR = '<svg class="sc" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
@@ -766,6 +769,18 @@ function stopBtn(id) {
   const sub = (m != null && m <= 2500 ? m + ' m · ' : '') + 'sentido ' + names(cfg).to;
   return '<button class="stpb" data-map="' + id + '" aria-haspopup="dialog"><span class="pi">' + ICON.pin + '</span><span><b>' + esc(stopName(id)) + '</b><small>' + esc(sub) + '</small></span>' +
     '<span class="vp">Ver parada' + ICON_CHEVR.replace('class="sc"', '') + '</span></button>';
+}
+// «🏁 Bajas en Torre de Hércules · 9 min en bus + 4 andando · llegas ≈ 12:00» bajo la parada de la tarjeta grande.
+// Usabilidad (30 nov): nadie sabía dónde bajarse ni cuánto dura el viaje, y la app ya lo sabía (directFrom).
+// Sin planner.js todavía, o si esa línea no va directa al destino, no sale nada.
+function rideRow(b) {
+  if (!LIB) { ensureLibs().then(render).catch(() => {}); return ''; }
+  const g = (directFrom(b.stop) || {})[Number(b.linea)];
+  if (!g) return '';
+  const llega = hhmm(b.at + (g.bus + g.pie) * 60000);
+  const how = g.bus + ' min en bus' + (g.pie ? ' + ' + g.pie + ' andando' : '');
+  return '<div class="ride">' +
+    '<span class="pi">' + ICON.flag + '</span><span><b>Bajas en ' + esc(g.baja) + '</b><small>' + esc(how) + ' · llegas ≈ ' + llega + '</small></span></div>';
 }
 // Cuándo salir para el bus grande: con ubicación, «Sal en X min»; sin ella, botón que la pide explicando para qué.
 function leaveBox(b) {
@@ -944,7 +959,7 @@ function renderList(stops) {
       '<div class="hm"><div class="chip" style="background:' + li.c + '">' + esc(li.n) + '</div>' +
       '<div class="when"><small>Pasa a las</small><b class="big">' + hhmm(first.at) + '</b></div>' +
       (first.left <= 1 && !first.prog ? '<span class="in now">Llegando</span>' : '<span class="in">en ' + first.left + ' min</span>') + '</div>' +
-      stopBtn(first.stop) +
+      stopBtn(first.stop) + rideRow(first) +
       (gone ? '<div class="then"><span>' + (gone.left <= 3 ? 'Está llegando el de' : 'Antes pasa el de') + '</span>' + tchip(gone) + '</div>' : '') +
       (then.length ? '<div class="then"><span>Luego</span>' + then.map(tchip).join('') + '</div>' : '') + leaveBox(first) + '</section>';
   }
