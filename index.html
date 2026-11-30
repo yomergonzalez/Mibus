@@ -78,7 +78,15 @@ h1.brand svg{flex:none;margin:-2px 0 -4px -3px}
 #hzmode button{flex:1;min-height:44px;font:700 14px Figtree,system-ui,sans-serif;color:var(--mute);border:0;border-radius:9px;background:transparent}#hzmode button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.1)}
 .hztime{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);border-radius:14px;padding:6px 6px 6px 14px;font-weight:700}.hztime input{min-height:44px;border:0;border-radius:10px;background:var(--card);color:var(--ink);font:800 20px Figtree,system-ui,sans-serif;padding:0 10px;min-width:150px}
 .hzr{display:flex;align-items:center;gap:12px;background:var(--bg);border-radius:14px;padding:10px 12px;margin-top:6px}.hzr .chip{min-width:44px;height:32px;font-size:15px;border-radius:9px;flex:none}.hzr b{display:block;font-size:17px}.hzr small{display:block;font-size:13px;color:var(--mute)}
-#lnsheet{z-index:36}#lnsheet .pane{gap:10px;padding-top:8px}
+#lnsheet{z-index:36}#lnsheet .pane{gap:10px;padding-top:8px;display:flex;flex-direction:column;overflow:hidden}#lnsheet .pane>*{flex:none}
+/* iPhone (30 nov): la lista no hacía scroll. Ahora la cabecera queda fija y la lista es la que se desliza. */
+#lnsheet .pane>#lnlist{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+#lnseg button{display:flex;flex-direction:column;justify-content:center;line-height:1.2;padding:6px 8px}#lnseg button small{font-size:12px;font-weight:600;color:var(--mute)}
+.lnvia{margin:0;font-size:14px;color:var(--mute)}.lnvia b{color:var(--ink)}
+#lnlist.lst>*{border-top:0;background:linear-gradient(var(--lc),var(--lc)) no-repeat 30px 0/4px 100%}#lnlist.lst>.near{background:linear-gradient(var(--lc),var(--lc)) no-repeat 30px 0/4px 100%,var(--soft)}
+#lnlist.lst>.ini{background-position:30px 100%;background-size:4px 50%}#lnlist.lst>.fin{background-size:4px 50%}
+#lnlist.lst>.ini>span.hi,#lnlist.lst>.fin>span.hi{width:20px;height:20px;margin:0 8px;border-radius:10px;background:var(--card);border:5px solid var(--lc);box-sizing:border-box}
+.lnst .tag{font-weight:800;color:var(--ink)}
 .lnh{display:flex;align-items:center;gap:12px}.lnh .chip{min-width:48px;height:36px;font-size:18px;border-radius:10px;flex:none}
 #lnseg button{flex:1;min-height:44px;padding:0 8px;font:700 13px Figtree,system-ui,sans-serif;color:var(--mute);border:0;border-radius:9px;background:transparent}
 #lnseg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.1)}
@@ -100,7 +108,7 @@ h1.brand svg{flex:none;margin:-2px 0 -4px -3px}
 .sheet{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end}
 .sheet[hidden]{display:none}
 .scrim{position:absolute;inset:0;border:0;background:rgba(17,17,20,.45)}
-.pane{position:relative;background:var(--card);border-radius:22px 22px 0 0;padding:10px 16px max(20px,env(safe-area-inset-bottom));width:100%;max-width:640px;margin:0 auto;display:grid;gap:6px;max-height:85vh;overflow:auto}
+.pane{position:relative;background:var(--card);border-radius:22px 22px 0 0;padding:10px 16px max(20px,env(safe-area-inset-bottom));width:100%;max-width:640px;margin:0 auto;display:grid;gap:6px;max-height:85vh;max-height:85dvh;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .grab{width:40px;height:5px;border-radius:3px;background:var(--line);justify-self:center;margin-bottom:4px}
 .pane h2{font-size:20px;margin:0 4px 4px}
 #sheet .pane{background:var(--bg);gap:10px}
@@ -497,6 +505,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
     <div class="shd"><div class="lnh"><span class="chip" id="ln-c"></span><div><h2 id="ln-t"></h2><p class="sub">Elige tu parada para ver cuándo pasa</p></div></div>
       <button class="sx" id="lnx" aria-label="Cerrar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="vseg" id="lnseg" role="group" aria-label="Sentido"></div>
+    <p class="lnvia" id="lnvia" hidden></p>
     <div class="lst lnst" id="lnlist"></div>
   </div>
 </div>
@@ -1800,12 +1809,29 @@ function openLine(id, from) {
 function lnRender() {
   const r = LN.rec[LN.sel], li = lineInfo(Number(LN.id));
   $('lnseg').hidden = LN.rec.length < 2;
-  $('lnseg').innerHTML = LN.rec.map((x, k) => '<button data-k="' + k + '" aria-pressed="' + (k === LN.sel) + '">Hacia ' + esc(String(x.hacia).replace(/,.*$/, '')) + '</button>').join('');
+  // Sentido con sus dos extremos (iPhone, 30 nov: «Hacia Espacio Coruña» no decía nada si no sabes cuál es la última parada).
+  const corto = (n) => String(n).replace(/,.*$/, '');
+  $('lnseg').innerHTML = LN.rec.map((x, k) => '<button data-k="' + k + '" aria-pressed="' + (k === LN.sel) + '" aria-label="De ' + esc(corto(x.paradas[0].nombre)) + ' a ' + esc(corto(x.hacia)) + '"><small>' + esc(corto(x.paradas[0].nombre)) + ' →</small><span>' + esc(corto(x.hacia)) + '</span></button>').join('');
+  // Pasa por: los sitios conocidos (los populares del buscador) que quedan a menos de 300 m de alguna parada, en orden.
+  const ps = r.paradas, sitios = [];
+  for (const s of LIB.B.populares('')) {
+    let bi = -1, bd = 0.3;
+    ps.forEach((x, i) => { const q = LIB.meta.pos[x.id]; if (q) { const d = km(s.pos, q); if (d < bd) { bd = d; bi = i; } } });
+    if (bi > 0 && bi < ps.length - 1) sitios.push({ n: s.nombre, i: bi });
+  }
+  sitios.sort((a, b) => a.i - b.i);
+  let via = sitios.slice(0, 3).map((x) => x.n);
+  if (!via.length && ps.length > 4) via = [ps[Math.floor(ps.length / 3)].nombre, ps[Math.floor(2 * ps.length / 3)].nombre];
+  $('lnvia').hidden = !via.length;
+  $('lnvia').innerHTML = via.length ? '<span>Pasa por</span> ' + via.map((n, i) => (i ? (i === via.length - 1 ? ' <span>y</span> ' : '<span>,</span> ') : '') + '<b>' + esc(n) + '</b>').join('') : '';
   let near = null, nd = Infinity;
   if (LN.p) r.paradas.forEach((x) => { const q = LIB.meta.pos[x.id]; if (q) { const d = km(LN.p, q); if (d < nd) { nd = d; near = x.id; } } });
   if (nd > 1.5) near = null;
   $('lnlist').style.setProperty('--lc', li.c);
-  $('lnlist').innerHTML = r.paradas.map((x) => '<button class="hrow' + (x.id === near ? ' near' : '') + '" data-lp="' + esc(x.id) + '"><span class="hi" aria-hidden="true"></span><span class="ht"><b>' + esc(x.nombre) + '</b><small>' +
+  // Dibujada como el recorrido: una línea del color de la línea, con la salida y el final marcados.
+  const ult = r.paradas.length - 1;
+  $('lnlist').innerHTML = r.paradas.map((x, i) => '<button class="hrow' + (x.id === near ? ' near' : '') + (i === 0 ? ' ini' : i === ult ? ' fin' : '') + '" data-lp="' + esc(x.id) + '"><span class="hi" aria-hidden="true"></span><span class="ht"><b>' + esc(x.nombre) + '</b><small>' +
+    (i === 0 ? '<span class="tag">Salida</span> · ' : i === ult ? '<span class="tag">Final</span> · ' : '') +
     (x.id === near ? 'La más cerca de ti · ' + distTxt(nd * 1000) : 'Parada nº ' + esc(x.id)) + '</small></span>' + ICON.chev + '</button>').join('');
 }
 function closeLine() { if (!LN) return; const f = LN.from; LN = null; $('lnsheet').hidden = true; if (f && document.contains(f)) f.focus(); }

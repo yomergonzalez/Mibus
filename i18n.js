@@ -133,6 +133,7 @@
     'Escribe la dirección y ve con un toque': 'Type the address and get there with one tap', '¿Qué sitio quieres guardar?': 'Which place do you want to save?', 'Calle y número…': 'Street and number…',
     'Dirección del sitio': 'Address of the place', 'Busca la dirección del sitio': 'Search the address of the place', 'Otro': 'Other', 'Así lo verás en Guardados. Puedes cambiarlo.': 'This is how you’ll see it in Saved. You can change it.',
     'Guardar trayecto': 'Save trip', 'De': 'From', 'a': 'to',
+    'Pasa por': 'Goes past', 'y': 'and', 'Salida': 'Start', 'Final': 'Last stop',
     'tu origen': 'your starting point', 'tu destino': 'your destination', 'donde estás': 'where you are', 'de allí': 'there',
   };
   // Nombres que pone la app (no los de las paradas): «Aquí → Marineda City», «Guardado: Casa»…
