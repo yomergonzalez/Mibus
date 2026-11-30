@@ -7,6 +7,10 @@ Web-app ligera para ver en tiempo real cuándo llegan los buses urbanos de A Cor
 
 Las paradas se editan desde la propia app (se guardan en el navegador).
 
+## Estadísticas de uso
+
+`index.html` carga [GoatCounter](https://www.goatcounter.com/) (`corunauta.goatcounter.com`): cuenta visitas sin cookies ni datos personales, así que no hace falta banner. No cuenta visitas desde `localhost`. Panel: https://corunauta.goatcounter.com
+
 ## Horario programado (GTFS)
 
 `gtfs/` tiene el horario programado de todas las paradas, sacado del GTFS de Tranvías ("Autobús urbano de la Coruña" en [nap.transportes.gob.es](https://nap.transportes.gob.es)). Se publica con GitHub Pages y no gasta cupo de iTranvías. El Worker lo usa para:
