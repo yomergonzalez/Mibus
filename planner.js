@@ -121,6 +121,22 @@
     }
 
     /**
+     * Las paradas de una línea en cada sentido, del recorrido más frecuente de cada uno:
+     * [{ sentido, hacia: nombre de la última, paradas: [{ id, nombre, min }] }]. Para la página de la línea.
+     */
+    function recorridoLinea(linea) {
+      const out = [];
+      for (const sentido of Object.keys(routes[linea] || {})) {
+        const vs = routes[linea][sentido];
+        if (!vs || !vs.length) continue;
+        const v = vs.reduce((a, b) => ((b.n || 0) > (a.n || 0) ? b : a));
+        const paradas = (v.p || []).map((x) => ({ id: String(x[0]), nombre: nombres[x[0]] || 'Parada ' + x[0], min: x[1] }));
+        if (paradas.length) out.push({ sentido, hacia: paradas[paradas.length - 1].nombre, paradas });
+      }
+      return out;
+    }
+
+    /**
      * Dónde va, más o menos, un bus de `linea` que llega a `paradaId` dentro de `minutos`: se recorre
      * su recorrido hacia atrás esos minutos (los del GTFS entre paradas) y se interpola entre las dos
      * paradas en las que cae. Sin red: sale de la hora de llegada en vivo, no del GPS del bus.
@@ -332,7 +348,7 @@
         .sort((x, y) => x.total - y.total || x.minAndandoIni - y.minAndandoIni);
     }
 
-    return { extremos, dondeVa, paradasCerca, opcionesDirectas, opcionesConTransbordo, mejoresPorLinea, porParadaDeSubida, tramos, lineasDe, distM, minAndando };
+    return { extremos, recorridoLinea, paradasCerca, opcionesDirectas, opcionesConTransbordo, mejoresPorLinea, porParadaDeSubida, tramos, lineasDe, distM, minAndando, dondeVa };
   }
 
   // ---------- Otro día u hora (horario programado del GTFS) ----------

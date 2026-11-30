@@ -73,12 +73,17 @@ h1.brand svg{flex:none;margin:-2px 0 -4px -3px}
 #hzmode button{flex:1;min-height:44px;font:700 14px Figtree,system-ui,sans-serif;color:var(--mute);border:0;border-radius:9px;background:transparent}#hzmode button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.1)}
 .hztime{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);border-radius:14px;padding:6px 6px 6px 14px;font-weight:700}.hztime input{min-height:44px;border:0;border-radius:10px;background:var(--card);color:var(--ink);font:800 20px Figtree,system-ui,sans-serif;padding:0 10px;min-width:150px}
 .hzr{display:flex;align-items:center;gap:12px;background:var(--bg);border-radius:14px;padding:10px 12px;margin-top:6px}.hzr .chip{min-width:44px;height:32px;font-size:15px;border-radius:9px;flex:none}.hzr b{display:block;font-size:17px}.hzr small{display:block;font-size:13px;color:var(--mute)}
+#lnsheet{z-index:36}#lnsheet .pane{gap:10px;padding-top:8px}
+.lnh{display:flex;align-items:center;gap:12px}.lnh .chip{min-width:48px;height:36px;font-size:18px;border-radius:10px;flex:none}
+#lnseg button{flex:1;min-height:44px;padding:0 8px;font:700 13px Figtree,system-ui,sans-serif;color:var(--mute);border:0;border-radius:9px;background:transparent}
+#lnseg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.lnst{background:var(--bg)}.lst.lnst>.hrow>span.hi{width:14px;height:14px;border-radius:7px;background:var(--lc);margin:0 11px;flex:none}.lnst .near{background:var(--soft)}.lnst .near small{color:var(--red);font-weight:700}
+#pbsheet{z-index:37}#pbsheet .pane{gap:10px;padding-top:8px}
 #paysheet{z-index:39}#paysheet .pane{gap:10px;padding-top:8px}
 .pay{list-style:none;margin:0;padding:0;display:grid;gap:8px}.pay li{background:var(--bg);border-radius:14px;padding:12px 14px}.pay b{display:block;font-size:16px}.pay span{display:block;font-size:14px;color:var(--mute);margin-top:2px}
 .paylink{display:block;margin:6px auto 0;min-height:44px;padding:0 12px;border:0;background:none;color:var(--red);font:700 14px Figtree,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}
 .a2hs{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:10px 10px 10px 14px}.a2hs>span{flex:1;min-width:0}.a2hs b{display:block;font-size:15px}.a2hs small{display:block;font-size:13px;color:var(--mute)}
 .a2hs button{flex:none;min-height:40px;padding:0 14px;border:0;border-radius:20px;background:var(--red);color:#fff;font:700 14px Figtree,system-ui,sans-serif}.a2hs button.x{background:transparent;color:var(--mute);padding:0 10px}
-#pbsheet{z-index:36}#pbsheet .pane{gap:10px;padding-top:8px}
 .pbact{display:flex;gap:8px;flex-wrap:wrap}
 .pbsave,.pbgo{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:20px;border:0;background:var(--bg);color:var(--ink);font:700 14px Figtree,system-ui,sans-serif;text-decoration:none}
 .pbsave[aria-pressed=true]{background:var(--soft);color:var(--red)}
@@ -478,6 +483,16 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
     <p class="note">Horario programado de Tranvías, sin tiempo real. Ese día, mira la app un rato antes.</p>
     </div>
   </div>
+<div class="sheet" id="lnsheet" hidden>
+  <button class="scrim" id="lnscrim" aria-label="Cerrar"></button>
+  <div class="pane" role="dialog" aria-modal="true" aria-labelledby="ln-t">
+    <div class="grab"></div>
+    <div class="shd"><div class="lnh"><span class="chip" id="ln-c"></span><div><h2 id="ln-t"></h2><p class="sub">Elige tu parada para ver cuándo pasa</p></div></div>
+      <button class="sx" id="lnx" aria-label="Cerrar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="vseg" id="lnseg" role="group" aria-label="Sentido"></div>
+    <div class="lst lnst" id="lnlist"></div>
+  </div>
+</div>
 <div class="sheet" id="paysheet" hidden>
   <button class="scrim" id="payscrim" aria-label="Cerrar"></button>
   <div class="pane" role="dialog" aria-modal="true" aria-labelledby="pay-t">
@@ -1754,6 +1769,42 @@ function pbRender() {
   }).join('') + '</div>';
   $('pbbody').innerHTML = h;
 }
+// ---------- Página de la línea: sus paradas por sentido → el panel de la parada ----------
+// Usabilidad (30 nov, n.º 9): quien sabe su línea pero no el nombre de su parada.
+let LN = null;
+function openLine(id, from) {
+  if (!LIB) { ensureLibs().then(() => openLine(id, from)).catch(() => {}); return; }
+  const rec = LIB.P.recorridoLinea(String(id));
+  if (!rec.length) { toast('No tenemos el recorrido de esa línea'); return; }
+  const me = stHere() || hereAprox(), o = !$('home').hidden ? origin() : null, p = (o && o.pos) || (me && me.p) || null;
+  // Sentido por defecto: el que tiene una parada más cerca de ti (si sabemos dónde estás).
+  let sel = 0, best = Infinity;
+  if (p) rec.forEach((r, k) => r.paradas.forEach((x) => { const q = LIB.meta.pos[x.id]; if (q) { const d = km(p, q); if (d < best - 0.05) { best = d; sel = k; } } }));
+  LN = { id: String(id), rec, sel, p, from: from || null };
+  const li = lineInfo(Number(id));
+  $('ln-c').textContent = li.n; $('ln-c').style.background = li.c;
+  $('ln-t').textContent = 'Línea ' + li.n;
+  $('lnsheet').hidden = false;
+  lnRender();
+  const n = $('lnlist').querySelector('.near'); if (n) n.scrollIntoView({ block: 'center' });
+  $('lnx').focus();
+}
+function lnRender() {
+  const r = LN.rec[LN.sel], li = lineInfo(Number(LN.id));
+  $('lnseg').hidden = LN.rec.length < 2;
+  $('lnseg').innerHTML = LN.rec.map((x, k) => '<button data-k="' + k + '" aria-pressed="' + (k === LN.sel) + '">Hacia ' + esc(String(x.hacia).replace(/,.*$/, '')) + '</button>').join('');
+  let near = null, nd = Infinity;
+  if (LN.p) r.paradas.forEach((x) => { const q = LIB.meta.pos[x.id]; if (q) { const d = km(LN.p, q); if (d < nd) { nd = d; near = x.id; } } });
+  if (nd > 1.5) near = null;
+  $('lnlist').style.setProperty('--lc', li.c);
+  $('lnlist').innerHTML = r.paradas.map((x) => '<button class="hrow' + (x.id === near ? ' near' : '') + '" data-lp="' + esc(x.id) + '"><span class="hi" aria-hidden="true"></span><span class="ht"><b>' + esc(x.nombre) + '</b><small>' +
+    (x.id === near ? 'La más cerca de ti · ' + distTxt(nd * 1000) : 'Parada nº ' + esc(x.id)) + '</small></span>' + ICON.chev + '</button>').join('');
+}
+function closeLine() { if (!LN) return; const f = LN.from; LN = null; $('lnsheet').hidden = true; if (f && document.contains(f)) f.focus(); }
+$('lnx').onclick = closeLine; $('lnscrim').onclick = closeLine;
+$('lnsheet').addEventListener('keydown', (e) => { if (e.key === 'Escape' && !PB) closeLine(); });
+$('lnseg').onclick = (e) => { const b = e.target.closest('[data-k]'); if (!b || !LN) return; LN.sel = Number(b.dataset.k); lnRender(); $('lnlist').scrollTop = 0; };
+$('lnlist').onclick = (e) => { const b = e.target.closest('[data-lp]'); if (b && LN) openPanel(b.dataset.lp, { linea: LN.id, from: b }); };
 function closePanel() {
   if (!PB) return;
   const f = PB.from; clearInterval(PB.timer); PB = null; $('pbsheet').hidden = true;
@@ -2317,7 +2368,8 @@ function hBody() {
     h += ls.map((l) => {
       const li = lineInfo(Number(l.id)), ex = LIB.P.extremos(l.id);
       return '<div class="wcard lcard"><div class="lhead"><span class="chip" style="background:' + li.c + '">' + esc(l.n) + '</span><span><b>Línea ' + esc(l.n) + '</b>' + (ex ? '<small>' + esc(ex[0]) + ' ⇄ ' + esc(ex[1]) + '</small>' : '') + '</span></div>' +
-        '<p class="note">¿Cuándo pasa por tu parada? Busca la parada por su nombre o su número (está en el poste) y toca «Ver buses». O dinos a dónde vas y te decimos si el ' + esc(l.n) + ' te lleva.</p></div>';
+        '<button class="bigbtn" data-ln="' + esc(l.id) + '">Ver paradas del ' + esc(l.n) + '</button>' +
+        '<p class="note">Elige tu parada y te decimos cuándo pasa. O dinos a dónde vas y te decimos si el ' + esc(l.n) + ' te lleva.</p></div>';
     }).join('');
     if (!LIB) h += '<p class="note">Cargando…</p>';
     else if (H.res.length) h += '<div class="lst">' + H.res.map((r, i) => {
@@ -2448,6 +2500,7 @@ function hAct(e) {
   else if (b.dataset.r != null) hPick(H.rec[Number(b.dataset.r)]);
   else if (b.dataset.o != null) hPick(H.ors[Number(b.dataset.o)]);
   else if (b.dataset.pb != null) openPanel(b.dataset.pb, { from: b });
+  else if (b.dataset.ln != null) openLine(b.dataset.ln, b);
   else if (b.dataset.p != null) hPick(H.pop[Number(b.dataset.p)]);
 }
 $('hwhere').onclick = hAct;
@@ -2456,10 +2509,10 @@ $('hq').oninput = () => { H.q = $('hq').value; H.msg = null; hSearch(); };
 $('hclose').onclick = closeHome;
 $('home').addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('hclose').hidden) closeHome(); });
 $('godest').onclick = openHome;
-// Las líneas de «Bus urbano de A Coruña»: parecían botones y no hacían nada. Ahora abren «¿A dónde vas?» con esa línea.
+// Las líneas de «Bus urbano de A Coruña»: parecían botones y no hacían nada. Ahora abren la página de esa línea.
 document.querySelector('.alines').onclick = (e) => {
   const b = e.target.closest('[data-linea]'); if (!b) return;
-  openHome(); H.q = 'Línea ' + b.dataset.linea; $('hq').value = H.q; hSearch();
+  ensureLibs().then(() => { const l = LIB.B.lineas(b.dataset.linea, LIB.meta)[0]; if (l) openLine(l.id, b); }).catch(() => {});
 };
 
 // «Guardar destino» (el destino temporal pasa a tus destinos) y «Guarda tu casa» (tu ubicación, con nombre).
