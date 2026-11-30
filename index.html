@@ -299,7 +299,8 @@ main{max-width:640px;margin:0 auto;padding:10px 10px 14px;display:grid;gap:10px}
 .stpb{display:flex;align-items:center;gap:10px;min-height:48px;margin:-4px -6px;padding:4px 6px;border:0;border-radius:12px;background:transparent;color:var(--ink);font:inherit;text-align:left;width:calc(100% + 12px)}
 .stpb .pi{width:32px;height:32px;border-radius:10px;background:var(--soft);color:var(--redtx);display:grid;place-items:center;flex:none}.stpb .pi .ic{width:18px;height:18px}
 .stpb>span:nth-child(2){flex:1;min-width:0}.stpb b{display:block;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stpb small{display:block;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ride{display:flex;align-items:center;gap:10px;margin:-6px 0 0}.ride .pi{width:32px;height:32px;border-radius:10px;background:var(--soft);color:var(--ink);display:grid;place-items:center;flex:none}
+.ride{display:flex;align-items:center;gap:10px;margin:-6px 0 0;width:100%;border:0;background:none;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer}.ride>svg{flex:none;color:var(--mute)}.ride .pi{width:32px;height:32px;border-radius:10px;background:var(--soft);color:var(--ink);display:grid;place-items:center;flex:none}
+.porque{margin:-4px 0 0;font-size:13px;color:var(--mute)}
 .ride>span:nth-child(2){flex:1;min-width:0}.ride b{display:block;font-size:15px;font-weight:700}.ride small{display:block;font-size:13px;color:var(--mute)}
 .stpb .vp{flex:none;display:flex;align-items:center;gap:2px;font-size:14px;font-weight:800;color:var(--redtx);white-space:nowrap}
 .stopb{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:44px;margin:-11px 0 -11px -14px;padding:0 0 0 14px;border:0;background:transparent;color:inherit;font:inherit;text-align:left}
@@ -819,7 +820,8 @@ function directFrom(id) {
   for (const o of LIB.P.opcionesDirectas(pos, e.to, { radioOrigenM: 1, radioDestinoM: 400, inclusoSiAndarEsMejor: true })) {
     if (String(o.sube.id) !== String(id)) continue;
     const l = Number(o.linea), t = o.minBus + o.minAndandoFin;
-    if (!out[l] || t < out[l].bus + out[l].pie) out[l] = { bus: o.minBus, pie: o.minAndandoFin, baja: String(o.baja.nombre).replace(/^(Rda\.|Av\.|Avda\.|Pza\.) (de )?/, '') };
+    const r = LIB.P.recorridoLinea(String(o.linea)).find((x) => String(x.sentido) === String(o.sentido));
+    if (!out[l] || t < out[l].bus + out[l].pie) out[l] = { bus: o.minBus, pie: o.minAndandoFin, baja: String(o.baja.nombre).replace(/^(Rda\.|Av\.|Avda\.|Pza\.) (de )?/, ''), bajaId: String(o.baja.id), hacia: r ? String(r.hacia).replace(/,.*$/, '') : '' };
   }
   return out;
 }
@@ -897,8 +899,11 @@ function rideRow(b) {
   if (!g) return '';
   const llega = hhmm(b.at + (g.bus + g.pie) * 60000);
   const how = g.bus + ' min en bus' + (g.pie ? ' + ' + g.pie + ' min andando' : '');
-  return '<div class="ride">' +
-    '<span class="pi">' + ICON.flag + '</span><span><b>Bajas en ' + esc(g.baja) + '</b><small>' + esc(how) + ' · llegas ≈ ' + llega + '</small></span></div>';
+  // Ronda 2 (n.º 10): se toca para ver en el mapa dónde bajas y lo que andas hasta el destino; y qué pone el bus delante.
+  const e = tripEnds();
+  return '<button class="ride" data-baja="' + esc(g.bajaId) + '" data-bl="' + esc(b.linea) + '" data-pie="' + g.pie + '" aria-haspopup="dialog">' +
+    '<span class="pi">' + ICON.flag + '</span><span><b>Bajas en ' + esc(g.baja) + '</b><small>' + esc(how) + ' · llegas ≈ ' + llega + '</small>' +
+    (g.hacia ? '<small>El bus pone «' + esc(g.hacia) + '»</small>' : '') + '</span>' + ICON.chev + '</button>';
 }
 // Cuándo salir para el bus grande: con ubicación, «Sal en X min»; sin ella, botón que la pide explicando para qué.
 function leaveBox(b) {
@@ -1034,6 +1039,21 @@ function llegaAntes(list) {
   }
   return best;
 }
+// «Elegimos el 20: llegas antes (13:56). El 12 llegaría a las 14:20.» (ronda 2, n.º 10: Carmen no sabía por qué el 20 y no su 1).
+// Solo si otra línea que alcanzas te dejaría más tarde; con el dato de bajada de las dos.
+function porQue(list, first) {
+  if (!first || !LIB) return '';
+  const df = {}, llega = (b) => { if (!(b.stop in df)) df[b.stop] = directFrom(b.stop) || {}; const x = df[b.stop][Number(b.linea)]; return x ? b.at + (x.bus + x.pie) * 60000 : null; };
+  const t1 = llega(first); if (t1 == null) return '';
+  let alt = null, ta = Infinity;
+  for (const b of list) {
+    if (Number(b.linea) === Number(first.linea)) continue;
+    const t = llega(b); if (t != null && t < ta) { ta = t; alt = b; }
+  }
+  if (!alt || ta - t1 < 60000) return '';
+  const n1 = lineInfo(first.linea).n, n2 = lineInfo(alt.linea).n;
+  return '<p class="porque">Elegimos el ' + esc(n1) + ': llegas antes (' + hhmm(t1) + '). El ' + esc(n2) + ' llegaría a las ' + hhmm(ta) + '.</p>';
+}
 function renderList(stops) {
   const viaS = stops.find((s) => s.via);
   // Una parada puede estar dos veces (directa y con cambio): una sola tarjeta, con las líneas de las dos.
@@ -1081,7 +1101,7 @@ function renderList(stops) {
       '<div class="hm"><div class="chip" style="background:' + li.c + '">' + esc(li.n) + '</div>' +
       '<div class="when"><small>Pasa a las</small><b class="big">' + hhmm(first.at) + '</b></div>' +
       (first.left <= 1 && !first.prog ? '<span class="in now">Llegando</span>' : '<span class="in">en ' + first.left + ' min</span>') + '</div>' +
-      stopBtn(first.stop) + rideRow(first) +
+      stopBtn(first.stop) + rideRow(first) + (atPin[0] ? '' : porQue(favs.filter((b) => !b.miss), first)) +
       (gone ? '<div class="then"><span>' + (gone.left <= 3 ? 'Está llegando, no te da tiempo:' : 'Antes pasa uno, no te da tiempo:') + '</span>' + tchip(gone) + '</div>' : '') +
       (then.length ? '<div class="then"><span>Luego</span>' + then.map(tchip).join('') + '</div>' : '') + leaveBox(first) +
       '<button class="hzlink" data-hz="1">¿Otro día u hora?</button></section>';
@@ -1369,6 +1389,7 @@ $('newtrip').onclick = () => { $('sheet').hidden = true; openHome(); };
 $('list').onclick = (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.map) { openStop(Number(b.dataset.map), b); return; }
+  if (b.dataset.baja) { const e = tripEnds(); openStop(Number(b.dataset.baja), b, { libre: true, linea: b.dataset.bl, baja: { to: e.to, dest: e.dest, pie: Number(b.dataset.pie) } }); return; }
   if (b.dataset.a === 'wizard') { openHome(); return; }
   if (b.dataset.a === 'savetemp') { openSave('dest', b); return; }
   if (b.dataset.a === 'loc') { locDenied = false; autoTab(); return; }
@@ -1600,7 +1621,7 @@ function mapsLink(q) {
   return isIOS() ? 'https://maps.apple.com/?daddr=' + ll + '&dirflg=w' : 'https://www.google.com/maps/dir/?api=1&destination=' + ll + '&travelmode=walking';
 }
 function openStop(id, from, o) {
-  ST = { id: id, from: from || null, libre: !!(o && o.libre), linea: o && o.linea != null ? Number(o.linea) : null, ruta: null, rutaDe: null, map: null, centrado: false };
+  ST = { id: id, from: from || null, libre: !!(o && o.libre), baja: (o && o.baja) || null, linea: o && o.linea != null ? Number(o.linea) : null, ruta: null, rutaDe: null, map: null, centrado: false };
   $('st-t').textContent = stopName(id);
   $('smap').setAttribute('aria-label', 'Mapa: parada ' + stopName(id));
   $('smsg').textContent = 'Cargando el mapa…'; $('smsg').hidden = false;
@@ -1627,6 +1648,7 @@ function closeStop() {
 }
 function stUpdate() {
   if (!ST) return;
+  if (ST.baja) return stBaja();
   const id = ST.id, q = posOf(id), me = stHere(), n = names(cfg);
   const recta = me && q ? km(me.p, q) * 1000 : null;
   const cerca = recta != null && recta < Math.max(60, me.acc), lejos = recta != null && recta > 2500;
@@ -1685,6 +1707,23 @@ function stUpdate() {
     if (!ST.centrado || ST.cerca !== cerca) { ST.map.tamano(); ST.map.centrar(); ST.centrado = true; }
   }
   ST.cerca = cerca;
+}
+// La parada donde bajas: el mapa con la parada y tu destino, y cuánto andas desde ella.
+function stBaja() {
+  const id = ST.id, q = posOf(id) || (LIB && LIB.meta.pos[id]), B = ST.baja, d = B.dest || 'tu destino';
+  $('st-sub').textContent = 'Parada nº ' + id + ' · aquí bajas';
+  $('stchips').innerHTML = '<span>' + ICON.walk + (B.pie ? '<b>' + B.pie + ' min</b> andando hasta ' + esc(d) : 'Bajas en ' + esc(d)) + '</span>';
+  $('stleave').innerHTML = '';
+  $('stok').hidden = true; $('stnote').hidden = true; $('stgo').hidden = !(q && B.to);
+  if (q && B.to) {
+    const a = q[0] + ',' + q[1], z = B.to[0] + ',' + B.to[1];
+    $('stgo').href = isIOS() ? 'https://maps.apple.com/?saddr=' + a + '&daddr=' + z + '&dirflg=w' : 'https://www.google.com/maps/dir/?api=1&origin=' + a + '&destination=' + z + '&travelmode=walking';
+    $('stgo').innerHTML = ICON.go + 'Cómo llegar desde la parada';
+  }
+  if (ST.map && q) {
+    ST.map.pintar({ parada: q, lineas: ST.linea != null ? [lineInfo(ST.linea)] : [], yo: B.to ? { p: B.to, acc: 0 } : null, camino: null, recta: true, cerca: false, bus: null });
+    if (!ST.centrado) { ST.map.tamano(); ST.map.centrar(); ST.centrado = true; }
+  }
 }
 $('stx').onclick = closeStop;
 $('stok').onclick = closeStop;
