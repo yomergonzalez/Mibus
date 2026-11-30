@@ -1,0 +1,332 @@
+/*
+ * Interfaz en inglés sin paso de build (usabilidad, 30 nov: turistas). El español del código sigue siendo
+ * la fuente: este fichero traduce lo que se pinta, buscando cada texto en EN (texto exacto) o en PAT (textos
+ * con números o nombres). Un MutationObserver traduce el HTML estático mientras se lee y todo lo que la app
+ * pinta después, antes de que el navegador lo muestre.
+ *
+ * Idioma: ?lang=en|es en la URL, si no el que se eligió con el botón ES · EN (localStorage), si no el del
+ * navegador (español, gallego, catalán o euskera → español; cualquier otro → inglés).
+ * No se traducen nombres de paradas, calles ni sitios: son los que se ven en la calle.
+ */
+(function () {
+  'use strict';
+  var KEY = 'mibus-lang';
+  function elegir() {
+    var q = null;
+    try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+    if (q === 'en' || q === 'es') return q;
+    var g = null;
+    try { g = localStorage.getItem(KEY); } catch (e) {}
+    if (g === 'en' || g === 'es') return g;
+    var ls = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'es']);
+    return /^(es|gl|ca|eu)\b/i.test(ls[0] || 'es') ? 'es' : 'en';
+  }
+  var NODE = typeof document === 'undefined';
+  var lang = NODE ? 'en' : elegir();
+
+  // ---------- Textos exactos y con partes variables ([regex sobre el texto entero, reemplazo]) ----------
+  var EN = {
+    // Cabecera, arranque y pie
+    'Cargando…': 'Loading…', 'Actualizar': 'Refresh', 'Actualizando…': 'Updating…', 'Datos actualizados ahora': 'Updated just now', 'ahora': 'now',
+    'No hace falta saber tu parada.': 'No need to know your stop.', 'Buscando buses en vivo…': 'Finding live buses…',
+    '¿A dónde vas?': 'Where are you going?', 'A dónde vas': 'Where are you going', 'Ver la vuelta': 'See the way back', 'Ver la ida': 'See the way there',
+    'Tus destinos': 'Your destinations', 'Nuevo destino': 'New destination', 'Un destino más': 'One more destination', 'Sin trayectos': 'No trips',
+    'Bus urbano de A Coruña en tiempo real': 'A Coruña city buses in real time',
+    'Dinos a dónde vas: te damos la parada buena, en el sentido correcto, y cuándo salir para no perder el bus. No hace falta saber tu parada.': 'Tell us where you are going: we give you the right stop, in the right direction, and when to leave so you don’t miss the bus. No need to know your stop.',
+    'Tiempos en vivo de iTranvías (Compañía de Tranvías de A Coruña). Se actualiza cada 30 s. Visitas contadas de forma anónima, sin cookies.': 'Live times from iTranvías (Compañía de Tranvías de A Coruña). Updates every 30 s. Visits counted anonymously, no cookies.',
+    // Planificador clásico
+    '¿Qué bus cojo?': 'Which bus do I take?', 'Llegar a las': 'Arrive by', 'Salir a las': 'Leave at', 'Quiero llegar a las': 'I want to arrive by', 'Quiero salir a las': 'I want to leave at',
+    'Día': 'Day', 'Hoy': 'Today', 'Mañana': 'Tomorrow', 'Pasado': 'Day after', 'Calcular': 'Calculate', 'Cambiar': 'Change', 'Calculando…': 'Calculating…',
+    '«Llegada»: contando lo que andas desde que bajas. Horario programado de iTranvías; puede variar con el tráfico.': '“Arrival” includes the walk after you get off. Scheduled times from iTranvías; traffic can change them.',
+    '«Sal»: llegas a la parada justo cuando pasa': '“Leave”: you reach the stop just as it comes',
+    'No hay buses para esa hora.': 'No buses at that time.', 'llegada': 'arrival', 'Sal': 'Leave',
+    'Hace falta el Worker para el horario.': 'The timetable needs the Worker.', 'No se pudo consultar el horario. Prueba otra vez.': 'Couldn’t load the timetable. Try again.',
+    'Añadir parada: calle, sitio o nombre': 'Add a stop: street, place or name', 'Buscar parada por calle, sitio o nombre': 'Search a stop by street, place or name',
+    'Volver a calcular las paradas de este trayecto': 'Recalculate the stops for this trip', 'Editar paradas': 'Edit stops', 'Listo': 'Done',
+    // Margen
+    '¿Cuánto antes quieres llegar a la parada?': 'How early do you want to get to the stop?',
+    'Por si el bus se adelanta o tardas en salir. Lo sumamos a lo que tardas andando.': 'In case the bus is early or you’re slow to leave. We add it to your walking time.',
+    'Justo': 'Just in time', 'Nada a tiempo': 'Nothing in time',
+    // Lista principal
+    'Próximo bus': 'Next bus', 'Próximo al que llegas': 'Next one you can catch', 'Próximo en tu parada fijada': 'Next at your pinned stop', 'Pasa a las': 'Comes at',
+    'Llegando': 'Arriving', 'Luego': 'Then', 'Está llegando, no te da tiempo:': 'Arriving now, you won’t make it:', 'Antes pasa uno, no te da tiempo:': 'One comes earlier, you won’t make it:',
+    '¿Otro día u hora?': 'Another day or time?', 'Ver parada': 'See stop', 'Tu parada': 'Your stop', 'Tus paradas': 'Your stops',
+    'en vivo': 'live', 'En vivo': 'Live', 'bus sin señal': 'bus without signal', 'Bus sin señal': 'Bus without signal', 'horario programado': 'scheduled', 'llegando': 'arriving',
+    '(pasa antes del que te da tiempo)': '(comes before the one you can catch)', '(horario programado)': '(scheduled)', '(bus sin señal)': '(bus without signal)', '(aprox.)': '(approx.)',
+    '¿Cómo se paga el bus?': 'How do I pay for the bus?', 'Consultando…': 'Checking…', 'Sin datos de iTranvías ahora mismo.': 'No data from iTranvías right now.',
+    'Sin buses próximos': 'No buses coming', 'Sin buses próximos ahora mismo.': 'No buses coming right now.', 'No se pudo conectar con iTranvías. Prueba a actualizar.': 'Couldn’t reach iTranvías. Try refreshing.',
+    'No hay paradas. Añade una abajo.': 'No stops. Add one below.', 'No hay paradas. Pulsa «Editar paradas» para añadir una.': 'No stops. Tap “Edit stops” to add one.',
+    'Dinos a dónde vas y te damos la parada y el bus.': 'Tell us where you are going and we give you the stop and the bus.', 'Buscar destino': 'Find a destination', '＋ Configura tu trayecto': '＋ Set up your trip',
+    '¿Cuándo tengo que salir?': 'When do I need to leave?', 'Activa la ubicación y te lo digo': 'Turn on location and I’ll tell you',
+    'No llegas andando': 'You can’t make it walking', 'Es el próximo, pero no da tiempo': 'It’s the next one, but there isn’t time', 'Ya estás en la parada': 'You’re already at the stop',
+    '¡Sal ya!': 'Leave now!', 'si sales ya, llegas justo': 'if you leave now, you’ll just make it', 'estás aquí': 'you’re here',
+    '¿Cómo quieres ir?': 'How do you want to go?', 'Fijar arriba': 'Pin to top',
+    'No sabemos qué líneas paran aquí.': 'We don’t know which lines stop here.', 'Líneas': 'Lines', 'Quitar parada': 'Remove stop', 'Deshacer': 'Undo',
+    'Deja al menos una línea. Si esta parada no te sirve, quítala.': 'Keep at least one line. If this stop is no use, remove it.',
+    // Instalar
+    'Tenlo a mano como una app': 'Keep it handy like an app', 'Ábrelo desde tu pantalla de inicio, sin buscarlo.': 'Open it from your home screen, no searching.',
+    'En Safari: botón Compartir → «Añadir a pantalla de inicio».': 'In Safari: Share button → “Add to Home Screen”.', 'En el menú del navegador (⋮) → «Añadir a pantalla de inicio».': 'In the browser menu (⋮) → “Add to Home screen”.',
+    'Añadir': 'Add', 'No, gracias': 'No, thanks',
+    // Mapa y parada
+    'Cargando el mapa…': 'Loading the map…', 'Centrar en ti y la parada': 'Centre on you and the stop', 'Cerrar': 'Close', 'Todos los buses de esta parada': 'All buses at this stop',
+    'Se abre en tu app de mapas': 'Opens in your maps app', 'Cómo llegar': 'Directions', 'Cómo llegar andando': 'Walking directions', 'Toca para mover el mapa': 'Tap to move the map',
+    'No se pudo cargar el mapa. Con «Cómo llegar» lo ves en tu app de mapas.': 'Couldn’t load the map. “Directions” shows it in your maps app.', 'Aquí': 'Here', 'Ruta:': 'Route:',
+    'Guardar parada': 'Save stop', 'Guardada en Mis paradas': 'Saved in My stops', 'Quitada de Mis paradas': 'Removed from My stops', 'Mis paradas': 'My stops', 'Ver buses': 'See buses',
+    'Sin datos de iTranvías ahora mismo. Lo volvemos a intentar en 30 s.': 'No data from iTranvías right now. We’ll try again in 30 s.',
+    // Otro día u hora
+    'Cómo': 'How', 'Hora': 'Time', 'Otro día': 'Another day', 'Tengo que estar allí a las': 'I need to be there by', 'Salgo a las': 'I leave at',
+    'Horario programado de Tranvías, sin tiempo real. Ese día, mira la app un rato antes.': 'Scheduled times from Tranvías, not live. On the day, check the app a little before.',
+    'Buscando en el horario…': 'Searching the timetable…', 'No se pudo cargar el horario. Comprueba la conexión.': 'Couldn’t load the timetable. Check your connection.',
+    'No tenemos el horario de ese día todavía.': 'We don’t have that day’s timetable yet.', 'Este trayecto no tiene buses directos que calcular.': 'This trip has no direct buses to work out.',
+    'Lunes': 'Monday', 'Martes': 'Tuesday', 'Miércoles': 'Wednesday', 'Jueves': 'Thursday', 'Viernes': 'Friday', 'Sábado': 'Saturday', 'Domingo': 'Sunday',
+    // Línea
+    'Elige tu parada para ver cuándo pasa': 'Pick your stop to see when it comes', 'Sentido': 'Direction', 'No tenemos el recorrido de esa línea': 'We don’t have that line’s route',
+    // Pagar
+    'Cómo pagar el bus': 'How to pay for the bus', 'Bus urbano de A Coruña · precios de 2026': 'A Coruña city bus · 2026 fares',
+    '1,30 € en efectivo': '€1.30 in cash', 'Pagas al conductor al subir. Acepta billetes de hasta 5 €.': 'Pay the driver when you get on. Notes up to €5 accepted.',
+    'Con tarjeta bancaria, no': 'No bank cards', 'En el bus no se puede pagar con la tarjeta del banco.': 'You can’t pay with a bank card on the bus.',
+    '0,45 € con la tarjeta Millennium o el QR de la app Coruña': '€0.45 with the Millennium card or the Coruña app QR code',
+    'La Millennium cuesta 3 € y se pide con cita previa (con DNI) en la estación de autobuses, María Pita o Ágora. Se recarga en cajeros de Abanca.': 'The Millennium card costs €3. Book an appointment (bring ID) at the bus station, María Pita or Ágora. Top it up at Abanca cash machines.',
+    'Menores de 15 años, gratis': 'Free for under-15s', 'Hay tarifas reducidas para jóvenes, universitarios y otros grupos con la Millennium.': 'Reduced fares for young people, students and other groups with the Millennium card.',
+    'Precios del Concello para 2026. Pueden cambiar: si dudas, pregunta al conductor.': 'City Council fares for 2026. They can change: if in doubt, ask the driver.',
+    '1,30 € en efectivo · 0,45 € con Millennium': '€1.30 cash · €0.45 with Millennium',
+    // Asistente
+    '‹ Atrás': '‹ Back', '‹ Volver': '‹ Back', '✕ Cerrar': '✕ Close', '¿Desde dónde sales?': 'Where are you leaving from?', 'Desde dónde sales': 'Where are you leaving from',
+    'Primero, ¿desde dónde sales?': 'First, where are you leaving from?', 'Escribe tu calle con número, o tu parada.': 'Type your street and number, or your stop.',
+    'Una calle, un número o un sitio. No hace falta saber la parada.': 'A street, a number or a place. No need to know the stop.', 'Ej.: Ronda de Outeiro 200, Hospital…': 'E.g. Ronda de Outeiro 200, Hospital…',
+    'Usar mi ubicación': 'Use my location', 'Sitios populares': 'Popular places', '¿No sabes la dirección? Vuelve cuando estés allí y busca por el nombre de la calle.': 'Don’t know the address? Come back when you’re there and search by street name.',
+    'Buscando más…': 'Searching for more…', 'Buscando…': 'Searching…', 'Tu casa o el sitio desde el que sueles salir. Al final le pones el nombre que quieras.': 'Your home or wherever you usually leave from. You can name it at the end.',
+    'Buscando tu ubicación…': 'Finding your location…', 'Si el móvil te pregunta, permite la ubicación.': 'If your phone asks, allow location.', 'Tu ubicación': 'Your location', 'Ubicación actual': 'Current location', 'Mi ubicación': 'My location',
+    'Paradas a menos de 10 min andando': 'Stops within a 10-minute walk', 'Cargando paradas…': 'Loading stops…', 'Reintentar': 'Try again', 'No hay paradas de bus a menos de 10 minutos de aquí.': 'No bus stops within 10 minutes of here.',
+    'No tienes que elegir ahora: en el paso 3 marcamos solas las que te llevan a tu destino.': 'No need to choose now: in step 3 we tick the ones that take you to your destination.',
+    'Siguiente: ¿a dónde vas?': 'Next: where are you going?', 'Prefiero escribir mi calle': 'I’d rather type my street', 'Elige cómo quieres ir.': 'Choose how you want to go.', 'Estas líneas te llevan directo.': 'These lines take you directly.',
+    'Ida': 'There', 'Vuelta': 'Back', 'Elige al menos una parada para volver.': 'Pick at least one stop for the way back.', 'Directo': 'Direct', 'Con un cambio': 'With one change',
+    'El tiempo de las opciones con cambio cuenta lo que esperas de media al segundo bus. La espera real te la decimos en vivo.': 'Times with a change include the average wait for the second bus. We tell you the real wait live.',
+    'No hay bus de vuelta; la vuelta quedará vacía.': 'There’s no bus back; the way back will be empty.', 'Sales desde': 'Leaving from', 'Vas a': 'Going to', 'Más rápido': 'Fastest',
+    'Elegir otro destino': 'Choose another destination', 'Andando llegas antes': 'Walking is quicker', 'Ver los buses igualmente': 'Show the buses anyway', 'Mejor andando': 'Better to walk',
+    'No hay bus hasta aquí': 'No bus goes here', 'Ni directo ni con un cambio cerca de ti. Prueba con un destino cercano.': 'Not direct, nor with one change near you. Try a nearby destination.',
+    'Trayecto guardado, con la ida y la vuelta.': 'Trip saved, there and back.', 'Trayecto guardado. No hay bus de vuelta.': 'Trip saved. There’s no bus back.',
+    'Escribe el nombre de la calle de la parada.': 'Type the street name of the stop.', 'Sin resultados.': 'No results.', 'Paradas': 'Stops', 'Cerca de ti': 'Near you', 'Ver paradas cerca de mí': 'See stops near me',
+    'Sin permiso de ubicación. Busca tu calle arriba.': 'No location permission. Search your street above.', 'No pudimos ver tu ubicación. Busca tu calle arriba.': 'We couldn’t get your location. Search your street above.',
+    'No se pudieron cargar las paradas. Comprueba la conexión y vuelve a intentarlo.': 'Couldn’t load the stops. Check your connection and try again.',
+    'Tu navegador no da la ubicación. Escribe tu calle o tu parada.': 'Your browser doesn’t share location. Type your street or your stop.', 'No pudimos ver tu ubicación. Escribe tu calle o tu parada.': 'We couldn’t get your location. Type your street or your stop.',
+    // Inicio «¿A dónde vas?»
+    'Una calle, un sitio, un barrio…': 'A street, a place, a neighbourhood…', 'Tu calle y número…': 'Your street and number…', 'Tu calle, una parada…': 'Your street, a stop…',
+    '¿Dónde está tu casa?': 'Where is your home?', 'Dirección de tu casa': 'Your home address', 'Busca la dirección de tu casa': 'Search your home address', 'Cancelar': 'Cancel',
+    'Elige el punto de salida': 'Choose where you leave from', 'Usando tu ubicación': 'Using your location', 'Salgo de otro sitio': 'I’m leaving from somewhere else',
+    'Sin tu ubicación': 'Without your location', 'Elegir desde dónde sales': 'Choose where you leave from', 'No encontramos tu ubicación': 'We can’t find your location',
+    'Desde tu ubicación': 'From your location', 'En cuanto te encontremos, seguimos solos': 'As soon as we find you, we’ll carry on', 'Dinos a dónde vas.': 'Tell us where you’re going.',
+    'La parada y el bus te los damos nosotros.': 'We’ll give you the stop and the bus.', 'Donde estás ahora': 'Where you are now', 'Sin permiso: actívalo en el navegador y reintenta': 'No permission: turn it on in your browser and try again',
+    'Últimos puntos de salida': 'Recent starting points', 'Guarda tu casa': 'Save your home', 'Para volver con un toque desde donde estés': 'To get home with one tap from wherever you are',
+    'Escribe tu dirección y vuelve con un toque': 'Type your address and get home with one tap', 'Hazlo cuando estés en casa, con la ubicación activada': 'Do it when you’re home, with location on',
+    'Guardados': 'Saved', 'Recientes': 'Recent', 'Sugeridos': 'Suggested', 'Cargando sitios…': 'Loading places…', 'Volver a casa': 'Go home',
+    'Sin resultados. Prueba con el nombre de la calle o de un sitio conocido.': 'No results. Try a street name or a well-known place.',
+    'Guardar destino': 'Save destination', 'Aunque no lo guardes, lo tendrás en Recientes.': 'Even if you don’t save it, it’ll be in Recent.', 'Comprueba la conexión y vuelve a intentarlo.': 'Check your connection and try again.',
+    'Necesitamos tu ubicación: hazlo cuando estés allí.': 'We need your location: do it when you’re there.', 'Lo usamos como punto de salida y para «Volver a casa».': 'We use it as your starting point and for “Go home”.',
+    'Nombre': 'Name', 'Así lo verás en tus destinos. Puedes cambiarlo.': 'This is how you’ll see it in your destinations. You can change it.', 'Guardar': 'Save', 'Ahora no': 'Not now',
+    'Guardado en tus destinos': 'Saved in your destinations',
+    // Tipos y sitios populares
+    'Sitio': 'Place', 'Dirección': 'Address', 'Calle': 'Street', 'Parada': 'Stop', 'Casa': 'Home', 'Trabajo': 'Work', 'Clase': 'Class', 'Gimnasio': 'Gym',
+    'Monumento': 'Monument', 'Museo': 'Museum', 'Centro comercial': 'Shopping centre', 'Centro': 'City centre', 'Concello': 'City Hall', 'Cidade Vella': 'Old Town',
+    'Torre de Hércules': 'Tower of Hercules', 'Estación de tren': 'Train station', 'Estación de autobuses': 'Bus station', 'Playa de Riazor': 'Riazor Beach', 'Castillo de San Antón': 'San Antón Castle',
+    'Guarda un sitio': 'Save a place', 'Trabajo, clase… para ir con un toque': 'Work, class… to get there with one tap', 'Tu casa, tu trabajo… para ir con un toque desde donde estés': 'Your home, your work… to get there with one tap from wherever you are',
+    'Escribe la dirección y ve con un toque': 'Type the address and get there with one tap', '¿Qué sitio quieres guardar?': 'Which place do you want to save?', 'Calle y número…': 'Street and number…',
+    'Dirección del sitio': 'Address of the place', 'Busca la dirección del sitio': 'Search the address of the place', 'Otro': 'Other', 'Así lo verás en Guardados. Puedes cambiarlo.': 'This is how you’ll see it in Saved. You can change it.',
+    'Guardar trayecto': 'Save trip', 'De': 'From', 'a': 'to',
+    'tu origen': 'your starting point', 'tu destino': 'your destination', 'donde estás': 'where you are', 'de allí': 'there',
+  };
+  // Nombres que pone la app (no los de las paradas): «Aquí → Marineda City», «Guardado: Casa»…
+  var P = function (x) { return Object.prototype.hasOwnProperty.call(EN, x) ? EN[x] : x; };
+  var DIA = { 'laborable': 'weekdays', 'día laborable': 'weekdays', 'sábado': 'Saturdays', 'domingo o festivo': 'Sundays and holidays' };
+  var PAT = [
+    [/^Parada nº (\w+)$/, 'Stop $1'],
+    [/^Parada nº (\w+) · (\d+) línea(s?)$/, 'Stop $1 · $2 line$3'],
+    [/^Parada nº (\w+) · ver buses$/, 'Stop $1 · see buses'],
+    [/^Línea (\w+)$/, 'Line $1'],
+    [/^(\d+) min andando( ·)?$/, '$1 min walk$2'],
+    [/^(\d+) min a pie$/, '$1 min walk'],
+    [/^(\d+) min en bus \+ (\d+) andando · llegas ≈ (\d\d:\d\d)$/, '$1 min by bus + $2 walking · you arrive ≈ $3'],
+    [/^(.*\d\d:\d\d) y (\d\d:\d\d)$/, '$1 and $2'],
+    [/^(\d+) m · sentido (.+)$/, function (_, m, d) { return m + ' m · towards ' + P(d); }],
+    [/^Sentido (.+)$/, function (_, d) { return 'Towards ' + P(d); }],
+    [/^(\d+) que ya no alcanzas$/, function (_, n) { return n + (n === '1' ? ' you can’t catch any more' : ' you can’t catch any more'); }],
+    [/^Bajas en (.+)$/, 'Get off at $1'],
+    [/^Buscando cómo llegar a (.+)…$/, function (_, x) { return 'Finding how to get to ' + P(x) + '…'; }],
+    [/^Buscando tu ubicación para ir a (.+)…$/, function (_, x) { return 'Finding your location to go to ' + P(x) + '…'; }],
+    [/^Cambiar a (.+)$/, function (_, x) { return 'Switch to ' + t(x); }],
+    [/^(.+), abierto\. Ver tus trayectos$/, function (_, x) { return P(x) + ', open. See your trips'; }],
+    [/^Con el (\w+) de las (\d\d:\d\d)$/, 'With the $1 at $2'],
+    [/^Datos actualizados hace (\d+) s$/, 'Updated $1 s ago'],
+    [/^hace (\d+) s$/, '$1 s ago'],
+    [/^hace (\d+) min$/, '$1 min ago'],
+    [/^De (.+) a (.+)$/, function (_, a, b) { return 'From ' + P(a) + ' to ' + P(b); }],
+    [/^Desde tu ubicación · (.+?)( \(aprox\.\))?$/, function (_, x, a) { return 'From your location · ' + x + (a ? ' (approx.)' : ''); }],
+    [/^El (\w+) de las (\d\d:\d\d) en (.+) · bajas en (.+)$/, 'The $1 at $2 from $3 · get off at $4'],
+    [/^El (\w+) va por (.+)$/, 'The $1 is around $2'],
+    [/^Elige tu parada y te decimos cuándo pasa\. O dinos a dónde vas y te decimos si el (\w+) te lleva\.$/, 'Pick your stop and we’ll tell you when it comes. Or tell us where you’re going and we’ll tell you if the $1 takes you there.'],
+    [/^(?:Sin permiso de ubicación\. |No vemos tu ubicación\. )?Escribe tu calle o elige un sitio y te decimos cómo llegar a (.+?)\.( También puedes reintentarlo\.)?$/, function (s, x, r) {
+      return (/^Sin permiso/.test(s) ? 'No location permission. ' : /^No vemos/.test(s) ? 'We can’t see your location. ' : '') + 'Type your street or pick a place and we’ll tell you how to get to ' + P(x) + '.' + (r ? ' You can also try again.' : ''); }],
+    [/^Estás en (.+)$/, function (_, x) { return 'You’re at ' + P(x); }],
+    [/^Estás cerca de (.+)$/, 'You’re near $1'],
+    [/^(.+): estás cerca de (.+)$/, function (_, a, b) { return t(a) + ': you’re near ' + b; }],
+    [/^Te pongo la (ida|vuelta)$/, function (_, x) { return 'Showing the way ' + (x === 'ida' ? 'there' : 'back'); }],
+    [/^Fijar arriba (.+)$/, 'Pin $1 to the top'],
+    [/^Guardado: (.+)$/, function (_, x) { return 'Saved: ' + P(x); }],
+    [/^Añadida: (.+)$/, 'Added: $1'],
+    [/^Quitada: (.+)$/, 'Removed: $1'],
+    [/^Hacia (.+)$/, 'To $1'],
+    [/^Horario de (.+?)( \(estimado: aún no está publicado el de ese día\))?$/, function (_, d, e) { return 'Timetable for ' + (DIA[d] || d) + (e ? ' (estimated: that day’s timetable isn’t out yet)' : ''); }],
+    [/^(Horario de .+)\. No hay ningún bus (que llegue a esa hora|después de esa hora)\.?$/, function (_, h, w) { return t(h) + '. No bus ' + (/llegue/.test(w) ? 'gets there by that time' : 'after that time') + '.'; }],
+    [/^La más cerca de ti · (\d+) m$/, 'Closest to you · $1 m'],
+    [/^Margen: (\d+) min$/, 'Buffer: $1 min'],
+    [/^Margen: llegas (\d+) minutos? antes a la parada\. Cambiar$/, 'Buffer: you reach the stop $1 min early. Change'],
+    [/^Para (.+) → (.+)\. La vuelta tiene su propio ajuste\.$/, function (_, a, b) { return 'For ' + P(a) + ' → ' + P(b) + '. The way back has its own setting.'; }],
+    [/^Para (.+) → (.+)\. La ida tiene su propio ajuste\.$/, function (_, a, b) { return 'For ' + P(a) + ' → ' + P(b) + '. The way there has its own setting.'; }],
+    [/^Paradas y buses desde (.+)$/, function (_, x) { return 'Stops and buses from ' + P(x); }],
+    [/^Paso (\d) de (\d)$/, 'Step $1 of $2'],
+    [/^Ej\.: (.+)$/, 'E.g. $1'],
+    [/^Sal a las (\d\d:\d\d) · llegas (\d\d:\d\d)$/, 'Leave at $1 · arrive $2'],
+    [/^Sal en (\d+) min$/, 'Leave in $1 min'],
+    [/^Sales desde (.+)$/, function (_, x) { return 'Leaving from ' + P(x); }],
+    [/^Ver (.+) en el mapa$/, 'See $1 on the map'],
+    [/^Ver buses de (.+)$/, 'See buses at $1'],
+    [/^Ver paradas del (\w+)$/, 'See line $1 stops'],
+    [/^Ver más paradas de (.+)$/, 'More stops at $1'],
+    [/^Vuelta a (.+)$/, function (_, x) { return 'Back to ' + P(x); }],
+    [/^desde (.+) ·$/, function (_, x) { return 'from ' + P(x) + ' ·'; }],
+    [/^en (\d+) min$/, 'in $1 min'],
+    [/^llegas (\d+) min antes del bus$/, 'you reach it $1 min before the bus'],
+    [/^«Sal»: llegas a la parada (\d+) min antes del bus$/, '“Leave”: you reach the stop $1 min before the bus'],
+    [/^pasa a las (\d\d:\d\d)$/, 'comes at $1'],
+    [/^Pasa (.+)$/, 'Comes $1'],
+    [/^si sales ya, llegas (\d+) min antes$/, 'if you leave now, you get there $1 min early'],
+    [/^Sal en (\d+) min · (.+)$/, function (_, n, r) { return 'Leave in ' + n + ' min · ' + t(r); }],
+    [/^Llegas a las (\d\d:\d\d)$/, 'You arrive at $1'],
+    [/^Así llegas a (.+)$/, function (_, x) { return 'How to get to ' + P(x); }],
+    [/^Te llevan a (.+)$/, function (_, x) { return 'These take you to ' + P(x); }],
+    [/^Ninguna va directa a (.+)\.$/, function (_, x) { return 'None go directly to ' + P(x) + '.'; }],
+    [/^(\d+) líneas? no van? a (.+)$/, function (_, n, x) { return n + (n === '1' ? ' line doesn’t' : ' lines don’t') + ' go to ' + P(x); }],
+    [/^Con cambio al (\w+) en (.+)$/, 'Change to the $1 at $2'],
+    [/^Sin datos ahora de: (.+)$/, 'No data right now for: $1'],
+    [/^(\d+) destinos más$/, '$1 more destinations'],
+    [/^Paradas cerca de (.+)$/, function (_, x) { return 'Stops near ' + P(x); }],
+    [/^Cerca de (.+), con bus directo a (.+)$/, function (_, a, b) { return 'Near ' + P(a) + ', with a direct bus to ' + P(b); }],
+    [/^Cerca de (.+)$/, function (_, x) { return 'Near ' + P(x); }],
+    [/^El (\w+) de las (\d\d:\d\d) no llega al (\w+) de las (\d\d:\d\d)\. Mejor ve andando hasta su parada\.$/, 'The $1 at $2 doesn’t make the $3 at $4. Better walk to its stop.'],
+    [/^Ahora no hay ningún (\w+) que llegue a tiempo\.$/, 'No $1 gets there in time right now.'],
+    [/^Si lo pierdes, el siguiente (\w+) pasa a las$/, 'If you miss it, the next $1 comes at'],
+    [/^En el (\w+) y luego el (\w+)(, no llega)?$/, function (_, a, b, n) { return 'On the ' + a + ', then the ' + b + (n ? ', doesn’t connect' : ''); }],
+    [/^Está a (.+?), unos (\d+) min a pie\. En bus tardarías más, contando lo que andas hasta la parada y desde ella\.$/, 'It’s $1 away, about $2 min on foot. The bus would take longer, counting the walk to and from the stops.'],
+    [/^Está a (.+?), unos (\d+) min a pie, y no hay ningún bus directo que te acerque\.$/, 'It’s $1 away, about $2 min on foot, and no direct bus gets you closer.'],
+    [/^Está a (.+?), unos (\d+) min a pie\. En bus tardarías lo mismo o más\.$/, 'It’s $1 away, about $2 min on foot. The bus would take as long or longer.'],
+    [/^Ya estás en (.+)$/, function (_, x) { return 'You’re already at ' + P(x); }],
+    [/^Andando tardas unos (\d+) min\. Estas son las opciones en bus, aunque tarden más\.$/, 'Walking takes about $1 min. These are the bus options, even if they take longer.'],
+    [/^(.+) Quita las que no quieras ver\. Revisa también la vuelta\.$/, function (_, a) { return t(a) + ' Remove the ones you don’t want to see. Check the way back too.'; }],
+    [/^(.+) es una calle entera y hemos tomado el tramo más cercano a ti\. Si vas a un número concreto, escríbelo con la calle completa \(por ejemplo, «(.+)»\)\.$/, '$1 is a whole street and we took the stretch nearest you. If you’re going to a specific number, type it with the full street (for example, “$2”).'],
+    [/^(.+) → (.+)$/, function (_, a, b) { return P(a) + ' → ' + P(b); }],
+  ];
+
+  var parte = false, hecho = new Set();
+  function t(s) {
+    if (lang !== 'en' || !s || hecho.has(s)) return s;
+    var r = t0(s);
+    if (r !== s) { if (hecho.size > 3000) hecho.clear(); hecho.add(r); }
+    return r;
+  }
+  function t0(s) {
+    if (Object.prototype.hasOwnProperty.call(EN, s)) return EN[s];
+    for (var i = 0; i < PAT.length; i++) {
+      var m = s.match(PAT[i][0]);
+      if (m) return typeof PAT[i][1] === 'function' ? PAT[i][1].apply(null, m) : s.replace(PAT[i][0], PAT[i][1]);
+    }
+    // «a · b · c»: cada trozo por separado («pasa a las 13:05 · en 3 min · en vivo»).
+    if (s.indexOf(' · ') > 0 && !parte) {
+      parte = true;
+      var ps = s.split(' · '), out = ps.map(t), cambio = out.some(function (x, i) { return x !== ps[i]; });
+      parte = false;
+      if (cambio) return out.join(' · ');
+    }
+    if (miss && !parte) miss.add(s);
+    return s;
+  }
+
+  var miss = null;
+  if (NODE) { miss = new Set(); module.exports = { t: t, EN: EN, PAT: PAT, miss: miss }; return; }
+  var ATTRS = ['aria-label', 'placeholder', 'title'];
+  function quieto(el) { return el && el.closest && el.closest('script,style,[translate=no]'); }
+  function texto(n) {
+    var v = n.data, k = v.trim();
+    if (!k || !/[A-Za-zÁÉÍÓÚáéíóúñ¿¡]/.test(k) || quieto(n.parentNode)) return;
+    var r = t(k);
+    if (r !== k) n.data = v.slice(0, v.indexOf(k)) + r + v.slice(v.indexOf(k) + k.length);
+  }
+  function attr(el, a) {
+    var v = el.getAttribute(a);
+    if (!v || quieto(el)) return;
+    var r = t(v.trim());
+    if (r !== v.trim()) el.setAttribute(a, r);
+  }
+  function arbol(root) {
+    if (root.nodeType === 3) return texto(root);
+    if (root.nodeType !== 1) return;
+    if (quieto(root)) return;
+    for (var i = 0; i < ATTRS.length; i++) if (root.hasAttribute(ATTRS[i])) attr(root, ATTRS[i]);
+    var w = document.createTreeWalker(root, 5), n;
+    while ((n = w.nextNode())) {
+      if (n.nodeType === 3) texto(n);
+      else for (var j = 0; j < ATTRS.length; j++) if (n.hasAttribute(ATTRS[j])) attr(n, ATTRS[j]);
+    }
+  }
+
+  // ---------- Cabecera y SEO de la versión inglesa ----------
+  var HEAD = {
+    title: 'Corunauta · A Coruña city buses in real time',
+    desc: 'Which bus to take in A Coruña and when to leave. Tell us where you are going: we give you the right stop, in the right direction, with live times from iTranvías.',
+  };
+  function cabecera() {
+    document.documentElement.lang = 'en';
+    document.title = HEAD.title;
+    var set = function (sel, a, v) { var m = document.querySelector(sel); if (m) m.setAttribute(a, v); };
+    set('meta[name=description]', 'content', HEAD.desc);
+    set('meta[property="og:title"]', 'content', HEAD.title);
+    set('meta[property="og:description"]', 'content', HEAD.desc);
+    set('meta[property="og:url"]', 'content', 'https://corunauta.es/?lang=en');
+    set('meta[property="og:locale"]', 'content', 'en_GB');
+    set('link[rel=canonical]', 'href', 'https://corunauta.es/?lang=en');
+  }
+
+  function cambiar(l) {
+    try { localStorage.setItem(KEY, l); } catch (e) {}
+    var u = new URL(location.href);
+    u.searchParams.set('lang', l);
+    location.replace(u.toString());
+  }
+  // El botón ES · EN: <button data-lang> en la cabecera y en «¿A dónde vas?».
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-lang]');
+    if (b) cambiar(lang === 'en' ? 'es' : 'en');
+  });
+  function botones(root) {
+    var bs = (root || document).querySelectorAll ? (root || document).querySelectorAll('[data-lang]') : [];
+    for (var i = 0; i < bs.length; i++) {
+      bs[i].textContent = lang === 'en' ? 'ES' : 'EN';
+      bs[i].setAttribute('aria-label', lang === 'en' ? 'Cambiar a español' : 'Switch to English');
+      bs[i].setAttribute('lang', lang === 'en' ? 'es' : 'en');
+    }
+  }
+
+  window.I18N = { lang: lang, t: t, cambiar: cambiar, EN: EN, PAT: PAT, miss: null };
+  if (lang === 'en') {
+    miss = window.I18N.miss = new Set();
+    cabecera();
+    new MutationObserver(function (rs) {
+      for (var i = 0; i < rs.length; i++) {
+        var r = rs[i];
+        if (r.type === 'characterData') texto(r.target);
+        else if (r.type === 'attributes') attr(r.target, r.attributeName);
+        else for (var j = 0; j < r.addedNodes.length; j++) arbol(r.addedNodes[j]);
+      }
+    }).observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+  }
+  document.addEventListener('DOMContentLoaded', function () { botones(); });
+})();
