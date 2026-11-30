@@ -22,7 +22,8 @@
   // «API KEY REQUIRED» (28 nov 2026). En oscuro se invierten con CSS (.smap.oscuro).
   const TESELAS = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
   const ATRIB = '© ' + A('https://www.openstreetmap.org/copyright', 'OpenStreetMap');
-  const ESPERA_ESTILO = 8000; // si el fondo vectorial no ha cargado en 8 s, se pasa al de OSM
+  // Si el fondo vectorial no ha cargado en 4 s, se pasa al de OSM. Eran 8 s de mapa gris (usabilidad, 30 nov).
+  const ESPERA_ESTILO = 4000;
 
   // El «dark» de OpenFreeMap es casi negro (fondo rgb(12,12,12), calles #181818, edificios rgb(10,10,10)):
   // más oscuro que las tarjetas de la app (#1b1b20) y no se distinguían las calles (Yomer, 28 nov 2026).
@@ -74,14 +75,16 @@
   }
 
   // Pone el fondo del mapa: vectorial si se puede; si no (o si falla antes de cargar), raster de OSM.
-  function fondo(map, el, oscuro) {
-    let vivo = true, raster = false;
+  // listo(): se llama una vez, cuando el fondo ya se ve (para quitar el «Cargando el mapa…»).
+  function fondo(map, el, oscuro, listo) {
+    let vivo = true, raster = false, avisado = false;
+    const ya = () => { if (!avisado && vivo) { avisado = true; if (listo) listo(); } };
     map.once('unload', () => { vivo = false; });
     const aRaster = () => {
       if (!vivo || raster) return;
       raster = true;
       el.classList.toggle('oscuro', oscuro);
-      L.tileLayer(TESELAS, { maxZoom: 19, attribution: ATRIB }).addTo(map);
+      L.tileLayer(TESELAS, { maxZoom: 19, attribution: ATRIB }).once('load', ya).addTo(map);
     };
     if (!(L.maplibreGL && window.maplibregl && conWebGL())) { aRaster(); return; }
     el.classList.remove('oscuro'); // el filtro de .oscuro es para el raster: no tocar el vectorial
@@ -98,7 +101,7 @@
         aRaster();
       };
       if (oscuro) gl.once('style.load', () => aclarar(gl)); // antes de pintar: sin fogonazo negro
-      gl.once('load', () => { listo = true; });
+      gl.once('load', () => { listo = true; ya(); });
       gl.on('error', () => caer()); // antes de «load»: estilo caído o sin red. Después, se ignoran (una tesela suelta)
       setTimeout(caer, ESPERA_ESTILO);
     });
@@ -126,9 +129,19 @@
   const iconoYo = () => L.divIcon({ className: 'mm-me', html: '<i></i>', iconSize: [22, 22], iconAnchor: [11, 11] });
 
   function crear(el, o) {
-    const map = L.map(el, { zoomControl: false, attributionControl: true, tap: false, maxZoom: 19, zoomSnap: 0.25 });
+    // Quieto hasta que lo tocas: dentro de la hoja, arrastrar el dedo movía el mapa en vez de la hoja
+    // (usabilidad, 30 nov). Al tocarlo una vez se puede mover y hacer zoom.
+    const map = L.map(el, { zoomControl: false, attributionControl: true, tap: false, maxZoom: 19, zoomSnap: 0.25,
+      dragging: false, touchZoom: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false });
     map.attributionControl.setPrefix(false);
-    fondo(map, el, !!(o && o.oscuro));
+    fondo(map, el, !!(o && o.oscuro), o && o.listo);
+    const tapa = document.createElement('button');
+    tapa.type = 'button'; tapa.className = 'mm-tapa'; tapa.innerHTML = '<span>Toca para mover el mapa</span>';
+    tapa.addEventListener('click', () => {
+      map.dragging.enable(); map.touchZoom.enable(); map.scrollWheelZoom.enable(); map.doubleClickZoom.enable(); map.keyboard.enable();
+      tapa.remove();
+    });
+    el.appendChild(tapa);
     let stop = null, me = null, acc = null, line = null, last = null, rutaAtrib = false, bus = null;
 
     function pintar(d) {

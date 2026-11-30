@@ -21,6 +21,8 @@
   // Coordenadas tomadas de las paradas más cercanas del GTFS; El Corte Inglés, aproximada.
   const POPULARES = [
     { nombre: 'Praza das Conchiñas', detalle: 'Agra do Orzán', pos: [43.36144, -8.41956], alias: ['conchinas', 'conchillas', 'plaza de las conchinas', 'mercado', 'agra', 'orzan'] }, // pin de Yomer (28 nov)
+    // Turistas (usabilidad, 30 nov): «Torre de Hercules» sin tilde solo encontraba la parada, no el monumento.
+    { nombre: 'Torre de Hércules', detalle: 'Monumento', pos: [43.3858, -8.4063], alias: ['torre', 'hercules', 'faro', 'torre de hercules'] },
     { nombre: 'El Corte Inglés', detalle: 'Ramón y Cajal', pos: [43.3535, -8.404], alias: ['corte ingles', 'eci', 'ramon y cajal'] },
     { nombre: 'Hospital (CHUAC)', detalle: 'As Xubias', pos: [43.3445, -8.388], alias: ['chuac', 'hospital', 'urgencias', 'xubias', 'materno'] },
     { nombre: 'Campus de Elviña', detalle: 'Universidade', pos: [43.3335, -8.41], alias: ['campus', 'elvina', 'universidad', 'universidade', 'udc', 'facultad'] },
@@ -28,6 +30,10 @@
     { nombre: 'Estación de tren', detalle: 'San Cristóbal', pos: [43.3525, -8.409], alias: ['tren', 'renfe', 'adif', 'estacion de trens', 'san cristobal'] },
     { nombre: 'Obelisco', detalle: 'Centro', pos: [43.3687, -8.4018], alias: ['obelisco', 'centro', 'cantones', 'marina'] },
     { nombre: 'Estación de autobuses', detalle: 'Caballeros', pos: [43.3533, -8.4062], alias: ['autobuses', 'estacion de buses', 'alsa', 'monbus', 'caballeros', 'cabaleiros'] },
+    { nombre: 'Praza de María Pita', detalle: 'Concello · Cidade Vella', pos: [43.3709, -8.3961], alias: ['maria pita', 'plaza de maria pita', 'ayuntamiento', 'concello', 'ciudad vieja', 'cidade vella'] },
+    { nombre: 'Playa de Riazor', detalle: 'Riazor · Orzán', pos: [43.3686, -8.4108], alias: ['riazor', 'playa', 'praia', 'orzan', 'playa del orzan', 'estadio'] },
+    { nombre: 'Aquarium Finisterrae', detalle: 'Paseo Marítimo', pos: [43.3810, -8.4080], alias: ['aquarium', 'acuario', 'finisterrae', 'domus', 'casa del hombre'] },
+    { nombre: 'Castillo de San Antón', detalle: 'Museo', pos: [43.3672, -8.3891], alias: ['san anton', 'castillo', 'castelo', 'museo arqueologico'] },
   ];
 
   function norm(v) {

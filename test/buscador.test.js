@@ -110,6 +110,16 @@ test('lineas: «5», «línea 5», «el 5», «L5», «UDC»; nombre exacto y un
   for (const q of ['linda', 'lugo', 'hospital', 'línea', '', 'calle 5 de mayo']) assert.deepEqual(ids(q), [], q);
 });
 
+test('populares: sitios para turistas, con o sin tildes', () => {
+  assert.equal(B.populares('Torre de Hercules')[0].nombre, 'Torre de Hércules');
+  assert.equal(B.populares('torre de hércules')[0].nombre, 'Torre de Hércules');
+  assert.equal(B.populares('maria pita')[0].nombre, 'Praza de María Pita');
+  assert.equal(B.populares('acuario')[0].nombre, 'Aquarium Finisterrae');
+  // Al buscar «Torre de Hercules» sale primero el monumento, y no se pierde la parada.
+  const m = B.mezclar('Torre de Hercules', [], meta);
+  assert.equal(m[0].nombre, 'Torre de Hércules');
+});
+
 test('paradas: por número del poste («529», «parada 529», «nº 529»)', () => {
   for (const q of ['529', 'parada 529', 'Parada 529', 'nº 529', 'n 529']) {
     const p = B.paradas(q, meta);
