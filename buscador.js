@@ -73,7 +73,14 @@
 
   /** Paradas cuyo nombre encaja con la búsqueda (meta = gtfs/meta.json). */
   function paradas(q, meta, max) {
-    if (!q || norm(q).length < 3 || !meta) return [];
+    if (!q || !meta) return [];
+    // Por número, el del poste: «529», «parada 529», «nº 529».
+    const num = norm(q).match(/^(?:parada |paradas |p |n |no |num |numero )?(\d{1,4})$/);
+    if (num) {
+      const id = String(Number(num[1])), pos = meta.pos && meta.pos[id];
+      return meta.stops && meta.stops[id] && pos ? [{ nombre: meta.stops[id], detalle: 'Parada ' + id, tipo: 'parada', pos, id }] : [];
+    }
+    if (norm(q).length < 3) return [];
     const out = [];
     for (const id of Object.keys(meta.stops || {})) {
       const pos = meta.pos && meta.pos[id];
