@@ -137,3 +137,17 @@ test('populares: también en inglés, para turistas', () => {
   assert.equal(B.populares('beach')[0].nombre, 'Playa de Riazor');
   assert.equal(B.populares('old town')[0].nombre, 'Praza de María Pita');
 });
+
+test('paradas: con el nombre como se dice («Plaza de Ourense», «Ronda de Outeiro»)', () => {
+  assert.ok(B.paradas('Plaza de Ourense', meta).some((p) => p.nombre === 'Pza. de Ourense'));
+  assert.ok(B.paradas('Ronda de Outeiro', meta).every((p) => /Outeiro/.test(p.nombre)));
+  assert.ok(B.paradas('Ronda de Outeiro', meta).length > 0);
+});
+
+test('mezclar: las paradas no se quitan por estar junto a un sitio con el mismo nombre', () => {
+  const m = B.mezclar('Os Mallos', [{ nombre: 'Os Mallos', tipo: 'sitio', pos: [43.355, -8.413] }], meta);
+  assert.ok(m.filter((r) => r.tipo === 'parada').length >= 2, m.map((r) => r.nombre).join(', '));
+  assert.ok(m.some((r) => r.tipo === 'sitio'));
+  // Y van antes que lo remoto, para que no cambien de sitio cuando llega.
+  assert.ok(m.findIndex((r) => r.tipo === 'parada') < m.findIndex((r) => r.tipo === 'sitio'));
+});

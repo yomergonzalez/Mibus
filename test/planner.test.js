@@ -217,7 +217,10 @@ test('opcionesHora: llegar a las / salir a las, con lo que andas', () => {
   const horas = { A: { 1: [540, 560, 580, 600] }, B: { 2: [555, 575, 595] } };
   // Llegar a las 10:00 (600): el 1 de 9:20 llega 9:45 (sales 9:14); el 2 de 9:35 llega 9:47 (sales 9:23) → primero el 2.
   const ll = MiBusPlanner.opcionesHora(cands, horas, 'llegar', 600);
-  assert.deepEqual(ll.map((o) => [o.linea, o.pasa, o.llega, o.sal]).slice(0, 2), [['2', 575, 587, 563], ['1', 560, 585, 554]]);
+  // Se eligen las que te dejan salir más tarde y se enseñan por hora de salida.
+  assert.ok(ll.some((o) => o.linea === '2' && o.pasa === 575 && o.sal === 563));
+  assert.ok(ll.some((o) => o.linea === '1' && o.pasa === 560 && o.sal === 554));
+  assert.deepEqual(ll.map((o) => o.sal), ll.map((o) => o.sal).slice().sort((a, b) => a - b));
   assert.ok(ll.every((o) => o.llega <= 600));
   // Salir a las 9:00 (540): al 1 de 9:00 no llegas (6 min andando) → 9:20, llega 9:45; el 2 de 9:15 llega 9:27.
   const sa = MiBusPlanner.opcionesHora(cands, horas, 'salir', 540);
@@ -250,4 +253,18 @@ test('dondeVa: el bus que llega en N min, interpolado en su recorrido', () => {
   const c = plan.dondeVa('100', '4', 30);
   assert.equal(c.cabecera, true); assert.deepEqual(c.pos, [43.0, -8.0]);
   assert.equal(plan.dondeVa('200', '3', 2), null, 'la 200 no pasa por C');
+});
+
+test('opcionesHora: el mismo bus en dos paradas es un solo viaje; último y primero del día', () => {
+  const cands = [
+    { parada: 'A', linea: '1', minBus: 20, minPie: 4, minAndar: 6 },
+    { parada: 'B', linea: '1', minBus: 18, minPie: 4, minAndar: 10 },
+  ];
+  // El de las 9:40 en A pasa por B a las 9:42: llega a la misma hora (10:04).
+  const horas = { A: { 1: [580, 600] }, B: { 1: [582, 602] } };
+  const ll = MiBusPlanner.opcionesHora(cands, horas, 'llegar', 630);
+  assert.equal(ll.filter((o) => o.llega === 604).length, 1);
+  assert.equal(MiBusPlanner.extremoDelDia(cands, horas, 'ultimo').pasa, 602);
+  assert.equal(MiBusPlanner.extremoDelDia(cands, horas, 'primero').llega, 604);
+  assert.equal(MiBusPlanner.ultimoDia({ hasta: '20261231' }), '20270301');
 });

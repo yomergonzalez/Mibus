@@ -134,10 +134,13 @@
     'Dirección del sitio': 'Address of the place', 'Busca la dirección del sitio': 'Search the address of the place', 'Otro': 'Other', 'Así lo verás en Guardados. Puedes cambiarlo.': 'This is how you’ll see it in Saved. You can change it.',
     'Guardar trayecto': 'Save trip', 'De': 'From', 'a': 'to',
     'Pasa por': 'Goes past', 'y': 'and', 'Salida': 'Start', 'Final': 'Last stop',
+    'Calle, sitio, parada o línea…': 'Street, place, stop or line…', '¿Ya sabes tu línea?': 'Know your line?', 'O busca tu parada arriba, por su nombre o el número del poste.': 'Or search your stop above, by its name or the number on the pole.',
+    'Ningún bus llega antes de esa hora.': 'No bus gets there by that time.', 'No hay ningún bus después de esa hora.': 'No bus after that time.', 'Aún no está publicado el horario de ese día.': 'That day’s timetable isn’t out yet.',
     'tu origen': 'your starting point', 'tu destino': 'your destination', 'donde estás': 'where you are', 'de allí': 'there',
   };
   // Nombres que pone la app (no los de las paradas): «Aquí → Marineda City», «Guardado: Casa»…
   var P = function (x) { return Object.prototype.hasOwnProperty.call(EN, x) ? EN[x] : x; };
+  var MES = { enero: 'January', febrero: 'February', marzo: 'March', abril: 'April', mayo: 'May', junio: 'June', julio: 'July', agosto: 'August', septiembre: 'September', octubre: 'October', noviembre: 'November', diciembre: 'December' };
   var DIA = { 'laborable': 'weekdays', 'día laborable': 'weekdays', 'sábado': 'Saturdays', 'domingo o festivo': 'Sundays and holidays' };
   var PAT = [
     [/^Parada nº (\w+)$/, 'Stop $1'],
@@ -176,8 +179,13 @@
     [/^Añadida: (.+)$/, 'Added: $1'],
     [/^Quitada: (.+)$/, 'Removed: $1'],
     [/^Hacia (.+)$/, 'To $1'],
-    [/^Horario de (.+?)( \(estimado: aún no está publicado el de ese día\))?$/, function (_, d, e) { return 'Timetable for ' + (DIA[d] || d) + (e ? ' (estimated: that day’s timetable isn’t out yet)' : ''); }],
+    // Antes que «Horario de …»: si no, ese se lo come entero y deja la mitad en español (ronda 2).
     [/^(Horario de .+)\. No hay ningún bus (que llegue a esa hora|después de esa hora)\.?$/, function (_, h, w) { return t(h) + '. No bus ' + (/llegue/.test(w) ? 'gets there by that time' : 'after that time') + '.'; }],
+    [/^Primer bus ese día: llega a las (\d\d:\d\d)$/, 'First bus that day: arrives at $1'],
+    [/^Último bus ese día: (\d\d:\d\d)$/, 'Last bus that day: $1'],
+    [/^En (.+)$/, 'At $1'],
+    [/^Elige una fecha entre hoy y el (\d+) de (\w+)\.$/, function (_, d, m) { return 'Pick a date between today and ' + d + ' ' + (MES[m] || m) + '.'; }],
+    [/^Horario de (.+?)( \(estimado: aún no está publicado el de ese día\))?$/, function (_, d, e) { return 'Timetable for ' + (DIA[d] || d) + (e ? ' (estimated: that day’s timetable isn’t out yet)' : ''); }],
     [/^La más cerca de ti · (\d+) m$/, 'Closest to you · $1 m'],
     [/^Margen: (\d+) min$/, 'Buffer: $1 min'],
     [/^Margen: llegas (\d+) minutos? antes a la parada\. Cambiar$/, 'Buffer: you reach the stop $1 min early. Change'],
