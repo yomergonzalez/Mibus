@@ -5,8 +5,6 @@ name: Generar datos GTFS
 # Si tras regenerar los datos caducan en menos de 21 días, el run falla para que llegue el aviso.
 on:
   workflow_dispatch:
-  push:  # TEMP: solo para generar los datos en esta rama
-    branches: [claude/project-thread-3zostc]
   schedule:
     - cron: "17 5 * * 1"
 
