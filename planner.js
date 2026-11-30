@@ -393,7 +393,10 @@
    * donde sales a la parada, margen incluido), horas = { parada: { linea: [min] } }.
    * modo 'salir': sales a las `min` → el primer bus al que llegas, ordenados por hora de llegada.
    * modo 'llegar': tienes que estar a las `min` → los últimos que llegan a tiempo, el más tardío primero.
-   * Devuelve [{ parada, linea, pasa, llega, sal|null }], como mucho `max` (4), sin repetir bus.
+   * Con un cambio (ronda 2, n.º 15): el candidato lleva `cambio: { parada, linea, minBus, minFin }`; entonces
+   * minBus es el primer bus y minPie lo que andas entre las dos paradas. Se coge el primer segundo bus que pasa
+   * al menos 1 min después de llegar a su parada, y la opción lleva `cambio: { parada, linea, pasa }`.
+   * Devuelve [{ parada, linea, pasa, llega, sal|null, cambio? }], como mucho `max` (4), sin repetir bus.
    */
   function opcionesHora(cands, horas, modo, min, max) {
     max = max || 4;
@@ -401,21 +404,24 @@
     for (const c of cands) {
       const ts = (horas[c.parada] && horas[c.parada][c.linea]) || [];
       const andar = c.minAndar == null ? 0 : c.minAndar;
-      const viaje = c.minBus + c.minPie;
-      if (modo === 'salir') {
-        const t = ts.filter((x) => x >= min + andar).slice(0, 2);
-        t.forEach((x) => out.push({ parada: c.parada, linea: c.linea, pasa: x, llega: x + viaje, sal: c.minAndar == null ? null : x - andar }));
-      } else {
-        const t = ts.filter((x) => x + viaje <= min).slice(-2);
-        t.forEach((x) => out.push({ parada: c.parada, linea: c.linea, pasa: x, llega: x + viaje, sal: c.minAndar == null ? null : x - andar }));
-      }
+      const ts2 = c.cambio ? (horas[c.cambio.parada] && horas[c.cambio.parada][c.cambio.linea]) || [] : null;
+      // Hora de llegada saliendo en el bus de las x (null si ese día no hay segundo bus que enlace).
+      const viaje = (x) => {
+        if (!c.cambio) return { llega: x + c.minBus + c.minPie };
+        const t2 = ts2.find((y) => y >= x + c.minBus + c.minPie + 1);
+        return t2 == null ? null : { llega: t2 + c.cambio.minBus + c.cambio.minFin, cambio: { parada: c.cambio.parada, linea: c.cambio.linea, pasa: t2 } };
+      };
+      const una = (x, v) => Object.assign({ parada: c.parada, linea: c.linea, pasa: x, llega: v.llega, sal: c.minAndar == null ? null : x - andar }, v.cambio ? { cambio: v.cambio } : {});
+      const vs = ts.map((x) => [x, viaje(x)]).filter((p) => p[1]);
+      if (modo === 'salir') vs.filter((p) => p[0] >= min + andar).slice(0, 2).forEach((p) => out.push(una(p[0], p[1])));
+      else vs.filter((p) => p[1].llega <= min).slice(-2).forEach((p) => out.push(una(p[0], p[1])));
     }
     // El mismo bus visto en dos paradas tuyas (misma línea, misma llegada) es un solo viaje: se deja
     // el que te deja salir más tarde (ronda 2: «Sal a las 09:53 · llegas 10:17» salía dos veces).
     const sal = (o) => (o.sal == null ? o.pasa : o.sal);
     const mejor = new Map();
     for (const o of out) {
-      const k = o.linea + '|' + o.llega, y = mejor.get(k);
+      const k = o.linea + '|' + (o.cambio ? o.cambio.linea + '|' : '') + o.llega, y = mejor.get(k);
       if (!y || sal(o) > sal(y)) mejor.set(k, o);
     }
     const uniq = [...mejor.values()];

@@ -79,6 +79,7 @@ h1.brand svg{flex:none;margin:-2px 0 -4px -3px}
 #hzmode button{flex:1;min-height:44px;font:700 14px Figtree,system-ui,sans-serif;color:var(--mute);border:0;border-radius:9px;background:transparent}#hzmode button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.1)}
 .hztime{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);border-radius:14px;padding:6px 6px 6px 14px;font-weight:700}.hztime input{min-height:44px;border:0;border-radius:10px;background:var(--card);color:var(--ink);font:800 20px Figtree,system-ui,sans-serif;padding:0 10px;min-width:150px}
 .hzr{display:flex;align-items:center;gap:12px;background:var(--bg);border-radius:14px;padding:10px 12px;margin-top:6px}.hzr .chip{min-width:44px;height:32px;font-size:15px;border-radius:9px;flex:none}.hzr b{display:block;font-size:17px}.hzr small{display:block;font-size:13px;color:var(--mute)}
+.hzc{display:flex;flex-direction:column;gap:4px;flex:none}
 #lnsheet{z-index:36}#lnsheet .pane{gap:10px;padding-top:8px;display:flex;flex-direction:column;overflow:hidden}#lnsheet .pane>*{flex:none}
 /* iPhone (30 nov): la lista no hacía scroll. Ahora la cabecera queda fija y la lista es la que se desliza. */
 #lnsheet .pane>#lnlist{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
@@ -93,13 +94,20 @@ h1.brand svg{flex:none;margin:-2px 0 -4px -3px}
 #lnseg button{flex:1;min-height:44px;padding:0 8px;font:700 13px Figtree,system-ui,sans-serif;color:var(--mute);border:0;border-radius:9px;background:transparent}
 #lnseg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.1)}
 .lnst{background:var(--bg)}.lst.lnst>.hrow>span.hi{width:14px;height:14px;border-radius:7px;background:var(--lc);margin:0 11px;flex:none}.lnst .near{background:var(--soft)}.lnst .near small{color:var(--redtx);font-weight:700}
-#pbsheet{z-index:37}#pbsheet .pane{gap:10px;padding-top:8px}
+#stsheet{z-index:37}#pbsheet{z-index:37}#pbsheet .pane{gap:10px;padding-top:8px}
 #paysheet{z-index:39}#paysheet .pane{gap:10px;padding-top:8px}
 .pay{list-style:none;margin:0;padding:0;display:grid;gap:8px}.pay li{background:var(--bg);border-radius:14px;padding:12px 14px}.pay b{display:block;font-size:16px}.pay span{display:block;font-size:14px;color:var(--mute);margin-top:2px}
 .paylink{display:block;margin:6px auto 0;min-height:44px;padding:0 12px;border:0;background:none;color:var(--redtx);font:700 14px Figtree,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}
 .a2hs{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:10px 10px 10px 14px}.a2hs>span{flex:1;min-width:0}.a2hs b{display:block;font-size:15px}.a2hs small{display:block;font-size:13px;color:var(--mute)}
 .a2hs button{flex:none;min-height:40px;padding:0 14px;border:0;border-radius:20px;background:var(--red);color:#fff;font:700 14px Figtree,system-ui,sans-serif}.a2hs button.x{background:transparent;color:var(--mute);padding:0 10px}
 .pbact{display:flex;gap:8px;flex-wrap:wrap}
+.pbback{align-self:flex-start;justify-self:start;border:0;background:none;color:var(--redtx);font:700 15px Figtree,system-ui,sans-serif;padding:6px 0;margin:-4px 0 -6px}
+.toast.top{width:max-content;bottom:auto;top:max(14px,env(safe-area-inset-top))}
+.pbl .chip{border:0;font:inherit;cursor:pointer}.pbl .ln.hl .chip{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
+.mphead{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:-8px}.mphead .lab{margin:0}
+.mped{border:0;background:none;color:var(--redtx);font:700 14px Figtree,system-ui,sans-serif;padding:8px 4px;margin:-8px -4px}
+.mprow{gap:6px}.mpb{flex:none;width:40px;height:40px;border:0;border-radius:12px;background:var(--bg);color:var(--ink);font:700 17px Figtree,system-ui,sans-serif}.mpb:disabled{opacity:.3}.mpb.del{color:var(--redtx)}
+.mpn{font:800 14px Figtree,system-ui,sans-serif}.mpt{color:var(--ink);font-weight:600}
 .pbsave,.pbgo{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:20px;border:0;background:var(--bg);color:var(--ink);font:700 14px Figtree,system-ui,sans-serif;text-decoration:none}
 .pbsave[aria-pressed=true]{background:var(--soft);color:var(--redtx)}
 .pbl{background:var(--bg);border-radius:14px;overflow:hidden}.pbl .ln:first-child{border-top:0}.pbl .ln.hl{background:var(--soft)}
@@ -292,7 +300,8 @@ main{max-width:640px;margin:0 auto;padding:10px 10px 14px;display:grid;gap:10px}
 .stpb{display:flex;align-items:center;gap:10px;min-height:48px;margin:-4px -6px;padding:4px 6px;border:0;border-radius:12px;background:transparent;color:var(--ink);font:inherit;text-align:left;width:calc(100% + 12px)}
 .stpb .pi{width:32px;height:32px;border-radius:10px;background:var(--soft);color:var(--redtx);display:grid;place-items:center;flex:none}.stpb .pi .ic{width:18px;height:18px}
 .stpb>span:nth-child(2){flex:1;min-width:0}.stpb b{display:block;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stpb small{display:block;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ride{display:flex;align-items:center;gap:10px;margin:-6px 0 0}.ride .pi{width:32px;height:32px;border-radius:10px;background:var(--soft);color:var(--ink);display:grid;place-items:center;flex:none}
+.ride{display:flex;align-items:center;gap:10px;margin:-6px 0 0;width:100%;border:0;background:none;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer}.ride>svg{flex:none;color:var(--mute)}.ride .pi{width:32px;height:32px;border-radius:10px;background:var(--soft);color:var(--ink);display:grid;place-items:center;flex:none}
+.porque{margin:-4px 0 0;font-size:13px;color:var(--mute)}
 .ride>span:nth-child(2){flex:1;min-width:0}.ride b{display:block;font-size:15px;font-weight:700}.ride small{display:block;font-size:13px;color:var(--mute)}
 .stpb .vp{flex:none;display:flex;align-items:center;gap:2px;font-size:14px;font-weight:800;color:var(--redtx);white-space:nowrap}
 .stopb{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:44px;margin:-11px 0 -11px -14px;padding:0 0 0 14px;border:0;background:transparent;color:inherit;font:inherit;text-align:left}
@@ -536,9 +545,10 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
   <button class="scrim" id="pbscrim" aria-label="Cerrar"></button>
   <div class="pane" role="dialog" aria-modal="true" aria-labelledby="pb-t">
     <div class="grab"></div>
+    <button class="pbback" id="pbback" hidden></button>
     <div class="shd"><div><h2 id="pb-t"></h2><p class="sub" id="pb-sub"></p></div>
       <button class="sx" id="pbx" aria-label="Cerrar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-    <div class="pbact"><button class="pbsave" id="pbsave" aria-pressed="false"></button><a class="pbgo" id="pbgo" target="_blank" rel="noopener">Cómo llegar</a></div>
+    <div class="pbact"><button class="pbsave" id="pbsave" aria-pressed="false"></button><button class="pbgo" id="pbmap">Ver en el mapa</button><a class="pbgo" id="pbgo" target="_blank" rel="noopener">Cómo llegar</a></div>
     <div id="pbbody" aria-live="polite"></div>
     <p class="legend"><span class="t live">en vivo</span><span class="t old">bus sin señal</span><span class="t sched">horario programado</span></p>
   </div>
@@ -811,7 +821,8 @@ function directFrom(id) {
   for (const o of LIB.P.opcionesDirectas(pos, e.to, { radioOrigenM: 1, radioDestinoM: 400, inclusoSiAndarEsMejor: true })) {
     if (String(o.sube.id) !== String(id)) continue;
     const l = Number(o.linea), t = o.minBus + o.minAndandoFin;
-    if (!out[l] || t < out[l].bus + out[l].pie) out[l] = { bus: o.minBus, pie: o.minAndandoFin, baja: String(o.baja.nombre).replace(/^(Rda\.|Av\.|Avda\.|Pza\.) (de )?/, '') };
+    const r = LIB.P.recorridoLinea(String(o.linea)).find((x) => String(x.sentido) === String(o.sentido));
+    if (!out[l] || t < out[l].bus + out[l].pie) out[l] = { bus: o.minBus, pie: o.minAndandoFin, baja: String(o.baja.nombre).replace(/^(Rda\.|Av\.|Avda\.|Pza\.) (de )?/, ''), bajaId: String(o.baja.id), hacia: r ? String(r.hacia).replace(/,.*$/, '') : '' };
   }
   return out;
 }
@@ -889,8 +900,11 @@ function rideRow(b) {
   if (!g) return '';
   const llega = hhmm(b.at + (g.bus + g.pie) * 60000);
   const how = g.bus + ' min en bus' + (g.pie ? ' + ' + g.pie + ' min andando' : '');
-  return '<div class="ride">' +
-    '<span class="pi">' + ICON.flag + '</span><span><b>Bajas en ' + esc(g.baja) + '</b><small>' + esc(how) + ' · llegas ≈ ' + llega + '</small></span></div>';
+  // Ronda 2 (n.º 10): se toca para ver en el mapa dónde bajas y lo que andas hasta el destino; y qué pone el bus delante.
+  const e = tripEnds();
+  return '<button class="ride" data-baja="' + esc(g.bajaId) + '" data-bl="' + esc(b.linea) + '" data-pie="' + g.pie + '" aria-haspopup="dialog">' +
+    '<span class="pi">' + ICON.flag + '</span><span><b>Bajas en ' + esc(g.baja) + '</b><small>' + esc(how) + ' · llegas ≈ ' + llega + '</small>' +
+    (g.hacia ? '<small>El bus pone «' + esc(g.hacia) + '»</small>' : '') + '</span>' + ICON.chev + '</button>';
 }
 // Cuándo salir para el bus grande: con ubicación, «Sal en X min»; sin ella, botón que la pide explicando para qué.
 function leaveBox(b) {
@@ -1003,7 +1017,7 @@ function viaHero(s) {
   const next = b2s.find((x) => x.at > b2.at);
   if (next) h += '<div class="vfoot">Si lo pierdes, el siguiente ' + esc(l2.n) + ' pasa a las <b>' + hhmm(next.at) + '</b></div>';
   heroBus = null;
-  return h + '</section>';
+  return h + '<button class="hzlink" data-hz="1">¿Otro día u hora?</button></section>';
 }
 // Lista agrupada por parada: el «sal en» depende de la parada (lo que tardas andando), así que va una vez por parada
 // y dentro cada línea con sus próximas horas. Paradas en orden de su primer bus (la del grande, primero).
@@ -1025,6 +1039,21 @@ function llegaAntes(list) {
     if (t < bt) { bt = t; best = b; }
   }
   return best;
+}
+// «Elegimos el 20: llegas antes (13:56). El 12 llegaría a las 14:20.» (ronda 2, n.º 10: Carmen no sabía por qué el 20 y no su 1).
+// Solo si otra línea que alcanzas te dejaría más tarde; con el dato de bajada de las dos.
+function porQue(list, first) {
+  if (!first || !LIB) return '';
+  const df = {}, llega = (b) => { if (!(b.stop in df)) df[b.stop] = directFrom(b.stop) || {}; const x = df[b.stop][Number(b.linea)]; return x ? b.at + (x.bus + x.pie) * 60000 : null; };
+  const t1 = llega(first); if (t1 == null) return '';
+  let alt = null, ta = Infinity;
+  for (const b of list) {
+    if (Number(b.linea) === Number(first.linea)) continue;
+    const t = llega(b); if (t != null && t < ta) { ta = t; alt = b; }
+  }
+  if (!alt || ta - t1 < 60000) return '';
+  const n1 = lineInfo(first.linea).n, n2 = lineInfo(alt.linea).n;
+  return '<p class="porque">Elegimos el ' + esc(n1) + ': llegas antes (' + hhmm(t1) + '). El ' + esc(n2) + ' llegaría a las ' + hhmm(ta) + '.</p>';
 }
 function renderList(stops) {
   const viaS = stops.find((s) => s.via);
@@ -1073,7 +1102,7 @@ function renderList(stops) {
       '<div class="hm"><div class="chip" style="background:' + li.c + '">' + esc(li.n) + '</div>' +
       '<div class="when"><small>Pasa a las</small><b class="big">' + hhmm(first.at) + '</b></div>' +
       (first.left <= 1 && !first.prog ? '<span class="in now">Llegando</span>' : '<span class="in">en ' + first.left + ' min</span>') + '</div>' +
-      stopBtn(first.stop) + rideRow(first) +
+      stopBtn(first.stop) + rideRow(first) + (atPin[0] ? '' : porQue(favs.filter((b) => !b.miss), first)) +
       (gone ? '<div class="then"><span>' + (gone.left <= 3 ? 'Está llegando, no te da tiempo:' : 'Antes pasa uno, no te da tiempo:') + '</span>' + tchip(gone) + '</div>' : '') +
       (then.length ? '<div class="then"><span>Luego</span>' + then.map(tchip).join('') + '</div>' : '') + leaveBox(first) +
       '<button class="hzlink" data-hz="1">¿Otro día u hora?</button></section>';
@@ -1161,6 +1190,9 @@ function walkBase() {
   const e = tab === 'ida' ? cfg.origen : cfg.destino; // solo con coordenadas guardadas, no el centro de las paradas
   return e && e.pos ? { p: e.pos, desde: names(cfg).from } : null;
 }
+// Camino real por la calle (de «Ver parada»), por parada y desde dónde se pidió: la tarjeta usa el mismo número
+// que el mapa (ronda 2, n.º 5: «6 min · 430 m» en la tarjeta y «8 min · 540 m» en la hoja).
+const RUTA = {};
 function walkTo(id) {
   const base = walkBase(); if (!base) return null;
   const q = posOf(id); if (!q) return null;
@@ -1168,7 +1200,8 @@ function walkTo(id) {
   if (m > 2000) return null;
   // «Ya estás en la parada» solo con GPS (dentro de su error): sin margen. Desde un punto escrito, al menos 1 min.
   if (!base.desde && m < Math.max(60, here.acc)) return 0;
-  return Math.max(1, Math.ceil(m * RODEO / ANDAR_M_MIN)) + margen();
+  const r = RUTA[id], calle = r && km(r.de, base.p) < 0.06 ? r.m : m * RODEO;
+  return Math.max(1, Math.ceil(calle / ANDAR_M_MIN)) + margen();
 }
 // Ubicación. Usabilidad (30 nov): una primera lectura de más de 100 m (normal con wifi o dentro de casa) se tiraba
 // y no se volvía a intentar, y «¿A dónde vas?» saltaba a «No vemos tu ubicación» mientras aún buscaba.
@@ -1361,6 +1394,7 @@ $('newtrip').onclick = () => { $('sheet').hidden = true; openHome(); };
 $('list').onclick = (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.map) { openStop(Number(b.dataset.map), b); return; }
+  if (b.dataset.baja) { const e = tripEnds(); openStop(Number(b.dataset.baja), b, { libre: true, linea: b.dataset.bl, baja: { to: e.to, dest: e.dest, pie: Number(b.dataset.pie) } }); return; }
   if (b.dataset.a === 'wizard') { openHome(); return; }
   if (b.dataset.a === 'savetemp') { openSave('dest', b); return; }
   if (b.dataset.a === 'loc') { locDenied = false; autoTab(); return; }
@@ -1591,8 +1625,8 @@ function mapsLink(q) {
   const ll = q[0] + ',' + q[1];
   return isIOS() ? 'https://maps.apple.com/?daddr=' + ll + '&dirflg=w' : 'https://www.google.com/maps/dir/?api=1&destination=' + ll + '&travelmode=walking';
 }
-function openStop(id, from) {
-  ST = { id: id, from: from || null, ruta: null, rutaDe: null, map: null, centrado: false };
+function openStop(id, from, o) {
+  ST = { id: id, from: from || null, libre: !!(o && o.libre), baja: (o && o.baja) || null, linea: o && o.linea != null ? Number(o.linea) : null, ruta: null, rutaDe: null, map: null, centrado: false };
   $('st-t').textContent = stopName(id);
   $('smap').setAttribute('aria-label', 'Mapa: parada ' + stopName(id));
   $('smsg').textContent = 'Cargando el mapa…'; $('smsg').hidden = false;
@@ -1619,6 +1653,7 @@ function closeStop() {
 }
 function stUpdate() {
   if (!ST) return;
+  if (ST.baja) return stBaja();
   const id = ST.id, q = posOf(id), me = stHere(), n = names(cfg);
   const recta = me && q ? km(me.p, q) * 1000 : null;
   const cerca = recta != null && recta < Math.max(60, me.acc), lejos = recta != null && recta > 2500;
@@ -1631,9 +1666,12 @@ function stUpdate() {
     const m = real ? real.m : recta * RODEO;
     chips += '<span>' + ICON.walk + '<b>' + Math.max(1, Math.ceil(m / ANDAR_M_MIN)) + ' min</b> · ' + Math.round(m / 10) * 10 + ' m</span>';
   }
-  chips += '<span>' + ICON.arrow + 'Sentido ' + esc(n.to) + '</span>';
-  // El próximo bus de esta parada al que llegas (de tus líneas, si hay).
-  const b = busesAll.find((x) => x.stop === id && x.fav && !x.miss) || busesAll.find((x) => x.stop === id && !x.miss);
+  // Abierta desde una parada suelta (Mis paradas, «Ver en el mapa»): sin el sentido de tu trayecto; su próximo bus (de tu línea, si la guardaste).
+  if (!ST.libre) chips += '<span>' + ICON.arrow + 'Sentido ' + esc(n.to) + '</span>';
+  // Desde la tarjeta grande, su mismo bus (antes la hoja enseñaba otro: «pasa a las 13:39» frente a «el de las 14:09»).
+  const b = ST.libre ? (ST.linea != null && busesOf(id, [ST.linea])[0]) || busesOf(id, null)[0]
+    : (heroBus && Number(heroBus.stop) === Number(id) && !heroBus.miss ? busesAll.find((x) => x.stop === heroBus.stop && x.linea === heroBus.linea && x.at === heroBus.at) || heroBus : null) ||
+      busesAll.find((x) => x.stop === id && x.fav && !x.miss) || busesAll.find((x) => x.stop === id && !x.miss);
   // Por dónde va, aproximado desde su hora de llegada en vivo (sin pedir nada más a iTranvías).
   // Solo con dato en vivo: con el horario programado no sabemos si el bus va o no.
   let busPos = null;
@@ -1667,7 +1705,10 @@ function stUpdate() {
   if (me && q && !cerca && !lejos && PROXY && (!ST.rutaDe || km(ST.rutaDe, me.p) > 0.06)) {
     const st = ST; st.rutaDe = me.p;
     tryFetch(PROXY.replace(/\/$/, '') + '/api/ruta?id=' + id + '&lat=' + me.p[0].toFixed(5) + '&lon=' + me.p[1].toFixed(5), 8000)
-      .then((j) => { if (ST !== st) return; const first = !(st.ruta && !st.ruta.recta) && j && !j.recta; st.ruta = j; if (first) st.centrado = false; stUpdate(); })
+      .then((j) => {
+        if (j && !j.recta && j.m) { RUTA[id] = { de: st.rutaDe, m: j.m }; render(); } // la tarjeta, con el mismo camino
+        if (ST !== st) return; const first = !(st.ruta && !st.ruta.recta) && j && !j.recta; st.ruta = j; if (first) st.centrado = false; stUpdate();
+      })
       .catch(() => {});
   }
   if (ST.map && q) {
@@ -1676,6 +1717,23 @@ function stUpdate() {
     if (!ST.centrado || ST.cerca !== cerca) { ST.map.tamano(); ST.map.centrar(); ST.centrado = true; }
   }
   ST.cerca = cerca;
+}
+// La parada donde bajas: el mapa con la parada y tu destino, y cuánto andas desde ella.
+function stBaja() {
+  const id = ST.id, q = posOf(id) || (LIB && LIB.meta.pos[id]), B = ST.baja, d = B.dest || 'tu destino';
+  $('st-sub').textContent = 'Parada nº ' + id + ' · aquí bajas';
+  $('stchips').innerHTML = '<span>' + ICON.walk + (B.pie ? '<b>' + B.pie + ' min</b> andando hasta ' + esc(d) : 'Bajas en ' + esc(d)) + '</span>';
+  $('stleave').innerHTML = '';
+  $('stok').hidden = true; $('stnote').hidden = true; $('stgo').hidden = !(q && B.to);
+  if (q && B.to) {
+    const a = q[0] + ',' + q[1], z = B.to[0] + ',' + B.to[1];
+    $('stgo').href = isIOS() ? 'https://maps.apple.com/?saddr=' + a + '&daddr=' + z + '&dirflg=w' : 'https://www.google.com/maps/dir/?api=1&origin=' + a + '&destination=' + z + '&travelmode=walking';
+    $('stgo').innerHTML = ICON.go + 'Cómo llegar desde la parada';
+  }
+  if (ST.map && q) {
+    ST.map.pintar({ parada: q, lineas: ST.linea != null ? [lineInfo(ST.linea)] : [], yo: B.to ? { p: B.to, acc: 0 } : null, camino: null, recta: true, cerca: false, bus: null });
+    if (!ST.centrado) { ST.map.tamano(); ST.map.centrar(); ST.centrado = true; }
+  }
 }
 $('stx').onclick = closeStop;
 $('stok').onclick = closeStop;
@@ -1740,14 +1798,15 @@ async function hzRun() {
   const a = endPos(cfg, tab === 'ida' ? 'origen' : 'destino');
   const cands = [];
   for (const s of cfg[tab]) {
-    if (s.via) continue; // con cambio: fuera por ahora
     const go = directFrom(s.id) || {}, q = posOf(s.id) || (LIB.meta.pos[s.id]);
     const andar = a && q ? Math.ceil(km(a, q) * 1000 * RODEO / ANDAR_M_MIN) + margen() : null;
+    // Con un cambio (ronda 2, n.º 15): el primer bus, andar al segundo y el segundo, con sus horas de ese día.
+    if (s.via) { const V = s.via; for (const l of s.lines || []) cands.push({ parada: String(s.id), linea: String(l), minBus: V.bus, minPie: V.pie || 0, minAndar: andar, cambio: { parada: String(V.id), linea: String(V.lines[0]), minBus: V.bus2 || 0, minFin: V.fin || 0 } }); continue; }
     for (const l of Object.keys(go)) if (!s.lines || s.lines.indexOf(Number(l)) >= 0) cands.push({ parada: String(s.id), linea: String(l), minBus: go[l].bus, minPie: go[l].pie, minAndar: andar, baja: go[l].baja });
   }
-  if (!cands.length) { box.innerHTML = '<p class="note">Este trayecto no tiene buses directos que calcular.</p>'; return; }
+  if (!cands.length) { box.innerHTML = '<p class="note">Este trayecto no tiene buses que calcular.</p>'; return; }
   const horas = {};
-  await Promise.all([...new Set(cands.map((c) => c.parada))].map(async (id) => {
+  await Promise.all([...new Set(cands.flatMap((c) => (c.cambio ? [c.parada, c.cambio.parada] : [c.parada])))].map(async (id) => {
     if (!(id in HZ.stops)) HZ.stops[id] = await gtfsGet('stops/' + id + '.json');
     horas[id] = window.MiBusPlanner.horasEnParada(HZ.stops[id], dia.pats);
   }));
@@ -1757,15 +1816,18 @@ async function hzRun() {
   const tipo = 'Horario de ' + (dia.tipo === 'laborable' ? 'día laborable' : dia.tipo) + (dia.estimado ? ' (estimado: aún no está publicado el de ese día)' : '');
   if (!ops.length) {
     // Sin buses: decimos cuál es el último (o el primero) de ese día, que es lo que hace falta saber de noche.
-    const ex = window.MiBusPlanner.extremoDelDia(cands, horas, HZ.mode === 'llegar' ? 'primero' : 'ultimo'), li = ex && lineInfo(Number(ex.linea));
+    const ex = window.MiBusPlanner.extremoDelDia(cands.filter((c) => !c.cambio), horas, HZ.mode === 'llegar' ? 'primero' : 'ultimo'), li = ex && lineInfo(Number(ex.linea));
     box.innerHTML = '<p class="note" style="margin:0">' + esc(tipo) + '</p><p class="note">' + (HZ.mode === 'llegar' ? 'Ningún bus llega antes de esa hora.' : 'No hay ningún bus después de esa hora.') + '</p>' +
       (ex ? '<div class="hzr"><span class="chip" style="background:' + li.c + '">' + esc(li.n) + '</span><span><b>' + (HZ.mode === 'llegar' ? 'Primer bus ese día: llega a las ' + hmMin(ex.llega) : 'Último bus ese día: ' + hmMin(ex.pasa)) + '</b><small>' + esc('En ' + shortName(ex.parada)) + '</small></span></div>' : '');
     return;
   }
   box.innerHTML = '<p class="note" style="margin:0">' + esc(tipo) + '</p>' + ops.map((o) => {
-    const li = lineInfo(Number(o.linea)), c = cands.find((x) => x.parada === o.parada && x.linea === o.linea);
-    return '<div class="hzr"><span class="chip" style="background:' + li.c + '">' + esc(li.n) + '</span><span><b>' + (o.sal != null ? 'Sal a las ' + hmMin(o.sal) : 'Pasa a las ' + hmMin(o.pasa)) + ' · llegas ' + hmMin(o.llega) + '</b><small>' +
-      esc((o.sal != null ? 'El ' + li.n + ' de las ' + hmMin(o.pasa) + ' en ' : 'En ') + shortName(o.parada) + ' · bajas en ' + c.baja) + '</small></span></div>';
+    const li = lineInfo(Number(o.linea)), c = cands.find((x) => x.parada === o.parada && x.linea === o.linea && !x.cambio === !o.cambio);
+    const l2 = o.cambio && lineInfo(Number(o.cambio.linea));
+    const chips = '<span class="chip" style="background:' + li.c + '">' + esc(li.n) + '</span>' + (l2 ? '<span class="chip" style="background:' + l2.c + '">' + esc(l2.n) + '</span>' : '');
+    const det = (o.sal != null ? 'El ' + li.n + ' de las ' + hmMin(o.pasa) + ' en ' : 'En ') + shortName(o.parada) +
+      (l2 ? ' · cambias al ' + l2.n + ' de las ' + hmMin(o.cambio.pasa) + ' en ' + shortName(o.cambio.parada) : ' · bajas en ' + c.baja);
+    return '<div class="hzr' + (l2 ? ' dos' : '') + '"><span class="hzc">' + chips + '</span><span><b>' + (o.sal != null ? 'Sal a las ' + hmMin(o.sal) : 'Pasa a las ' + hmMin(o.pasa)) + ' · llegas ' + hmMin(o.llega) + '</b><small>' + esc(det) + '</small></span></div>';
   }).join('');
 }
 $('hzx').onclick = closeHz; $('hzscrim').onclick = closeHz;
@@ -1795,7 +1857,11 @@ const pbSaved = (id) => store.paradas.some((x) => String(x.id) === String(id));
 function openPanel(id, o) {
   o = o || {};
   if (PB) clearInterval(PB.timer);
-  PB = { id: String(id), linea: o.linea != null ? Number(o.linea) : null, from: o.from || null, timer: 0 };
+  const sv = store.paradas.find((x) => String(x.id) === String(id));
+  PB = { id: String(id), linea: o.linea != null ? Number(o.linea) : sv && sv.linea != null ? Number(sv.linea) : null, from: o.from || null, timer: 0 };
+  PB.back = !!(o.back && LN);
+  $('pbback').hidden = !PB.back;
+  if (PB.back) { const n = lineInfo(Number(LN.id)).n; $('pbback').textContent = '‹ Línea ' + n; $('pbback').setAttribute('aria-label', 'Volver a la línea ' + n); }
   $('pbsheet').hidden = false;
   pbRender(); pbLoad();
   PB.timer = setInterval(pbLoad, 30000);
@@ -1823,13 +1889,15 @@ function pbRender() {
   $('pbsave').setAttribute('aria-pressed', on);
   $('pbsave').innerHTML = IC_STAR + (on ? 'Guardada en Mis paradas' : 'Guardar parada');
   $('pbgo').hidden = !q; if (q) $('pbgo').href = mapsLink(q);
+  $('pbmap').hidden = !q;
   let h;
   if (!d) h = '<div class="none">Consultando…</div>';
   else if (d.err && !(d.lineas || []).length) h = '<div class="none err">Sin datos de iTranvías ahora mismo. Lo volvemos a intentar en 30 s.</div>';
   else if (!ls.length) h = '<div class="none">Sin buses próximos ahora mismo.</div>';
   else h = '<div class="pbl">' + ls.map((l) => {
     const li = lineInfo(l), list = by.get(l).slice(0, 3);
-    return '<div class="ln' + (l === PB.linea ? ' hl' : '') + '"><div class="chip" style="background:' + li.c + '" aria-label="Línea ' + esc(li.n) + '">' + esc(li.n) + '</div><div class="ts">' +
+    // Tocar la línea la marca como la tuya: sale primero y, si guardas la parada, se guarda con ella.
+    return '<div class="ln' + (l === PB.linea ? ' hl' : '') + '"><button class="chip" data-mia="' + l + '" style="background:' + li.c + '" aria-pressed="' + (l === PB.linea) + '" aria-label="Línea ' + esc(li.n) + (l === PB.linea ? ', tu línea' : ', marcar como tu línea') + '">' + esc(li.n) + '</button><div class="ts">' +
       (list.length ? list.map(tchip).join('') : '<span class="none">Sin buses próximos</span>') + '</div></div>';
   }).join('') + '</div>';
   $('pbbody').innerHTML = h;
@@ -1892,20 +1960,40 @@ function closeLine() { if (!LN) return; const f = LN.from; LN = null; $('lnsheet
 $('lnx').onclick = closeLine; $('lnscrim').onclick = closeLine;
 $('lnsheet').addEventListener('keydown', (e) => { if (e.key === 'Escape' && !PB) closeLine(); });
 $('lnseg').onclick = (e) => { const b = e.target.closest('[data-k]'); if (!b || !LN) return; LN.sel = Number(b.dataset.k); lnRender(); $('lnlist').scrollTop = 0; };
-$('lnlist').onclick = (e) => { const b = e.target.closest('[data-lp]'); if (b && LN) openPanel(b.dataset.lp, { linea: LN.id, from: b }); };
+// Ronda 2 (n.º 13): la parada se abría encima de la línea y había que cerrar dos hojas. Ahora la sustituye, con «‹ Línea 5» para volver.
+$('lnlist').onclick = (e) => { const b = e.target.closest('[data-lp]'); if (!b || !LN) return; LN.ret = b.dataset.lp; $('lnsheet').hidden = true; openPanel(b.dataset.lp, { linea: LN.id, from: LN.from, back: true }); };
 function closePanel() {
   if (!PB) return;
-  const f = PB.from; clearInterval(PB.timer); PB = null; $('pbsheet').hidden = true;
+  const f = PB.from, back = PB.back; clearInterval(PB.timer); PB = null; $('pbsheet').hidden = true;
+  if (back && LN) LN = null; // la línea quedó escondida debajo: se cierra con ella
   if (f && document.contains(f)) f.focus();
 }
+$('pbback').onclick = () => {
+  if (!PB || !LN) return;
+  clearInterval(PB.timer); PB = null; $('pbsheet').hidden = true;
+  $('lnsheet').hidden = false;
+  const r = $('lnlist').querySelector('[data-lp="' + LN.ret + '"]');
+  if (r) { r.scrollIntoView({ block: 'center' }); r.focus({ preventScroll: true }); } else $('lnx').focus();
+};
 $('pbx').onclick = closePanel;
+$('pbmap').onclick = () => { if (!PB) return; const id = PB.id, f = PB.from, l = PB.linea; closePanel(); openStop(id, f, { libre: true, linea: l }); };
+$('pbbody').onclick = (e) => {
+  const b = e.target.closest('[data-mia]'); if (!b || !PB) return;
+  const l = Number(b.dataset.mia);
+  PB.linea = PB.linea === l ? null : l;
+  const x = store.paradas.find((y) => String(y.id) === PB.id);
+  if (x) { x.linea = PB.linea; save(); if (!$('home').hidden) hBody(); }
+  pbRender();
+  const n = $('pbbody').querySelector('[data-mia="' + l + '"]'); if (n) n.focus();
+  if (PB.linea != null) toast(x ? 'Guardada con la línea ' + lineInfo(l).n : 'Tu línea: ' + lineInfo(l).n + '. Guarda la parada para tenerla en Mis paradas');
+};
 $('pbscrim').onclick = closePanel;
 $('pbsheet').addEventListener('keydown', (e) => { if (e.key === 'Escape') closePanel(); });
 $('pbsave').onclick = () => {
   if (!PB) return;
   const id = PB.id;
   if (pbSaved(id)) store.paradas = store.paradas.filter((x) => String(x.id) !== id);
-  else store.paradas = [{ id: id, nombre: pbName(id) }].concat(store.paradas).slice(0, 8);
+  else store.paradas = [{ id: id, nombre: pbName(id), linea: PB.linea }].concat(store.paradas).slice(0, 8);
   save(); pbRender();
   if (!$('home').hidden) hBody();
   toast(pbSaved(id) ? 'Guardada en Mis paradas' : 'Quitada de Mis paradas');
@@ -1992,6 +2080,8 @@ function wLoadLibs() {
 function closeWizard() { if (W && W.map) W.map.destruir(); W = null; $('wiz').hidden = true; document.body.style.overflow = ''; }
 function toast(t, act) {
   const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t);
+  // Con una hoja abierta, arriba: abajo tapaba la leyenda y los botones de la hoja (ronda 2, n.º 13).
+  el.classList.toggle('top', !!document.querySelector('.sheet:not([hidden])'));
   if (act) { const b = document.createElement('button'); b.textContent = act.label; b.onclick = () => { el.hidden = true; act.fn(); }; el.appendChild(b); }
   toast.t = setTimeout(() => { el.hidden = true; }, act ? 7000 : 4000);
 }
@@ -2421,7 +2511,8 @@ function openHome() {
   H.q = ''; H.msg = null; H.pick = false; H.pend = null; H.wait = false; H.casa = false; H.busy = ''; H.origen = origenGuardado(); $('hq').value = '';
   $('home').hidden = false; document.body.style.overflow = 'hidden'; $('home').scrollTop = 0;
   FONDO().forEach((e) => { e.inert = true; });
-  hRender();
+  mpEdit = false;
+  hRender(); mpLoad();
   // Al título, no al campo: en el móvil abriría el teclado nada más entrar.
   $('hq-t').focus({ preventScroll: true });
   ensureLibs().then(() => { if ($('home').hidden) return; if (H.q.trim()) hSearch(); else hRender(); }).catch(() => {});
@@ -2446,6 +2537,71 @@ function hRender() {
   q.setAttribute('aria-label', H.casa ? 'Dirección del sitio' : H.pick ? 'Desde dónde sales' : 'A dónde vas');
   $('hclose').hidden = !(cfg.temp || store.trips.length);
   hBody();
+}
+// ---------- Mis paradas de un vistazo (ronda 2, n.º 12) ----------
+// «Si la tarjeta guardada dijera "5 · 7 min" en la pantalla de inicio, dejaría la app oficial.» Horas en la
+// fila para las MP_VIVAS primeras (las más cercanas si sabemos dónde estás); el resto, «toca para ver».
+// Cupo de iTranvías: como mucho una consulta por parada cada MP_CADA, y el Worker además cachea 60 s.
+const MP_VIVAS = 2, MP_CADA = 60000;
+let mpEdit = false, mpUndo = null;
+const mpAt = {};
+function mpOrden() {
+  const me = stHere() || hereAprox(), ps = store.paradas.slice();
+  if (!me || mpEdit || store.mpManual) return ps.map((x) => ({ x, d: null })); // si las ordenaste tú, manda tu orden
+  return ps.map((x) => { const q = posOf(x.id) || (LIB && LIB.meta.pos[x.id]); return { x, d: q ? km(me.p, q) : Infinity }; }).sort((a, b) => a.d - b.d);
+}
+function mpTimes(x) {
+  const d = data[x.id];
+  if (!d || (d.err && !(d.lineas || []).length)) return null;
+  const all = busesOf(x.id, null);
+  const mine = x.linea != null ? all.filter((b) => Number(b.linea) === Number(x.linea)) : [];
+  const bs = (mine.length ? mine : all).slice(0, mine.length ? 2 : 1);
+  if (!bs.length) return 'Sin buses próximos ahora mismo';
+  const li = lineInfo(Number(bs[0].linea));
+  return li.n + ' → ' + hhmm(bs[0].at) + ' (' + (bs[0].left <= 1 ? 'llegando' : bs[0].left + ' min') + ')' + (bs[1] ? ' · ' + hhmm(bs[1].at) : '') + (bs[0].prog ? ' · horario' : '');
+}
+function mpHtml() {
+  const ord = mpOrden(), bus = ICON_BUS.replace(/width="12" height="12"/, 'width="18" height="18"');
+  const head = '<div class="mphead"><div class="lab">Mis paradas</div><button class="mped" data-mp="edit" aria-pressed="' + mpEdit + '">' + (mpEdit ? 'Hecho' : 'Editar') + '</button></div>';
+  if (mpEdit) return head + '<div class="lst">' + store.paradas.map((x, i) => '<div class="hrow mprow"><span class="ht"><b>' + esc(x.nombre) + '</b><small>Parada nº ' + esc(x.id) + (x.linea != null ? ' · línea ' + esc(lineInfo(Number(x.linea)).n) : '') + '</small></span>' +
+    '<button class="mpb" data-mp="up" data-i="' + i + '"' + (i ? '' : ' disabled') + ' aria-label="Subir ' + esc(x.nombre) + '">↑</button><button class="mpb" data-mp="down" data-i="' + i + '"' + (i < store.paradas.length - 1 ? '' : ' disabled') + ' aria-label="Bajar ' + esc(x.nombre) + '">↓</button><button class="mpb del" data-mp="del" data-i="' + i + '" aria-label="Quitar ' + esc(x.nombre) + '">✕</button></div>').join('') + '</div>';
+  return head + '<div class="lst">' + ord.map((o, i) => {
+    const x = o.x, t = i < MP_VIVAS ? mpTimes(x) : null;
+    const sub = t || (i < MP_VIVAS ? 'Parada nº ' + x.id + ' · consultando…' : 'Parada nº ' + x.id + ' · toca para ver');
+    const li = x.linea != null ? lineInfo(Number(x.linea)) : null;
+    return '<button class="hrow" data-pb="' + esc(x.id) + '"' + (x.linea != null ? ' data-pbl="' + esc(x.linea) + '"' : '') + '><span class="hi"' + (li ? ' style="background:' + li.c + ';color:#fff"' : '') + '>' + (li ? '<b class="mpn">' + esc(li.n) + '</b>' : bus) + '</span><span class="ht"><b>' + esc(x.nombre) + '</b><small' + (t ? ' class="mpt"' : '') + '>' + esc(sub) + '</small></span>' + ICON.chev + '</button>';
+  }).join('') + '</div>';
+}
+// Consulta las primeras paradas y repinta; se llama al abrir «¿A dónde vas?» y cada 30 s mientras está abierta.
+async function mpLoad() {
+  if ($('home').hidden || H.pick || H.q.trim() || mpEdit || document.hidden) return;
+  const ids = mpOrden().slice(0, MP_VIVAS).map((o) => String(o.x.id)).filter((id) => {
+    const d = data[id];
+    return !(d && !d.err && Date.now() - d.at < MP_CADA) && !(mpAt[id] && Date.now() - mpAt[id] < MP_CADA);
+  });
+  if (!ids.length) return;
+  for (const id of ids) mpAt[id] = Date.now();
+  await Promise.all(ids.map(loadStop));
+  if ($('home').hidden || H.q.trim() || H.pick || mpEdit) return;
+  const fa = document.activeElement, k = fa && fa.dataset && fa.dataset.pb;
+  hBody();
+  if (k != null) { const n = $('hbody').querySelector('[data-pb="' + k + '"]'); if (n) n.focus({ preventScroll: true }); }
+}
+function mpAct(b) {
+  const a = b.dataset.mp, i = Number(b.dataset.i), ps = store.paradas;
+  if (a === 'edit') { mpEdit = !mpEdit; hBody(); const e = $('hbody').querySelector('.mped'); if (e) e.focus(); if (!mpEdit) mpLoad(); return; }
+  if (a === 'up' || a === 'down') store.mpManual = true;
+  if (a === 'up' && i > 0) [ps[i - 1], ps[i]] = [ps[i], ps[i - 1]];
+  else if (a === 'down' && i < ps.length - 1) [ps[i + 1], ps[i]] = [ps[i], ps[i + 1]];
+  else if (a === 'del') {
+    const x = ps.splice(i, 1)[0];
+    mpUndo = { x, i };
+    if (!ps.length) mpEdit = false;
+    toast('Quitada de Mis paradas', { label: 'Deshacer', fn: () => { if (!mpUndo) return; store.paradas.splice(Math.min(mpUndo.i, store.paradas.length), 0, mpUndo.x); mpUndo = null; save(); if (!$('home').hidden) hBody(); } });
+  }
+  save(); hBody();
+  const n = $('hbody').querySelector('[data-mp="' + a + '"][data-i="' + (a === 'up' ? i - 1 : a === 'down' ? i + 1 : Math.min(i, ps.length - 1)) + '"]:not(:disabled)') || $('hbody').querySelector('.mped');
+  if (n) n.focus();
 }
 function hBody() {
   const box = $('hbody'), o = origin();
@@ -2492,7 +2648,7 @@ function hBody() {
   });
   // «Guarda un sitio» (Yomer, 30 nov): casa, trabajo, clase… no solo la casa; el nombre se elige en el paso siguiente.
   const addCasa = !H.pick ? '<button class="hadd" data-h="lugar"><i>' + IC_PLUS + '</i><span><b>Guarda un sitio</b><small>' + (hayCasa ? 'Trabajo, clase… para ir con un toque' : sh ? 'Tu casa, tu trabajo… para ir con un toque desde donde estés' : 'Escribe la dirección y ve con un toque') + '</small></span></button>' : '';
-  if (store.paradas.length && !H.pick) h += '<div class="lab">Mis paradas</div><div class="lst">' + store.paradas.map((x) => '<button class="hrow" data-pb="' + esc(x.id) + '"><span class="hi">' + ICON_BUS.replace(/width="12" height="12"/, 'width="18" height="18"') + '</span><span class="ht"><b>' + esc(x.nombre) + '</b><small>Parada nº ' + esc(x.id) + ' · ver buses</small></span>' + ICON.chev + '</button>').join('') + '</div>';
+  if (store.paradas.length && !H.pick) h += mpHtml();
   if (rows.length || addCasa) h += '<div class="lab">Guardados</div>' + (rows.length ? '<div class="lst">' + rows.join('') + '</div>' : '') + addCasa;
   if (!H.pick) {
     H.rec = store.recent.filter((r) => r && r.pos && !todos.some((x) => km(x.pos, r.pos) < 0.15) && !(yo && km(yo, r.pos) <= CERCA_DESTINO_KM)).slice(0, 4);
@@ -2600,7 +2756,8 @@ function hAct(e) {
   else if (b.dataset.g != null) hPick(H.rows[Number(b.dataset.g)]);
   else if (b.dataset.r != null) hPick(H.rec[Number(b.dataset.r)]);
   else if (b.dataset.o != null) hPick(H.ors[Number(b.dataset.o)]);
-  else if (b.dataset.pb != null) openPanel(b.dataset.pb, { from: b });
+  else if (b.dataset.mp != null) mpAct(b);
+  else if (b.dataset.pb != null) openPanel(b.dataset.pb, { from: b, linea: b.dataset.pbl != null ? b.dataset.pbl : null });
   else if (b.dataset.ln != null) openLine(b.dataset.ln, b);
   else if (b.dataset.p != null) hPick(H.pop[Number(b.dataset.p)]);
 }
@@ -2690,6 +2847,7 @@ setInterval(refresh, 30000);
 setInterval(() => { if (!document.hidden) autoTab(); }, 20000); // al ir andando a la parada, que se entere de que ya llegaste
 setInterval(() => { tick(); }, 1000);
 setInterval(render, 15000);
+setInterval(mpLoad, 30000); // Mis paradas, solo con «¿A dónde vas?» abierta (cada parada como mucho cada 60 s)
 }
 </script>
 <!-- Visitas anónimas sin cookies (GoatCounter): no guarda datos personales ni necesita banner. No cuenta localhost. -->

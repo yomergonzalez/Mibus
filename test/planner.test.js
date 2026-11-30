@@ -230,6 +230,19 @@ test('opcionesHora: llegar a las / salir a las, con lo que andas', () => {
   assert.equal(MiBusPlanner.opcionesHora([{ parada: 'A', linea: '1', minBus: 20, minPie: 5, minAndar: null }], horas, 'salir', 540)[0].sal, null);
 });
 
+test('opcionesHora: con un cambio, el primer segundo bus al que llegas', () => {
+  // El 1 en A (20 min) y 3 andando hasta C; el 7 en C (10 min) y 2 andando al final.
+  const c = { parada: 'A', linea: '1', minBus: 20, minPie: 3, minAndar: 5, cambio: { parada: 'C', linea: '7', minBus: 10, minFin: 2 } };
+  const horas = { A: { 1: [540, 560] }, C: { 7: [560, 563, 570] } };
+  // 9:00 → en C a las 9:23 → el 7 de 9:30 (570; el de 9:23 no da tiempo) → llega 9:42.
+  const sa = MiBusPlanner.opcionesHora([c], horas, 'salir', 530);
+  assert.deepEqual([sa[0].pasa, sa[0].cambio.pasa, sa[0].llega, sa[0].sal], [540, 570, 582, 535]);
+  // El de 9:20 no enlaza con ningún 7 ese día: no sale.
+  assert.equal(sa.length, 1);
+  // Llegar a las 10:05: solo el de las 9:00.
+  assert.deepEqual(MiBusPlanner.opcionesHora([c], horas, 'llegar', 605).map((o) => o.pasa), [540]);
+});
+
 test('horasEnParada: en una cabecera, llegada y salida a 1–2 min cuentan una vez (la salida)', () => {
   assert.deepEqual(MiBusPlanner.horasEnParada({ l: { 2000: { 0: [571, 572, 590, 600, 601] } } }, [0]), { 2000: [572, 590, 601] });
 });
