@@ -1,9 +1,12 @@
 name: Generar datos GTFS
 
-# Manual (Actions → Generar datos GTFS → Run workflow): descarga el GTFS nuevo de
-# Tranvías, regenera gtfs/ (con routes.json) y pasa los tests antes de guardar.
+# Descarga el GTFS nuevo de Tranvías, regenera gtfs/ (con routes.json) y pasa los tests
+# antes de guardar. Corre solo cada lunes y a mano (Actions → Generar datos GTFS → Run workflow).
+# Si tras regenerar los datos caducan en menos de 21 días, el run falla para que llegue el aviso.
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "17 5 * * 1"
 
 permissions:
   contents: write
@@ -48,3 +51,15 @@ jobs:
           git commit -m "Datos GTFS con recorridos (routes.json)"
           git pull --rebase
           git push
+
+      - name: Comprobar caducidad
+        run: |
+          python - <<'PY'
+          import datetime as dt, json, sys
+          hasta = dt.datetime.strptime(json.load(open('gtfs/index.json'))['hasta'], '%Y%m%d').date()
+          quedan = (hasta - dt.date.today()).days
+          print(f'Datos GTFS válidos hasta {hasta} ({quedan} días)')
+          if quedan < 21:
+              print(f'::error::Los horarios GTFS caducan el {hasta}: Tranvías aún no ha publicado el feed nuevo')
+              sys.exit(1)
+          PY
