@@ -524,6 +524,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
     <div class="vseg" id="lnseg" role="group" aria-label="Sentido"></div>
     <p class="lnvia" id="lnvia" hidden></p>
     <p class="lnfar" id="lnfar" hidden></p>
+    <p class="note lnbuh" id="lnbuh" hidden>Solo de madrugada los sábados, domingos y festivos (las noches de viernes, sábado y vísperas de festivo), más o menos cada hora entre las 00:05 y las 05:40.</p>
     <div class="lst lnst" id="lnlist"></div>
   </div>
 </div>
@@ -825,7 +826,7 @@ function directFrom(id) {
     if (String(o.sube.id) !== String(id)) continue;
     const l = Number(o.linea), t = o.minBus + o.minAndandoFin;
     const r = LIB.P.recorridoLinea(String(o.linea)).find((x) => String(x.sentido) === String(o.sentido));
-    if (!out[l] || t < out[l].bus + out[l].pie) out[l] = { bus: o.minBus, pie: o.minAndandoFin, baja: String(o.baja.nombre).replace(/^(Rda\.|Av\.|Avda\.|Pza\.) (de )?/, ''), bajaId: String(o.baja.id), hacia: r ? String(r.hacia).replace(/,.*$/, '') : '' };
+    if (!out[l] || t < out[l].bus + out[l].pie) out[l] = { bus: o.minBus, pie: o.minAndandoFin, baja: sinTipo(o.baja.nombre), bajaId: String(o.baja.id), hacia: r ? String(r.hacia).replace(/,.*$/, '') : '' };
   }
   return out;
 }
@@ -872,7 +873,10 @@ function src(b) { return b.prog ? 'sched' : b.old ? 'old' : 'live'; }
 // Bajo la hora solo va el aviso de la fuente; los metros del bus no se muestran (confundían).
 // Estado del bus grande, en la esquina de la tarjeta.
 function badge(b) { const k = src(b); return '<span class="st ' + k + '">' + (k === 'sched' ? 'Horario programado' : k === 'old' ? 'Bus sin señal' : 'En vivo') + '</span>'; }
-function shortName(id) { return stopName(id).replace(/^(Rda\.|Av\.) de /, ''); }
+function shortName(id) { return stopName(id).replace(/^(Rda\.|Av\.) (de|da|do|das|dos) /, ''); }
+// «Av. da Pasaxe, San Rafael» → «Pasaxe, San Rafael»: sin el tipo de calle y con él su «de/da/do» (ronda 3, P3:
+// se quitaba «Av.» y quedaba «Bajas en da Pasaxe»).
+function sinTipo(n) { return String(n).replace(/^(Rda\.|Av\.|Avda\.|Pza\.) ((de|da|do|das|dos|del) )?/, ''); }
 const ICON = {
   pin: '<svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>',
   walk: '<svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4" r="2"/><path d="m9 20 3-6 3 3v4"/><path d="m6 12 3-4 4 1 3 3h3"/></svg>',
@@ -961,7 +965,16 @@ function busesOf(id, lines) {
       out.push({ linea: l.linea, left: Math.max(0, left), at: d.at + t * 60000, stop: id, prog: !!(d.prog || b.programado), old: !d.prog && !!(d.err || d.stale || b.sinSenal), ghost: !!b.sinSenal });
     }
   }
-  return out.sort((a, b) => a.at - b.at);
+  return sinFantasmas(out.sort((a, b) => a.at - b.at));
+}
+// Ronda 3 (P1): una hora del horario a 2 min o menos de otro bus de la misma línea en la misma parada es
+// ese mismo bus (el de verdad, en vivo) o la otra mitad de una pareja del GTFS (llegada y salida en la
+// cabecera). Se quita; de dos del horario se deja el último, como el Worker. Cambia la lista que recibe.
+function sinFantasmas(list) {
+  const fuera = list.filter((b) => b.prog && list.some((x) => x !== b && x.linea === b.linea && x.stop === b.stop &&
+    Math.abs(x.at - b.at) <= 150000 && (!x.prog || x.at > b.at)));
+  for (const b of fuera) list.splice(list.indexOf(b), 1);
+  return list;
 }
 // Minutos andando (con margen) hasta la parada: con tu ubicación, o desde el principio del trayecto si no la hay.
 function walkFrom(id) {
@@ -999,24 +1012,35 @@ function viaHero(s) {
   const chip = (li) => '<span class="chip" style="background:' + li.c + '">' + esc(li.n) + '</span>';
   const real = (w) => (w == null ? null : Math.max(1, w - m));
   const at = (b) => '<b class="' + src(b) + '">' + hhmm(b.at) + '</b><i class="' + src(b) + '" aria-hidden="true"></i>';
-  const arrive = b2.at + ((V.bus2 || 0) + (V.fin || 0)) * 60000;
+  // Dónde bajarse del segundo bus (ronda 3, P2: Rosa tuvo que buscar «CHUAC, glorieta» en la lista del 17).
+  // Es la misma bajada que en un viaje directo desde esa parada; la llegada sale de ahí para que cuadre.
+  const g2 = LIB ? (directFrom(V.id) || {})[Number(b2.linea)] : null;
+  const arrive = b2.at + (g2 ? g2.bus + g2.pie : (V.bus2 || 0) + (V.fin || 0)) * 60000;
   let h = '<section class="hero via"><div class="htop"><h2 class="lbl" tabindex="-1">Llegas a las ' + hhmm(arrive) + '</h2>' + badge(b2) + '</div>' +
     '<div class="vq" id="vq">¿Cómo quieres ir?</div><div class="vseg" role="group" aria-labelledby="vq">' +
     '<button data-via="bus" aria-pressed="' + (mode === 'bus') + '"' + (bus ? '' : ' class="off"') + ' aria-label="En el ' + esc(l1.n) + ' y luego el ' + esc(l2.n) + (bus ? '' : ', no llega') + '">' + chip(l1) + '<span class="ar" aria-hidden="true">›</span>' + chip(l2) + '</button>' +
     '<button data-via="pie" aria-pressed="' + (mode === 'pie') + '" aria-label="Andando y luego el ' + esc(l2.n) + '"><span class="wk">' + ICON_WALK + (w2 != null ? real(w2) + ' min' : '') + '</span><span class="ar" aria-hidden="true">›</span>' + chip(l2) + '</button></div>';
   if (mode === 'pie' && late) h += '<div class="vnote">El ' + esc(l1.n) + ' de las ' + hhmm(bus.b1.at) + ' no llega al ' + esc(l2.n) + ' de las ' + hhmm(pie.b2.at) + '. Mejor ve andando hasta su parada.</div>';
   else if (mode === 'bus' && !bus) h += '<div class="vnote">Ahora no hay ningún ' + esc(l1.n) + ' que llegue a tiempo.</div>';
+  // «Te vale cualquier UDC hasta las 18:27 (también 18:16 y 18:21)»: la tarjeta elige el último primer bus que
+  // enlaza, y el panel de la parada decía otro (ronda 3, P2). Los anteriores que también llegan al segundo.
+  const otros1 = (x) => {
+    const ok = b1s.filter((b) => b !== x.b1 && b.linea === x.b1.linea && b.at < x.b1.at && can(b, w1) && b.at + (V.bus + V.pie + 1) * 60000 <= x.b2.at).slice(-2);
+    if (!ok.length) return '';
+    return '<div class="vlink"><span>Te vale cualquier ' + esc(lineInfo(x.b1.linea).n) + ' hasta las ' + hhmm(x.b1.at) + ' (también ' + ok.map((b) => hhmm(b.at)).join(' y ') + ')</span></div>';
+  };
   const lb = mode === 'bus' ? { walk: walkTo(s.id), left: o.b1.left, miss: false } : { walk: walkTo(V.id), left: b2.left, miss: false };
   h += leaveBox(lb) + '<div>';
   if (mode === 'bus') {
     const p = V.pie ? V.pie + ' min a pie' : 'misma parada';
     h += (w1 != null ? '<div class="vlink" style="padding-top:0">' + ICON.walk + real(w1) + ' min a pie hasta ' + esc(shortName(s.id)) + '</div>' : '') +
       '<div class="vleg">' + chip(lineInfo(o.b1.linea)) + at(o.b1) + '<span class="n">' + esc(shortName(s.id)) + '</span></div>' +
+      otros1(o) +
       '<div class="vlink">' + ICON.walk + '<span>Bajas en ' + esc(shortName(V.baja)) + ' · ' + p + ' · <b' + (o.spare < 2 ? ' class="bad"' : '') + '>' + (o.spare > 0 ? 'sobran ' + o.spare + ' min' : 'justo') + '</b></span></div>';
   } else {
     h += (w2 != null ? '<div class="vlink" style="padding-top:0">' + ICON.walk + '<span>' + real(w2) + ' min a pie hasta ' + esc(shortName(V.id)) + '</span></div>' : '');
   }
-  h += '<div class="vleg">' + chip(lineInfo(b2.linea)) + at(b2) + '<span class="n">' + esc(shortName(V.id)) + '</span></div></div>';
+  h += '<div class="vleg">' + chip(lineInfo(b2.linea)) + at(b2) + '<span class="n">' + esc(shortName(V.id)) + '</span></div></div>' + (g2 ? rideRow(b2) : '');
   const next = b2s.find((x) => x.at > b2.at);
   if (next) h += '<div class="vfoot">Si lo pierdes, el siguiente ' + esc(l2.n) + ' pasa a las <b>' + hhmm(next.at) + '</b></div>';
   heroBus = null;
@@ -1042,6 +1066,15 @@ function llegaAntes(list) {
     if (t < bt) { bt = t; best = b; }
   }
   return best;
+}
+// Un bus en vivo que pasa como mucho 5 min después del elegido del horario y es igual de bueno: de la misma
+// línea, o te deja como mucho 5 min más tarde (con el dato de bajada de los dos). El primero que pase, o null.
+function mejorVivo(first, list) {
+  const df = {}, llega = (b) => { if (!LIB) return null; if (!(b.stop in df)) df[b.stop] = directFrom(b.stop) || {}; const x = df[b.stop][Number(b.linea)]; return x ? b.at + (x.bus + x.pie) * 60000 : null; };
+  const t1 = llega(first);
+  return list.filter((b) => !b.prog && b.at >= first.at && b.at - first.at <= 5 * 60000)
+    .filter((b) => b.linea === first.linea || (t1 != null && llega(b) != null && llega(b) - t1 <= 5 * 60000))
+    .sort((a, b) => a.at - b.at)[0] || null;
 }
 // «Elegimos el 20: llegas antes (13:56). El 12 llegaría a las 14:20.» (ronda 2, n.º 10: Carmen no sabía por qué el 20 y no su 1).
 // Solo si otra línea que alcanzas te dejaría más tarde; con el dato de bajada de las dos.
@@ -1091,6 +1124,7 @@ function renderList(stops) {
     }
   }
   all.sort((a, b) => a.left - b.left || a.at - b.at);
+  sinFantasmas(all);
   busesAll = all;
   const favs = all.filter((b) => b.fav);
   // Parada fijada (por trayecto y sentido): va la primera y el grande es su próximo bus.
@@ -1101,11 +1135,15 @@ function renderList(stops) {
   const enPin = pinned == null ? [] : (favs.some((b) => b.stop === pinned) ? favs : all).filter((b) => b.stop === pinned && !b.miss);
   const atPin = lPin != null && enPin.some((b) => Number(b.linea) === Number(lPin)) ? enPin.filter((b) => Number(b.linea) === Number(lPin)).concat(enPin.filter((b) => Number(b.linea) !== Number(lPin))) : enPin;
   // Con ubicación, el grande es el que antes te deja en el destino (si no, el primero al que llegas andando).
-  const first = atPin[0] || llegaAntes(favs.filter((b) => !b.miss)) || favs.find((b) => !b.miss) || favs[0];
+  const first0 = atPin[0] || llegaAntes(favs.filter((b) => !b.miss)) || favs.find((b) => !b.miss) || favs[0];
+  // Ronda 3 (P1): si el elegido es solo del horario y un bus en vivo igual de bueno pasa poco después, va ese.
+  const first = (first0 && first0.prog && !first0.miss && mejorVivo(first0, (atPin[0] ? atPin : favs).filter((b) => !b.miss))) || first0;
   heroBus = first || null;
+  // Si aun así es del horario y hay buses en vivo de esa línea, se dice: «Según horario, sin confirmar».
+  const sigVivo = first && first.prog ? all.find((b) => !b.prog && !b.miss && b.linea === first.linea && b.stop === first.stop && b.at > first.at) : null;
   const fromPin = !!atPin[0];
   // Después del grande, las siguientes de la misma línea en la misma parada.
-  const then = first ? all.filter((b) => b !== first && !b.miss && b.linea === first.linea && b.stop === first.stop).slice(0, 3) : [];
+  const then = first ? all.filter((b) => b !== first && !b.miss && b.at >= first.at && b.linea === first.linea && b.stop === first.stop).slice(0, 3) : [];
   // El que está a punto de pasar y no te da tiempo: se ve como referencia (por si ya estás en la parada o lo ves llegar).
   const gone = first && !first.miss ? all.filter((b) => b.miss && b.linea === first.linea && b.stop === first.stop && b.at < first.at).pop() : null;
   const hereOn = all.some((b) => b.walk != null);
@@ -1118,7 +1156,8 @@ function renderList(stops) {
       (first.left <= 1 && !first.prog ? '<span class="in now">Llegando</span>' : '<span class="in">en ' + first.left + ' min</span>') + '</div>' +
       stopBtn(first.stop) + rideRow(first) + (atPin[0] ? '' : porQue(favs.filter((b) => !b.miss), first)) +
       (gone ? '<div class="then"><span>' + (gone.left <= 3 ? 'Está llegando, no te da tiempo:' : 'Antes pasa uno, no te da tiempo:') + '</span>' + tchip(gone) + '</div>' : '') +
-      (then.length ? '<div class="then"><span>Luego</span>' + then.map(tchip).join('') + '</div>' : '') + leaveBox(first) +
+      (then.length ? '<div class="then"><span>Luego</span>' + then.map(tchip).join('') + '</div>' : '') +
+      (sigVivo ? '<div class="vnote">Según horario, sin confirmar. El siguiente en vivo: ' + hhmm(sigVivo.at) + '</div>' : '') + leaveBox(first) +
       '<button class="hzlink" data-hz="1">¿Otro día u hora?</button></section>';
   }
   const shown = new Set(gone ? [gone] : []);
@@ -1836,7 +1875,9 @@ async function hzRun() {
     // Sin buses: decimos cuál es el último (o el primero) de ese día, que es lo que hace falta saber de noche.
     const ex = window.MiBusPlanner.extremoDelDia(cands.filter((c) => !c.cambio), horas, HZ.mode === 'llegar' ? 'primero' : 'ultimo'), li = ex && lineInfo(Number(ex.linea));
     box.innerHTML = '<p class="note" style="margin:0">' + esc(tipo) + '</p><p class="note">' + (HZ.mode === 'llegar' ? 'Ningún bus llega antes de esa hora.' : 'No hay ningún bus después de esa hora.') + '</p>' +
-      (ex ? '<div class="hzr"><span class="chip" style="background:' + li.c + '">' + esc(li.n) + '</span><span><b>' + (HZ.mode === 'llegar' ? 'Primer bus ese día: llega a las ' + hmMin(ex.llega) : 'Último bus ese día: ' + hmMin(ex.pasa)) + '</b><small>' + esc('En ' + shortName(ex.parada)) + '</small></span></div>' : '');
+      (ex ? '<div class="hzr"><span class="chip" style="background:' + li.c + '">' + esc(li.n) + '</span><span><b>' + (HZ.mode === 'llegar' ? 'Primer bus ese día: llega a las ' + hmMin(ex.llega) : 'Último bus ese día: ' + hmMin(ex.pasa)) + '</b><small>' + esc('En ' + shortName(ex.parada)) + '</small></span></div>' : '') +
+      // De noche, el búho (ronda 3, N5): el planificador mira un solo día y no ve sus horas de después de medianoche.
+      (HZ.mode !== 'llegar' && hh >= 21 ? '<p class="note">Las noches de viernes, sábado y vísperas de festivo pasa el búho (línea BUH), más o menos cada hora hasta las 05:40. Búscalo en Líneas.</p>' : '');
     return;
   }
   box.innerHTML = '<p class="note" style="margin:0">' + esc(tipo) + '</p>' + ops.map((o) => {
@@ -1892,6 +1933,24 @@ async function pbLoad() {
   if (!(d && !d.err && Date.now() - d.at < 20000)) await loadStop(id); // recién consultada (la de tu trayecto): no se repite
   if (PB && PB.id === id) pbRender();
 }
+// El búho casi nunca tiene «próximos»: a qué horas pasa por esta parada, del GTFS (ronda 3, N5: «No buses coming»
+// sin días ni horas y el Erasmus creyó que la app se contradecía).
+const BUHH = {};
+function buhAqui(id, l) {
+  const k = id + ':' + l;
+  if (!(k in BUHH)) {
+    BUHH[k] = 'Solo de madrugada los sábados, domingos y festivos';
+    gtfsGet('stops/' + id + '.json').then((st) => {
+      const set = new Set();
+      for (const ts of Object.values((st && st.l && st.l[l]) || {})) for (const m of ts) set.add(m);
+      const hs = [...set].sort((a, b) => a - b).filter((m, i, a) => !(i + 1 < a.length && a[i + 1] - m <= 2)).map(hmMin);
+      if (!hs.length) return;
+      BUHH[k] += ': ' + (hs.length > 1 ? hs.slice(0, -1).join(', ') + ' y ' + hs[hs.length - 1] : hs[0]);
+      if (PB && PB.id === String(id)) pbRender();
+    });
+  }
+  return BUHH[k];
+}
 function pbRender() {
   if (!PB) return;
   const id = PB.id, d = data[id], q = posOf(id) || (LIB && LIB.meta.pos[id]);
@@ -1922,7 +1981,7 @@ function pbRender() {
     const li = lineInfo(l), list = by.get(l).slice(0, solo ? 4 : 3);
     // Tocar la línea la marca como la tuya: sale primero y, si guardas la parada, se guarda con ella.
     return '<div class="ln' + (l === PB.linea ? ' hl' : '') + '"><button class="chip" data-mia="' + l + '" style="background:' + li.c + '" aria-pressed="' + (l === PB.linea) + '" aria-label="Línea ' + esc(li.n) + (l === PB.linea ? ', tu línea' : ', marcar como tu línea') + '">' + esc(li.n) + '</button><div class="ts">' +
-      (list.length ? list.map(tchip).join('') : '<span class="none">Sin buses próximos</span>') + '</div></div>';
+      (list.length ? list.map(tchip).join('') : '<span class="none">' + (li.n === 'BUH' ? buhAqui(id, l) : 'Sin buses próximos') + '</span>') + '</div></div>';
   }).join('') + '</div>' +
     (solo ? '<button class="ghost pbtodas" data-todas="1">Ver las otras ' + (ls.length - 1) + (ls.length - 1 > 1 ? ' líneas' : ' línea') + '</button>' : PB.todas && PB.linea != null ? '<button class="ghost pbtodas" data-todas="0">Solo la ' + esc(lineInfo(PB.linea).n) + '</button>' : '');
   }
@@ -1944,8 +2003,10 @@ function openLine(id, from) {
   const li = lineInfo(Number(id));
   $('ln-c').textContent = li.n; $('ln-c').style.background = li.c;
   $('ln-t').textContent = 'Línea ' + li.n;
-  // «BUH» no dice nada a quien no es de aquí (ronda 2). Días y horas: pendiente de que el dueño los confirme.
+  // «BUH» no dice nada a quien no es de aquí (ronda 2). Días y horas del GTFS (ronda 3): solo tipos de día sábado,
+  // domingo o festivo, de 00:05 a 05:40 (test/i18n.test.js comprueba que el GTFS sigue diciendo eso).
   $('ln-s').textContent = li.n === 'BUH' ? 'Búho, bus nocturno · Elige tu parada' : 'Elige tu parada para ver cuándo pasa';
+  $('lnbuh').hidden = li.n !== 'BUH';
   $('lnsheet').hidden = false;
   lnRender();
   const n = $('lnlist').querySelector('.near'); if (n) n.scrollIntoView({ block: 'center' });
@@ -2365,7 +2426,7 @@ function wRender() {
           '<small>' + (tag ? '<span class="best">' + tag + '</span> ' : '') + 'Bajas en ' + esc(o.baja.nombre) + '</small></span></button>';
       };
       // Con un cambio, en dos filas como la tarjeta: 1.er bus y su parada, «N min a pie · cambias en…», 2.º bus y su parada.
-      const short = (n) => String(n).replace(/^(Rda\.|Av\.|Avda\.|Pza\.) (de )?/, '');
+      const short = sinTipo;
       const vcard = (dir, x) => {
         const on = W[dir].via.sel.has(x.key), o = x.best;
         const cambio = (o.minCambio ? o.minCambio + ' min a pie · ' : '') + 'cambias en ' + short(o.baja.nombre);

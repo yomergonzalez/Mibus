@@ -33,3 +33,40 @@ test('i18n: lo que no conoce lo deja igual y lo apunta', () => {
   assert.equal(I.t('Rúa Real, 1'), 'Rúa Real, 1');
   assert.ok(I.miss.has('Rúa Real, 1'));
 });
+
+// Ronda 3 (P4): la etiqueta de la tarjeta grande («Horario programado», con mayúscula) salía en español.
+test('i18n: todas las etiquetas de fuente de badge() y la leyenda', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const b = html.match(/function badge\(b\) \{[^\n]*/)[0];
+  const textos = [...b.matchAll(/'([A-ZÁÉÍÓÚ][^'<]+)'/g)].map((m) => m[1]);
+  assert.deepEqual(textos.sort(), ['Bus sin señal', 'En vivo', 'Horario programado']);
+  for (const x of textos.concat(['en vivo', 'bus sin señal', 'horario programado', '(horario programado)'])) {
+    assert.notEqual(I.t(x), x, x);
+  }
+  assert.equal(I.t('Horario programado'), 'Timetable');
+});
+
+test('i18n: ronda 3 (sin confirmar, cualquier primer bus, búho)', () => {
+  const casos = {
+    'Según horario, sin confirmar. El siguiente en vivo: 18:26': 'Timetable only, not confirmed. Next live one: 18:26',
+    'Te vale cualquier UDC hasta las 18:27 (también 18:16 y 18:21)': 'Any UDC up to 18:27 works (also 18:16 and 18:21)',
+    'Te vale cualquier 14 hasta las 09:10 (también 09:02)': 'Any 14 up to 09:10 works (also 09:02)',
+    'Solo de madrugada los sábados, domingos y festivos: 00:51, 01:51 y 02:51': 'Only in the early hours of Saturdays, Sundays and holidays: 00:51, 01:51 and 02:51',
+  };
+  for (const [es, en] of Object.entries(casos)) assert.equal(I.t(es), en, es);
+});
+
+// Lo que dice la hoja de la línea BUH (index.html, #lnbuh) tiene que seguir siendo verdad con el GTFS nuevo.
+test('gtfs: el búho solo va de madrugada en sábado, domingo o festivo, de 00:05 a 05:40', () => {
+  const idx = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'gtfs', 'index.json'), 'utf8'));
+  const nombre = (p) => idx.tipos.find((t) => String(t.id) === String(p)).nombre;
+  let mn = Infinity, mx = -Infinity;
+  for (const f of fs.readdirSync(path.join(__dirname, '..', 'gtfs', 'stops'))) {
+    const st = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'gtfs', 'stops', f), 'utf8'));
+    for (const l of ['1800', '1801']) for (const [p, ts] of Object.entries(st.l[l] || {})) {
+      assert.ok(['sábado', 'domingo o festivo', 'festivo'].includes(nombre(p)), 'BUH en un día ' + nombre(p));
+      mn = Math.min(mn, ...ts); mx = Math.max(mx, ...ts);
+    }
+  }
+  assert.ok(mn >= 5 && mx <= 340, 'BUH de ' + mn + ' a ' + mx + ' min');
+});
