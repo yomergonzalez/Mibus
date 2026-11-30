@@ -2175,6 +2175,14 @@ function gtfsEstimatedDay(idx, ymd) {
 }
 
 // Horas de paso programadas (minutos desde las 00:00) por línea en una parada y fecha.
+// El GTFS junta en cada parada los dos sentidos: en las cabeceras trae la llegada de un viaje y la salida
+// del siguiente con 1–2 min de diferencia (UDC en Pza. de Pontevedra: 18:15 y 18:16). Es un solo bus: se
+// deja el último (el que sale), como horasEnParada() en planner.js. Ronda 3 de usabilidad: la tarjeta
+// grande salía con un «18:15 · Horario programado» fantasma y un 18:16 detrás.
+function sinParejas(ts) {
+  return ts.filter((m, i, a) => !(i + 1 < a.length && a[i + 1] - m <= 2));
+}
+
 async function gtfsStopTimes(id, ymd) {
   const day = await gtfsDay(ymd);
   if (!day) return null;
@@ -2183,7 +2191,7 @@ async function gtfsStopTimes(id, ymd) {
   for (const lid in (st && st.l) || {}) {
     const set = new Set();
     for (const p of day.pats) for (const m of st.l[lid][p] || []) set.add(m);
-    if (set.size) lines[lid] = [...set].sort((a, b) => a - b);
+    if (set.size) lines[lid] = sinParejas([...set].sort((a, b) => a - b));
   }
   return { tipo: day.tipo, lines };
 }

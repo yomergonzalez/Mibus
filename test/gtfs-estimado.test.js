@@ -55,3 +55,15 @@ test('lejos del final del feed no se inventa horario', async () => {
   const j = await stop(yHasta + 1, 6, 7, 10);
   assert.notEqual(j.programado, true);
 });
+
+// Ronda 3 (P1): el GTFS trae en las cabeceras la llegada y la salida a 1 min (UDC en Pza. de Pontevedra,
+// 18:15 y 18:16). Es un solo bus: el horario no debe dar dos.
+test('sin parejas de horario a 1–2 min de la misma línea', async () => {
+  now = RD.UTC(2026, 10, 30, 17, 0); // lunes 30 nov, 18:00 en Madrid
+  const w = (await import(path.join(REPO, 'cloudflare/worker.js') + '?v=' + n++)).default;
+  const j = await (await w.fetch(new Request('https://x/api/stop?id=398'), {}, { waitUntil() {} })).json();
+  const udc = j.lineas.find((l) => l.linea === 2450);
+  assert.ok(udc && udc.buses.length > 2, 'la UDC pasa por Pza. de Pontevedra');
+  const ts = udc.buses.map((b) => Number(b.tiempo)).sort((a, b) => a - b);
+  for (let i = 1; i < ts.length; i++) assert.ok(ts[i] - ts[i - 1] > 2, 'UDC a ' + ts[i - 1] + ' y ' + ts[i] + ' min');
+});
