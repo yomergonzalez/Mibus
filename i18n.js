@@ -134,7 +134,7 @@
     'Dirección del sitio': 'Address of the place', 'Busca la dirección del sitio': 'Search the address of the place', 'Otro': 'Other', 'Así lo verás en Guardados. Puedes cambiarlo.': 'This is how you’ll see it in Saved. You can change it.',
     'Guardar trayecto': 'Save trip', 'De': 'From', 'a': 'to',
     'Pasa por': 'Goes past', 'y': 'and', 'Salida': 'Start', 'Final': 'Last stop',
-    'Calle, sitio, parada o línea…': 'Street, place, stop or line…', '¿Ya sabes tu línea?': 'Know your line?', 'O busca tu parada arriba, por su nombre o el número del poste.': 'Or search your stop above, by its name or the number on the pole.',
+    'Calle, sitio, parada o línea…': 'Street, place, stop or line…', '¿Ya sabes tu línea?': 'Know your line?', 'O busca tu parada arriba, por su nombre o su número.': 'Or search your stop above, by its name or number.',
     'Ningún bus llega antes de esa hora.': 'No bus gets there by that time.', 'No hay ningún bus después de esa hora.': 'No bus after that time.', 'Aún no está publicado el horario de ese día.': 'That day’s timetable isn’t out yet.',
     'tu origen': 'your starting point', 'tu destino': 'your destination', 'donde estás': 'where you are', 'de allí': 'there',
   };
