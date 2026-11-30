@@ -77,7 +77,7 @@
     const out = [];
     for (const id of Object.keys(meta.stops || {})) {
       const pos = meta.pos && meta.pos[id];
-      if (pos && encaja(q, meta.stops[id])) out.push({ nombre: meta.stops[id], detalle: 'Parada ' + id, tipo: 'parada', pos, id });
+      if (pos && encaja(q, meta.stops[id])) out.push({ nombre: meta.stops[id], detalle: 'Parada nº ' + id, tipo: 'parada', pos, id });
     }
     out.sort((a, b) => a.nombre.length - b.nombre.length);
     return out.slice(0, max || 3);
