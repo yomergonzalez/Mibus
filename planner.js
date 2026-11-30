@@ -410,12 +410,39 @@
         t.forEach((x) => out.push({ parada: c.parada, linea: c.linea, pasa: x, llega: x + viaje, sal: c.minAndar == null ? null : x - andar }));
       }
     }
-    const vistos = new Set();
-    const uniq = out.filter((o) => { const k = o.parada + '|' + o.linea + '|' + o.pasa; if (vistos.has(k)) return false; vistos.add(k); return true; });
+    // El mismo bus visto en dos paradas tuyas (misma línea, misma llegada) es un solo viaje: se deja
+    // el que te deja salir más tarde (ronda 2: «Sal a las 09:53 · llegas 10:17» salía dos veces).
+    const sal = (o) => (o.sal == null ? o.pasa : o.sal);
+    const mejor = new Map();
+    for (const o of out) {
+      const k = o.linea + '|' + o.llega, y = mejor.get(k);
+      if (!y || sal(o) > sal(y)) mejor.set(k, o);
+    }
+    const uniq = [...mejor.values()];
     if (modo === 'salir') uniq.sort((a, b) => a.llega - b.llega || b.pasa - a.pasa);
-    else uniq.sort((a, b) => (b.sal == null ? b.pasa : b.sal) - (a.sal == null ? a.pasa : a.sal) || a.llega - b.llega);
-    return uniq.slice(0, max);
+    else uniq.sort((a, b) => sal(b) - sal(a) || a.llega - b.llega);
+    // Las mejores, y se enseñan por hora de salida.
+    return uniq.slice(0, max).sort((a, b) => sal(a) - sal(b) || a.llega - b.llega);
   }
 
-  return { crear, distM, minAndando, tipoDelDia, horasEnParada, opcionesHora };
+  /** El último bus del día (o el primero) entre los candidatos: { parada, linea, pasa, llega } o null. */
+  function extremoDelDia(cands, horas, cual) {
+    let r = null;
+    for (const c of cands) {
+      const ts = (horas[c.parada] && horas[c.parada][c.linea]) || [];
+      if (!ts.length) continue;
+      const x = cual === 'primero' ? ts[0] : ts[ts.length - 1];
+      if (!r || (cual === 'primero' ? x + c.minBus + c.minPie < r.llega : x > r.pasa)) r = { parada: c.parada, linea: c.linea, pasa: x, llega: x + c.minBus + c.minPie };
+    }
+    return r;
+  }
+
+  /** Último día con horario (publicado o estimado), como «20270131». */
+  function ultimoDia(idx) {
+    if (!idx || !idx.hasta) return null;
+    const d = new Date(Date.UTC(+idx.hasta.slice(0, 4), +idx.hasta.slice(4, 6) - 1, +idx.hasta.slice(6, 8)) + GTFS_GRACE * 864e5);
+    return d.getUTCFullYear() + String(d.getUTCMonth() + 1).padStart(2, '0') + String(d.getUTCDate()).padStart(2, '0');
+  }
+
+  return { crear, distM, minAndando, tipoDelDia, horasEnParada, opcionesHora, extremoDelDia, ultimoDia };
 });

@@ -27,7 +27,7 @@
   // ---------- Textos exactos y con partes variables ([regex sobre el texto entero, reemplazo]) ----------
   var EN = {
     // Cabecera, arranque y pie
-    'Cargando…': 'Loading…', 'Actualizar': 'Refresh', 'Actualizando…': 'Updating…', 'Datos actualizados ahora': 'Updated just now', 'ahora': 'now',
+    'Cargando…': 'Loading…', 'Actualizar': 'Refresh', 'Actualizando…': 'Updating…', 'Actualizando': 'Updating', 'Sin tiempo real': 'No live data', 'reintentando…': 'retrying…', 'Sin datos en tiempo real': 'No live data', 'Sin datos en tiempo real. Reintentar': 'Live data unavailable. Retry', 'Cambiar margen': 'Change buffer', 'Datos actualizados ahora': 'Updated just now', 'ahora': 'now',
     'No hace falta saber tu parada.': 'No need to know your stop.', 'Buscando buses en vivo…': 'Finding live buses…',
     '¿A dónde vas?': 'Where are you going?', 'A dónde vas': 'Where are you going', 'Ver la vuelta': 'See the way back', 'Ver la ida': 'See the way there',
     'Tus destinos': 'Your destinations', 'Nuevo destino': 'New destination', 'Un destino más': 'One more destination', 'Sin trayectos': 'No trips',
@@ -51,7 +51,7 @@
     'Próximo bus': 'Next bus', 'Próximo al que llegas': 'Next one you can catch', 'Próximo en tu parada fijada': 'Next at your pinned stop', 'Pasa a las': 'Comes at',
     'Llegando': 'Arriving', 'Luego': 'Then', 'Está llegando, no te da tiempo:': 'Arriving now, you won’t make it:', 'Antes pasa uno, no te da tiempo:': 'One comes earlier, you won’t make it:',
     '¿Otro día u hora?': 'Another day or time?', 'Ver parada': 'See stop', 'Tu parada': 'Your stop', 'Tus paradas': 'Your stops',
-    'en vivo': 'live', 'En vivo': 'Live', 'bus sin señal': 'bus without signal', 'Bus sin señal': 'Bus without signal', 'horario programado': 'scheduled', 'llegando': 'arriving',
+    'en vivo': 'live', '(en vivo)': '(live)', '(bus sin señal)': '(bus without signal)', 'Sin resultados': 'No results', 'Mapa de la parada': 'Stop map', 'En vivo': 'Live', 'bus sin señal': 'bus without signal', 'Bus sin señal': 'Bus without signal', 'horario programado': 'scheduled', 'llegando': 'arriving',
     '(pasa antes del que te da tiempo)': '(comes before the one you can catch)', '(horario programado)': '(scheduled)', '(bus sin señal)': '(bus without signal)', '(aprox.)': '(approx.)',
     '¿Cómo se paga el bus?': 'How do I pay for the bus?', 'Consultando…': 'Checking…', 'Sin datos de iTranvías ahora mismo.': 'No data from iTranvías right now.',
     'Sin buses próximos': 'No buses coming', 'Sin buses próximos ahora mismo.': 'No buses coming right now.', 'No se pudo conectar con iTranvías. Prueba a actualizar.': 'Couldn’t reach iTranvías. Try refreshing.',
@@ -103,7 +103,7 @@
     'Ida': 'There', 'Vuelta': 'Back', 'Elige al menos una parada para volver.': 'Pick at least one stop for the way back.', 'Directo': 'Direct', 'Con un cambio': 'With one change',
     'El tiempo de las opciones con cambio cuenta lo que esperas de media al segundo bus. La espera real te la decimos en vivo.': 'Times with a change include the average wait for the second bus. We tell you the real wait live.',
     'No hay bus de vuelta; la vuelta quedará vacía.': 'There’s no bus back; the way back will be empty.', 'Sales desde': 'Leaving from', 'Vas a': 'Going to', 'Más rápido': 'Fastest',
-    'Elegir otro destino': 'Choose another destination', 'Andando llegas antes': 'Walking is quicker', 'Ver los buses igualmente': 'Show the buses anyway', 'Mejor andando': 'Better to walk',
+    'Elegir otro destino': 'Choose another destination', 'Andando llegas antes': 'Walking is quicker', 'Ver los buses igualmente': 'Show the buses anyway', 'Mejor andando': 'Better to walk', 'Búho, bus nocturno': 'Owl night bus', 'Elige tu parada': 'Pick your stop',
     'No hay bus hasta aquí': 'No bus goes here', 'Ni directo ni con un cambio cerca de ti. Prueba con un destino cercano.': 'Not direct, nor with one change near you. Try a nearby destination.',
     'Trayecto guardado, con la ida y la vuelta.': 'Trip saved, there and back.', 'Trayecto guardado. No hay bus de vuelta.': 'Trip saved. There’s no bus back.',
     'Escribe el nombre de la calle de la parada.': 'Type the street name of the stop.', 'Sin resultados.': 'No results.', 'Paradas': 'Stops', 'Cerca de ti': 'Near you', 'Ver paradas cerca de mí': 'See stops near me',
@@ -133,19 +133,31 @@
     'Escribe la dirección y ve con un toque': 'Type the address and get there with one tap', '¿Qué sitio quieres guardar?': 'Which place do you want to save?', 'Calle y número…': 'Street and number…',
     'Dirección del sitio': 'Address of the place', 'Busca la dirección del sitio': 'Search the address of the place', 'Otro': 'Other', 'Así lo verás en Guardados. Puedes cambiarlo.': 'This is how you’ll see it in Saved. You can change it.',
     'Guardar trayecto': 'Save trip', 'De': 'From', 'a': 'to',
+    'Pasa por': 'Goes past', 'y': 'and', 'Salida': 'Start', 'Final': 'Last stop',
+    'Calle, sitio, parada o línea…': 'Street, place, stop or line…', '¿Ya sabes tu línea?': 'Know your line?', 'O busca tu parada arriba, por su nombre o el número del poste.': 'Or search your stop above, by its name or the number on the pole.',
+    'Ningún bus llega antes de esa hora.': 'No bus gets there by that time.', 'No hay ningún bus después de esa hora.': 'No bus after that time.', 'Aún no está publicado el horario de ese día.': 'That day’s timetable isn’t out yet.',
     'tu origen': 'your starting point', 'tu destino': 'your destination', 'donde estás': 'where you are', 'de allí': 'there',
   };
   // Nombres que pone la app (no los de las paradas): «Aquí → Marineda City», «Guardado: Casa»…
   var P = function (x) { return Object.prototype.hasOwnProperty.call(EN, x) ? EN[x] : x; };
+  var MES = { enero: 'January', febrero: 'February', marzo: 'March', abril: 'April', mayo: 'May', junio: 'June', julio: 'July', agosto: 'August', septiembre: 'September', octubre: 'October', noviembre: 'November', diciembre: 'December' };
   var DIA = { 'laborable': 'weekdays', 'día laborable': 'weekdays', 'sábado': 'Saturdays', 'domingo o festivo': 'Sundays and holidays' };
   var PAT = [
+    [/^Ver la vuelta: de (.+) a (.+)$/, 'See the way back: from $1 to $2'],
+    [/^Ver la ida: de (.+) a (.+)$/, 'See the way there: from $1 to $2'],
+    [/^Mapa: parada (.+)$/, 'Map: stop $1'],
+    [/^(\d+) resultados?$/, function (m, n) { return n + (n === '1' ? ' result' : ' results'); }],
     [/^Parada nº (\w+)$/, 'Stop $1'],
+    [/^· Parada nº (\w+)$/, '· Stop $1'],
     [/^Parada nº (\w+) · (\d+) línea(s?)$/, 'Stop $1 · $2 line$3'],
     [/^Parada nº (\w+) · ver buses$/, 'Stop $1 · see buses'],
     [/^Línea (\w+)$/, 'Line $1'],
     [/^(\d+) min andando( ·)?$/, '$1 min walk$2'],
     [/^(\d+) min a pie$/, '$1 min walk'],
-    [/^(\d+) min en bus \+ (\d+) andando · llegas ≈ (\d\d:\d\d)$/, '$1 min by bus + $2 walking · you arrive ≈ $3'],
+    [/^(\d+) min en bus \+ (\d+) min andando · llegas ≈ (\d\d:\d\d)$/, '$1 min by bus + $2 min walk · you arrive ≈ $3'],
+    [/^(\d+) min en bus · llegas ≈ (\d\d:\d\d)$/, '$1 min by bus · you arrive ≈ $2'],
+    [/^Andando tardarías (\d+) min\.$/, 'Walking would take $1 min.'],
+    [/^El (\w+) no pasa cerca de (.+) \(su parada más cercana está a (.+)\)\.$/, function (m, l, x, d) { return 'Line ' + l + ' doesn’t run near ' + (x === 'ti' ? 'you' : x) + ' (its nearest stop is ' + d.replace(',', '.') + ' away).'; }],
     [/^(.*\d\d:\d\d) y (\d\d:\d\d)$/, '$1 and $2'],
     [/^(\d+) m · sentido (.+)$/, function (_, m, d) { return m + ' m · towards ' + P(d); }],
     [/^Sentido (.+)$/, function (_, d) { return 'Towards ' + P(d); }],
@@ -175,8 +187,13 @@
     [/^Añadida: (.+)$/, 'Added: $1'],
     [/^Quitada: (.+)$/, 'Removed: $1'],
     [/^Hacia (.+)$/, 'To $1'],
-    [/^Horario de (.+?)( \(estimado: aún no está publicado el de ese día\))?$/, function (_, d, e) { return 'Timetable for ' + (DIA[d] || d) + (e ? ' (estimated: that day’s timetable isn’t out yet)' : ''); }],
+    // Antes que «Horario de …»: si no, ese se lo come entero y deja la mitad en español (ronda 2).
     [/^(Horario de .+)\. No hay ningún bus (que llegue a esa hora|después de esa hora)\.?$/, function (_, h, w) { return t(h) + '. No bus ' + (/llegue/.test(w) ? 'gets there by that time' : 'after that time') + '.'; }],
+    [/^Primer bus ese día: llega a las (\d\d:\d\d)$/, 'First bus that day: arrives at $1'],
+    [/^Último bus ese día: (\d\d:\d\d)$/, 'Last bus that day: $1'],
+    [/^En (.+)$/, 'At $1'],
+    [/^Elige una fecha entre hoy y el (\d+) de (\w+)\.$/, function (_, d, m) { return 'Pick a date between today and ' + d + ' ' + (MES[m] || m) + '.'; }],
+    [/^Horario de (.+?)( \(estimado: aún no está publicado el de ese día\))?$/, function (_, d, e) { return 'Timetable for ' + (DIA[d] || d) + (e ? ' (estimated: that day’s timetable isn’t out yet)' : ''); }],
     [/^La más cerca de ti · (\d+) m$/, 'Closest to you · $1 m'],
     [/^Margen: (\d+) min$/, 'Buffer: $1 min'],
     [/^Margen: llegas (\d+) minutos? antes a la parada\. Cambiar$/, 'Buffer: you reach the stop $1 min early. Change'],
@@ -200,6 +217,9 @@
     [/^pasa a las (\d\d:\d\d)$/, 'comes at $1'],
     [/^Pasa (.+)$/, 'Comes $1'],
     [/^si sales ya, llegas (\d+) min antes$/, 'if you leave now, you get there $1 min early'],
+    [/^si sales ya, llegas (\d+) min antes \(no da para tus (\d+) de margen\)$/, 'if you leave now, you get there $1 min early (less than your $2-min buffer)'],
+    [/^si sales ya, llegas justo \(no da para tus (\d+) de margen\)$/, 'if you leave now, you’ll just make it (less than your $1-min buffer)'],
+    [/^Cambiar margen: ahora llegas (\d+) minutos? antes a la parada$/, 'Change buffer: you now reach the stop $1 min early'],
     [/^Sal en (\d+) min · (.+)$/, function (_, n, r) { return 'Leave in ' + n + ' min · ' + t(r); }],
     [/^Llegas a las (\d\d:\d\d)$/, 'You arrive at $1'],
     [/^Así llegas a (.+)$/, function (_, x) { return 'How to get to ' + P(x); }],
@@ -296,7 +316,7 @@
   }
 
   function cambiar(l) {
-    try { localStorage.setItem(KEY, l); } catch (e) {}
+    try { localStorage.setItem(KEY, l); sessionStorage.setItem('mibus-sinsplash', '1'); } catch (e) {} // sin la animación de arranque al recargar (ronda 2: «creí que lo había roto»)
     var u = new URL(location.href);
     u.searchParams.set('lang', l);
     location.replace(u.toString());

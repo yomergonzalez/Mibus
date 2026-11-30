@@ -69,6 +69,8 @@
   function lineas(q, meta) {
     if (!meta || !meta.lines) return [];
     const s = norm(q).replace(/^(la |el )?(lineas?|autobus|bus|l)(?= ?[0-9])\s*/, '').replace(/^(la |el )?(lineas?|autobus|bus) /, '').replace(/^(el|la) /, '').trim();
+    // El búho (BUH) por su nombre: «búho», «nocturno», «bus nocturno», «night bus».
+    if (/^(buho|nocturno|bus nocturno|night|night bus|owl)$/.test(s)) return lineas('BUH', meta);
     if (!s || s.length > 4 || s.indexOf(' ') >= 0) return [];
     const out = [];
     for (const id of Object.keys(meta.lines)) {
@@ -88,10 +90,13 @@
       return meta.stops && meta.stops[id] && pos ? [{ nombre: meta.stops[id], detalle: 'Parada nº ' + id, tipo: 'parada', pos, id }] : [];
     }
     if (norm(q).length < 3) return [];
+    // Usabilidad (30 nov, ronda 2): «Plaza de Ourense» no encontraba «Pza. de Ourense» ni «Ronda de Outeiro»
+    // a «Rda. de Outeiro». Se compara también sin el tipo de vía ni las abreviaturas.
+    const nq = nucleoCalle(q);
     const out = [];
     for (const id of Object.keys(meta.stops || {})) {
-      const pos = meta.pos && meta.pos[id];
-      if (pos && encaja(q, meta.stops[id])) out.push({ nombre: meta.stops[id], detalle: 'Parada nº ' + id, tipo: 'parada', pos, id });
+      const pos = meta.pos && meta.pos[id], n = meta.stops[id];
+      if (pos && (encaja(q, n) || (nq && encaja(nq, nucleoCalle(n))))) out.push({ nombre: n, detalle: 'Parada nº ' + id, tipo: 'parada', pos, id });
     }
     out.sort((a, b) => a.nombre.length - b.nombre.length);
     return out.slice(0, max || 3);
@@ -167,10 +172,14 @@
    */
   function mezclar(q, remotos, meta, max) {
     remotos = conPortal(q, remotos, meta);
-    const todos = remotos.filter((r) => r.aprox).concat(populares(q), remotos.filter((r) => !r.aprox), paradas(q, meta));
+    // Las paradas van antes que lo de OpenStreetMap: así no cambian de sitio cuando llega la respuesta
+    // remota, y nunca se quitan por parecerse a un sitio («Os Mallos, Biscaia» junto al barrio Os Mallos):
+    // una parada lleva a «Ver buses», un sitio a «cómo llegar».
+    const pq = paradas(q, meta, 4);
+    const todos = remotos.filter((r) => r.aprox).concat(populares(q), pq, remotos.filter((r) => !r.aprox));
     const out = [];
     for (const r of todos) {
-      const rep = out.some((o) => distM(o.pos, r.pos) < 400 && (norm(o.nombre) === norm(r.nombre) || encaja(o.nombre, r.nombre) || encaja(r.nombre, o.nombre)));
+      const rep = r.tipo !== 'parada' && out.some((o) => o.tipo !== 'parada' && distM(o.pos, r.pos) < 400 && (norm(o.nombre) === norm(r.nombre) || encaja(o.nombre, r.nombre) || encaja(r.nombre, o.nombre)));
       if (!rep) out.push(r);
     }
     return out.slice(0, max || 8);
