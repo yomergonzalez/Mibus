@@ -2153,9 +2153,25 @@ function gtfsJSON(path) {
 async function gtfsDay(ymd) {
   const idx = await gtfsJSON("index.json");
   const pats = idx && idx.dias && idx.dias[ymd];
-  if (!pats || !pats.length) return null;
+  if (!pats || !pats.length) return gtfsEstimatedDay(idx, ymd);
   const t = (idx.tipos || []).find((x) => x.id === pats[0]);
   return { pats, tipo: (t && t.nombre) || "" };
+}
+
+// Tranvías publica el GTFS por tramos y a veces tarda en sacar el siguiente. Si la fecha cae
+// hasta GTFS_GRACE días después del final del feed, se usa el horario habitual de ese tipo de
+// día (el tipo con ese nombre que rige más fechas: así no se copia el de Navidad ni un festivo).
+// 1 y 6 de enero van como festivo. El nombre lleva «estimado» para que se note en la respuesta.
+var GTFS_GRACE = 60;
+var FESTIVOS_FIJOS = ["0101", "0106"];
+function gtfsEstimatedDay(idx, ymd) {
+  if (!idx || !idx.hasta || !/^\d{8}$/.test(ymd) || ymd <= idx.hasta) return null;
+  const d = (s) => Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8));
+  if ((d(ymd) - d(idx.hasta)) / 864e5 > GTFS_GRACE) return null;
+  const wd = new Date(d(ymd)).getUTCDay();
+  const nombre = wd === 0 || FESTIVOS_FIJOS.includes(ymd.slice(4)) ? "domingo o festivo" : wd === 6 ? "sábado" : "laborable";
+  const t = (idx.tipos || []).filter((x) => x.nombre === nombre).sort((a, b) => b.fechas - a.fechas)[0];
+  return t ? { pats: [t.id], tipo: nombre + ", estimado", estimado: true } : null;
 }
 
 // Horas de paso programadas (minutos desde las 00:00) por línea en una parada y fecha.

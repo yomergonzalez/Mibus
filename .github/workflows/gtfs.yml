@@ -1,9 +1,12 @@
 name: Generar datos GTFS
 
-# Manual (Actions → Generar datos GTFS → Run workflow): descarga el GTFS nuevo de
-# Tranvías, regenera gtfs/ (con routes.json) y pasa los tests antes de guardar.
+# Descarga el GTFS nuevo de Tranvías, regenera gtfs/ (con routes.json) y pasa los tests
+# antes de guardar. Corre solo cada lunes y a mano (Actions → Generar datos GTFS → Run workflow).
+# Si tras regenerar los datos caducan en menos de 21 días, el run falla para que llegue el aviso.
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "17 5 * * 1"
 
 permissions:
   contents: write
@@ -21,14 +24,18 @@ jobs:
           node-version: "22"
 
       - name: Descargar GTFS de Tranvías
+        # El NAP pide cabecera ApiKey (secret NAP_API_KEY, opcional); si no, copia de Mobility Database.
+        env:
+          NAP_API_KEY: ${{ secrets.NAP_API_KEY }}
         run: |
-          for u in \
-            "https://nap.transportes.gob.es/api/Fichero/download/1574" \
-            "https://files.mobilitydatabase.org/mdb-2767/latest/mdb-2767.zip"; do
-            if curl -fsSL --retry 2 -o gtfs.zip "$u" && python -c "import zipfile; zipfile.ZipFile('gtfs.zip').testzip()"; then
-              echo "GTFS de $u"; exit 0
-            fi
-          done
+          ok() { python -c "import zipfile; zipfile.ZipFile('gtfs.zip').testzip()"; }
+          if [ -n "$NAP_API_KEY" ] && curl -fsSL --retry 2 -H "ApiKey: $NAP_API_KEY" -o gtfs.zip \
+               "https://nap.transportes.gob.es/api/Fichero/download/1574" && ok; then
+            echo "GTFS del NAP"; exit 0
+          fi
+          if curl -fsSL --retry 2 -o gtfs.zip "https://files.mobilitydatabase.org/mdb-2767/latest.zip" && ok; then
+            echo "GTFS de Mobility Database"; exit 0
+          fi
           echo "No se pudo descargar el GTFS"; exit 1
 
       - name: Generar gtfs/
@@ -48,3 +55,15 @@ jobs:
           git commit -m "Datos GTFS con recorridos (routes.json)"
           git pull --rebase
           git push
+
+      - name: Comprobar caducidad
+        run: |
+          python - <<'PY'
+          import datetime as dt, json, sys
+          hasta = dt.datetime.strptime(json.load(open('gtfs/index.json'))['hasta'], '%Y%m%d').date()
+          quedan = (hasta - dt.date.today()).days
+          print(f'Datos GTFS válidos hasta {hasta} ({quedan} días)')
+          if quedan < 21:
+              print(f'::error::Los horarios GTFS caducan el {hasta}: Tranvías aún no ha publicado el feed nuevo')
+              sys.exit(1)
+          PY
