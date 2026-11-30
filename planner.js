@@ -120,6 +120,22 @@
       return [nm(v.p[0][0]), nm(v.p[v.p.length - 1][0])];
     }
 
+    /**
+     * Las paradas de una línea en cada sentido, del recorrido más frecuente de cada uno:
+     * [{ sentido, hacia: nombre de la última, paradas: [{ id, nombre, min }] }]. Para la página de la línea.
+     */
+    function recorridoLinea(linea) {
+      const out = [];
+      for (const sentido of Object.keys(routes[linea] || {})) {
+        const vs = routes[linea][sentido];
+        if (!vs || !vs.length) continue;
+        const v = vs.reduce((a, b) => ((b.n || 0) > (a.n || 0) ? b : a));
+        const paradas = (v.p || []).map((x) => ({ id: String(x[0]), nombre: nombres[x[0]] || 'Parada ' + x[0], min: x[1] }));
+        if (paradas.length) out.push({ sentido, hacia: paradas[paradas.length - 1].nombre, paradas });
+      }
+      return out;
+    }
+
     /** Paradas con algún recorrido a menos de radioM del punto, de la más cercana a la más lejana. */
     function paradasCerca(punto, radioM, max) {
       radioM = radioM || 400;
@@ -304,7 +320,7 @@
         .sort((x, y) => x.total - y.total || x.minAndandoIni - y.minAndandoIni);
     }
 
-    return { extremos, paradasCerca, opcionesDirectas, opcionesConTransbordo, mejoresPorLinea, porParadaDeSubida, tramos, lineasDe, distM, minAndando };
+    return { extremos, recorridoLinea, paradasCerca, opcionesDirectas, opcionesConTransbordo, mejoresPorLinea, porParadaDeSubida, tramos, lineasDe, distM, minAndando };
   }
 
   return { crear, distM, minAndando };

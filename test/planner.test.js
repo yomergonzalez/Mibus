@@ -193,3 +193,12 @@ test('extremos: primera y última parada del recorrido más frecuente del sentid
   assert.deepEqual(plan.extremos('200'), ['D', 'A']);
   assert.equal(plan.extremos('999'), null);
 });
+
+test('recorridoLinea: paradas de cada sentido, hacia su última parada', () => {
+  const r = plan.recorridoLinea('100');
+  assert.deepEqual(r.map((x) => x.sentido), ['0', '1']);
+  assert.deepEqual(r[0].paradas.map((p) => p.id), ['1', '3', '4']);
+  assert.equal(r[0].hacia, 'D');
+  assert.equal(r[1].hacia, "A'");
+  assert.deepEqual(plan.recorridoLinea('999'), []);
+});
