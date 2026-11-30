@@ -100,6 +100,8 @@ h1.brand svg{flex:none;margin:-2px 0 -4px -3px}
 .a2hs{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:10px 10px 10px 14px}.a2hs>span{flex:1;min-width:0}.a2hs b{display:block;font-size:15px}.a2hs small{display:block;font-size:13px;color:var(--mute)}
 .a2hs button{flex:none;min-height:40px;padding:0 14px;border:0;border-radius:20px;background:var(--red);color:#fff;font:700 14px Figtree,system-ui,sans-serif}.a2hs button.x{background:transparent;color:var(--mute);padding:0 10px}
 .pbact{display:flex;gap:8px;flex-wrap:wrap}
+.pbback{align-self:flex-start;justify-self:start;border:0;background:none;color:var(--redtx);font:700 15px Figtree,system-ui,sans-serif;padding:6px 0;margin:-4px 0 -6px}
+.toast.top{width:max-content;bottom:auto;top:max(14px,env(safe-area-inset-top))}
 .pbl .chip{border:0;font:inherit;cursor:pointer}.pbl .ln.hl .chip{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
 .mphead{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:-8px}.mphead .lab{margin:0}
 .mped{border:0;background:none;color:var(--redtx);font:700 14px Figtree,system-ui,sans-serif;padding:8px 4px;margin:-8px -4px}
@@ -541,6 +543,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
   <button class="scrim" id="pbscrim" aria-label="Cerrar"></button>
   <div class="pane" role="dialog" aria-modal="true" aria-labelledby="pb-t">
     <div class="grab"></div>
+    <button class="pbback" id="pbback" hidden></button>
     <div class="shd"><div><h2 id="pb-t"></h2><p class="sub" id="pb-sub"></p></div>
       <button class="sx" id="pbx" aria-label="Cerrar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="pbact"><button class="pbsave" id="pbsave" aria-pressed="false"></button><button class="pbgo" id="pbmap">Ver en el mapa</button><a class="pbgo" id="pbgo" target="_blank" rel="noopener">Cómo llegar</a></div>
@@ -1803,6 +1806,9 @@ function openPanel(id, o) {
   if (PB) clearInterval(PB.timer);
   const sv = store.paradas.find((x) => String(x.id) === String(id));
   PB = { id: String(id), linea: o.linea != null ? Number(o.linea) : sv && sv.linea != null ? Number(sv.linea) : null, from: o.from || null, timer: 0 };
+  PB.back = !!(o.back && LN);
+  $('pbback').hidden = !PB.back;
+  if (PB.back) { const n = lineInfo(Number(LN.id)).n; $('pbback').textContent = '‹ Línea ' + n; $('pbback').setAttribute('aria-label', 'Volver a la línea ' + n); }
   $('pbsheet').hidden = false;
   pbRender(); pbLoad();
   PB.timer = setInterval(pbLoad, 30000);
@@ -1901,12 +1907,21 @@ function closeLine() { if (!LN) return; const f = LN.from; LN = null; $('lnsheet
 $('lnx').onclick = closeLine; $('lnscrim').onclick = closeLine;
 $('lnsheet').addEventListener('keydown', (e) => { if (e.key === 'Escape' && !PB) closeLine(); });
 $('lnseg').onclick = (e) => { const b = e.target.closest('[data-k]'); if (!b || !LN) return; LN.sel = Number(b.dataset.k); lnRender(); $('lnlist').scrollTop = 0; };
-$('lnlist').onclick = (e) => { const b = e.target.closest('[data-lp]'); if (b && LN) openPanel(b.dataset.lp, { linea: LN.id, from: b }); };
+// Ronda 2 (n.º 13): la parada se abría encima de la línea y había que cerrar dos hojas. Ahora la sustituye, con «‹ Línea 5» para volver.
+$('lnlist').onclick = (e) => { const b = e.target.closest('[data-lp]'); if (!b || !LN) return; LN.ret = b.dataset.lp; $('lnsheet').hidden = true; openPanel(b.dataset.lp, { linea: LN.id, from: LN.from, back: true }); };
 function closePanel() {
   if (!PB) return;
-  const f = PB.from; clearInterval(PB.timer); PB = null; $('pbsheet').hidden = true;
+  const f = PB.from, back = PB.back; clearInterval(PB.timer); PB = null; $('pbsheet').hidden = true;
+  if (back && LN) LN = null; // la línea quedó escondida debajo: se cierra con ella
   if (f && document.contains(f)) f.focus();
 }
+$('pbback').onclick = () => {
+  if (!PB || !LN) return;
+  clearInterval(PB.timer); PB = null; $('pbsheet').hidden = true;
+  $('lnsheet').hidden = false;
+  const r = $('lnlist').querySelector('[data-lp="' + LN.ret + '"]');
+  if (r) { r.scrollIntoView({ block: 'center' }); r.focus({ preventScroll: true }); } else $('lnx').focus();
+};
 $('pbx').onclick = closePanel;
 $('pbmap').onclick = () => { if (!PB) return; const id = PB.id, f = PB.from, l = PB.linea; closePanel(); openStop(id, f, { libre: true, linea: l }); };
 $('pbbody').onclick = (e) => {
@@ -2012,6 +2027,8 @@ function wLoadLibs() {
 function closeWizard() { if (W && W.map) W.map.destruir(); W = null; $('wiz').hidden = true; document.body.style.overflow = ''; }
 function toast(t, act) {
   const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t);
+  // Con una hoja abierta, arriba: abajo tapaba la leyenda y los botones de la hoja (ronda 2, n.º 13).
+  el.classList.toggle('top', !!document.querySelector('.sheet:not([hidden])'));
   if (act) { const b = document.createElement('button'); b.textContent = act.label; b.onclick = () => { el.hidden = true; act.fn(); }; el.appendChild(b); }
   toast.t = setTimeout(() => { el.hidden = true; }, act ? 7000 : 4000);
 }
