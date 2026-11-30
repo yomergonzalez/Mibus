@@ -136,6 +136,34 @@
       return out;
     }
 
+    /**
+     * Dónde va, más o menos, un bus de `linea` que llega a `paradaId` dentro de `minutos`: se recorre
+     * su recorrido hacia atrás esos minutos (los del GTFS entre paradas) y se interpola entre las dos
+     * paradas en las que cae. Sin red: sale de la hora de llegada en vivo, no del GPS del bus.
+     * Devuelve { pos: [lat, lon], desde: id, hasta: id, cabecera: bool } o null.
+     * cabecera = aún no ha salido (faltan más minutos que su recorrido hasta aquí): se pone en la primera parada.
+     */
+    function dondeVa(linea, paradaId, minutos) {
+      let mejor = null;
+      for (const { r, i } of porParada[String(paradaId)] || []) {
+        if (r.linea !== String(linea) || r.cola) continue;
+        // El recorrido más frecuente si la parada está en varias variantes.
+        const n = ((routes[r.linea][r.sentido] || [])[r.variante] || {}).n || 0;
+        if (!mejor || n > mejor.n) mejor = { r, i, n };
+      }
+      if (!mejor) return null;
+      const { r, i } = mejor;
+      const t = r.min[i] - Math.max(0, minutos);
+      if (t <= r.min[0]) return pos[r.paradas[0]] ? { pos: pos[r.paradas[0]].slice(), desde: r.paradas[0], hasta: r.paradas[Math.min(1, i)], cabecera: true } : null;
+      let k = i;
+      while (k > 0 && r.min[k - 1] > t) k--;
+      // Entre la parada k-1 (ya pasada) y la k (la siguiente).
+      const a = pos[r.paradas[k - 1]], b = pos[r.paradas[k]];
+      if (!a || !b) return b ? { pos: b.slice(), desde: r.paradas[k], hasta: r.paradas[k], cabecera: false } : null;
+      const tramo = r.min[k] - r.min[k - 1], f = tramo > 0 ? (t - r.min[k - 1]) / tramo : 1;
+      return { pos: [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f], desde: r.paradas[k - 1], hasta: r.paradas[k], cabecera: false };
+    }
+
     /** Paradas con algún recorrido a menos de radioM del punto, de la más cercana a la más lejana. */
     function paradasCerca(punto, radioM, max) {
       radioM = radioM || 400;
@@ -320,7 +348,7 @@
         .sort((x, y) => x.total - y.total || x.minAndandoIni - y.minAndandoIni);
     }
 
-    return { extremos, recorridoLinea, paradasCerca, opcionesDirectas, opcionesConTransbordo, mejoresPorLinea, porParadaDeSubida, tramos, lineasDe, distM, minAndando };
+    return { extremos, recorridoLinea, paradasCerca, opcionesDirectas, opcionesConTransbordo, mejoresPorLinea, porParadaDeSubida, tramos, lineasDe, distM, minAndando, dondeVa };
   }
 
   return { crear, distM, minAndando };

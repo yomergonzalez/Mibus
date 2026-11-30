@@ -26,7 +26,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,700&text=corunauta&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--red:#c8102e;--bg:light-dark(#f2f2f5,#0f0f12);--card:light-dark(#fff,#1b1b20);--ink:light-dark(#111114,#f3f3f5);--mute:light-dark(#6e6e76,#9d9da6);--line:light-dark(#ececf0,#26262c);--soft:light-dark(#fbeef0,#2a1418)}
+:root{color-scheme:light dark;--red:#c8102e;--bg:light-dark(#f2f2f5,#0f0f12);--card:light-dark(#fff,#1b1b20);--ink:light-dark(#111114,#f3f3f5);--mute:light-dark(#5c5c64,#a8a8b1);--line:light-dark(#ececf0,#26262c);--soft:light-dark(#fbeef0,#2a1418)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 header{background:#0f2a44;color:#fff;padding:max(12px,env(safe-area-inset-top)) 14px 10px}
@@ -62,6 +62,7 @@ h1.brand svg{flex:none;margin:-2px 0 -4px -3px}
 .hadd b{display:block;font-size:16px}.hadd small{display:block;font-size:13px;color:var(--mute)}
 .hadd i,.dadd.sv i{flex:none;width:36px;height:36px;border-radius:18px;background:#2bd47d;color:#0f2a44;display:grid;place-items:center}
 .svin{min-height:52px;border-radius:14px;border:1.5px solid var(--red);background:var(--card);color:var(--ink);font:700 17px Figtree,system-ui,sans-serif;padding:0 14px;width:100%}
+.svin:focus,.svin:focus-visible{outline:none;border-width:2.5px;box-shadow:0 0 0 3px light-dark(rgba(200,16,46,.18),rgba(255,120,140,.28))} /* un solo anillo (antes amarillo + rojo en oscuro) */
 .svq{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0}
 .svq button{min-height:44px;padding:0 16px;border-radius:22px;border:0;background:var(--bg);color:var(--ink);font:700 15px Figtree,system-ui,sans-serif}
 #svsheet{z-index:35}
@@ -283,6 +284,7 @@ a.bigbtn{display:flex;align-items:center;justify-content:center;gap:10px;text-de
 .wmapw{position:relative;height:170px;border-radius:16px;overflow:hidden;background:light-dark(#eef0f2,#2a2d33)}.wmapw[hidden]{display:none}.wmap{position:absolute;inset:0}
 .wl{width:22px;height:22px;border-radius:50%;background:#6e6e76;color:#fff;font:800 12px/22px Figtree,system-ui,sans-serif;text-align:center;flex:none}.wl.on{background:var(--red)}
 .mm-lbl{position:absolute;left:50%;top:22px;transform:translateX(-50%);background:#fff;color:#1a56b8;border-radius:999px;padding:1px 7px;font:800 11px/16px Figtree,system-ui,sans-serif;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.mm-bus{background:none;border:0}.mm-bus span{display:inline-flex;align-items:center;gap:3px;height:26px;padding:0 7px;border-radius:8px;color:#fff;font:800 13px Figtree,system-ui,sans-serif;box-shadow:0 0 0 2px #fff,0 2px 6px rgba(0,0,0,.35);white-space:nowrap}
 .mm-me{background:none;border:0}.mm-me i{display:block;width:16px;height:16px;margin:3px;border-radius:50%;background:#1a73e8;box-shadow:0 0 0 3px #fff,0 1px 4px rgba(0,0,0,.3)}
 .leave.nt{background:light-dark(#f3f3f6,#26262c);color:var(--ink)}.leave.nt small{color:var(--mute)}
 .smap.oscuro .leaflet-tile-pane,.wmap.oscuro .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.9) saturate(.6)}
@@ -390,7 +392,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
   <button class="godest" id="godest"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>¿A dónde vas?</span></button>
   <div class="trip">
     <div class="route" id="route"></div>
-    <button class="swap" id="swap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg><span id="swaplbl">Volver</span></button>
+    <button class="swap" id="swap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg><span id="swaplbl">Ver la vuelta</span></button>
   </div>
   <p class="where" id="where" hidden></p>
   <div class="drow" id="drow" role="group" aria-label="Tus destinos"></div>
@@ -643,7 +645,7 @@ function renderTrip() {
     $('route').textContent = 'Sin trayectos';
     $('drow').dataset.k = '';
     $('drow').innerHTML = '<button class="dc new" data-new="1">＋ Configura tu trayecto</button>';
-    $('swaplbl').textContent = 'Volver'; $('plan').hidden = true; return;
+    $('swaplbl').textContent = 'Ver la vuelta'; $('plan').hidden = true; return;
   }
   const n = names(cfg), home = cfg.temp ? (store.trips[0] && store.trips[0].origen.nombre) : cfg.origen.nombre;
   $('route').innerHTML = '<span class="from">' + esc(n.from) + '</span>' + RARROW + '<span class="to">' + esc(n.to) + '</span>';
@@ -660,7 +662,7 @@ function renderTrip() {
       '<button class="dnew" data-new="1" aria-label="Nuevo destino">' + PLUS + '</button>';
   }
   fitChips();
-  $('swaplbl').textContent = tab === 'ida' ? 'Volver' : 'Ir';
+  $('swaplbl').textContent = tab === 'ida' ? 'Ver la vuelta' : 'Ver la ida'; // «Volver» se leía como «atrás»
   $('swap').setAttribute('aria-label', 'Cambiar a ' + n.to + ' → ' + n.from);
   // «¿Qué bus cojo?» usa el horario de tu trayecto original en el Worker: solo para ese.
   $('plan').hidden = cfg.id !== 't1';
@@ -699,7 +701,7 @@ function setTrip(id, dir) {
   store.manualAt = Date.now();
   save(); render(); refresh();
 }
-function stopName(id) { return meta.stops[id] || FALL_STOPS[id] || ('Parada ' + id); }
+function stopName(id) { return meta.stops[id] || FALL_STOPS[id] || ('Parada nº ' + id); }
 function lineInfo(id) {
   const m = meta.lines[id] || {}, f = FALL_LINES[id] || {};
   const ok = (c) => c && /^#[0-9a-f]{3,8}$/i.test(c);
@@ -775,7 +777,7 @@ function renderEdit(stops) {
       }
     }
     const via = s.via ? '<p class="note">Con cambio al ' + esc(lineInfo(s.via.lines[0]).n) + ' en ' + esc(stopName(s.via.id)) + '</p>' : '';
-    return '<section class="card ed"><h2>' + esc(stopName(s.id)) + '</h2><div class="sub">Parada ' + esc(s.id) + '</div>' + via + body +
+    return '<section class="card ed"><h2>' + esc(stopName(s.id)) + '</h2><div class="sub">Parada nº ' + esc(s.id) + '</div>' + via + body +
       '<div class="edfoot"><button class="rmlink" data-rm="' + i + '">' + ICON_TRASH + 'Quitar parada</button></div></section>';
   }).join('');
 }
@@ -830,7 +832,7 @@ function leaveBox(b) {
   if (b.walk === 0) return '<div class="leave ok">' + ICON.walk + '<span><b>Ya estás en la parada</b></span></div>';
   const s = b.left - b.walk, base = walkBase(), desde = base && base.desde;
   return '<div class="leave ' + (s < 5 ? 'bad' : s < 10 ? 'warn' : 'ok') + '">' + ICON.walk + '<span><b>' + (s <= 0 ? '¡Sal ya!' : 'Sal en ' + s + ' min') + '</b><small>' + leaveWhy(b.walk, b.left, desde) + '</small></span>' +
-    '<button class="mgch" data-a="mg" aria-haspopup="dialog" aria-label="Cambiar cuánto antes llegar a la parada">Cambiar</button></div>';
+    '<button class="mgch" data-a="mg" aria-haspopup="dialog" aria-label="Margen: llegas ' + margen() + ' minutos antes a la parada. Cambiar">Margen: ' + margen() + ' min</button></div>';
 }
 // «4 min andando · llegas 3 min antes del bus»: walk ya lleva el margen dentro.
 // Si ya no da tiempo a salir con todo el margen («¡Sal ya!»), cuenta lo que de verdad te queda saliendo ahora.
@@ -998,7 +1000,7 @@ function renderList(stops) {
       '<div class="when"><small>Pasa a las</small><b class="big">' + hhmm(first.at) + '</b></div>' +
       (first.left <= 1 && !first.prog ? '<span class="in now">Llegando</span>' : '<span class="in">en ' + first.left + ' min</span>') + '</div>' +
       stopBtn(first.stop) + rideRow(first) +
-      (gone ? '<div class="then"><span>' + (gone.left <= 3 ? 'Está llegando el de' : 'Antes pasa el de') + '</span>' + tchip(gone) + '</div>' : '') +
+      (gone ? '<div class="then"><span>' + (gone.left <= 3 ? 'Está llegando, no te da tiempo:' : 'Antes pasa uno, no te da tiempo:') + '</span>' + tchip(gone) + '</div>' : '') +
       (then.length ? '<div class="then"><span>Luego</span>' + then.map(tchip).join('') + '</div>' : '') + leaveBox(first) + '</section>';
   }
   const shown = new Set(gone ? [gone] : []);
@@ -1319,7 +1321,7 @@ function addRow(p, goes, destN, from) {
   if (p.metros != null) sub.push('a ' + distTxt(p.metros) + (from ? ' ' + from : '') + (p.minAndando != null && p.metros < 1000 ? ' · ' + p.minAndando + ' min andando' : ''));
   if (destN && goes) sub.push('llegas a ' + destN + ' en ' + goes.min + ' min');
   else if (destN) sub.push('no va directo a ' + destN);
-  if (!sub.length) sub.push('Parada ' + p.id);
+  if (!sub.length) sub.push('Parada nº ' + p.id);
   return '<button data-add="' + esc(p.id) + '"' + (goes ? ' data-lines="' + esc(goes.lines.join(',')) + '"' : '') + ' aria-label="Añadir ' + esc(p.nombre) + '">' +
     '<span><b>' + esc(p.nombre) + '</b><small>' + esc(sub.join(' · ')) + '</small></span>' + chipsOf((goes && goes.lines) || p.lineas || []) + '<span class="plus" aria-hidden="true">+</span></button>';
 }
@@ -1513,7 +1515,7 @@ function stUpdate() {
   const recta = me && q ? km(me.p, q) * 1000 : null;
   const cerca = recta != null && recta < Math.max(60, me.acc), lejos = recta != null && recta > 2500;
   const real = ST.ruta && !ST.ruta.recta ? ST.ruta : null;
-  $('st-sub').textContent = 'Parada ' + id;
+  $('st-sub').textContent = 'Parada nº ' + id;
   // Chips: cuánto andas (por la calle si hay ruta; si no, la estimación de siempre) y el sentido.
   let chips = '';
   if (cerca) chips += '<span>' + ICON.walk + '<b>' + Math.max(5, Math.round(recta / 5) * 5) + ' m</b></span>';
@@ -1522,9 +1524,23 @@ function stUpdate() {
     chips += '<span>' + ICON.walk + '<b>' + Math.max(1, Math.ceil(m / ANDAR_M_MIN)) + ' min</b> · ' + Math.round(m / 10) * 10 + ' m</span>';
   }
   chips += '<span>' + ICON.arrow + 'Sentido ' + esc(n.to) + '</span>';
-  $('stchips').innerHTML = chips;
   // El próximo bus de esta parada al que llegas (de tus líneas, si hay).
   const b = busesAll.find((x) => x.stop === id && x.fav && !x.miss) || busesAll.find((x) => x.stop === id && !x.miss);
+  // Por dónde va, aproximado desde su hora de llegada en vivo (sin pedir nada más a iTranvías).
+  // Solo con dato en vivo: con el horario programado no sabemos si el bus va o no.
+  let busPos = null;
+  if (b && src(b) === 'live') {
+    if (!LIB) ensureLibs().then(() => { if (ST) stUpdate(); }).catch(() => {});
+    else {
+      const left = Math.max(0, Math.round((b.at - Date.now()) / 60000)), w = LIB.P.dondeVa(String(b.linea), String(id), left);
+      if (w && !w.cabecera && left > 0) {
+        const li = lineInfo(b.linea);
+        busPos = { p: w.pos, n: li.n, c: li.c };
+        chips += '<span>' + ICON_BUS.replace(/width="12" height="12"/, 'width="16" height="16"') + 'El ' + esc(li.n) + ' va por ' + esc(String(LIB.meta.stops[w.desde] || stopName(w.desde)).replace(/,.*$/, '')) + ' <small>(aprox.)</small></span>';
+      }
+    }
+  }
+  $('stchips').innerHTML = chips;
   let box = '';
   if (b) {
     const li = lineInfo(b.linea), k = src(b);
@@ -1548,7 +1564,7 @@ function stUpdate() {
   }
   if (ST.map && q) {
     const ls = [...new Set(busesAll.filter((x) => x.stop === id && x.fav).map((x) => x.linea))].map((l) => lineInfo(l));
-    ST.map.pintar({ parada: q, lineas: ls, yo: me ? { p: me.p, acc: me.acc } : null, camino: real ? real.linea : null, recta: !real, cerca: cerca });
+    ST.map.pintar({ parada: q, lineas: ls, yo: me ? { p: me.p, acc: me.acc } : null, camino: real ? real.linea : null, recta: !real, cerca: cerca, bus: busPos });
     if (!ST.centrado || ST.cerca !== cerca) { ST.map.tamano(); ST.map.centrar(); ST.centrado = true; }
   }
   ST.cerca = cerca;
@@ -1591,7 +1607,7 @@ function pbRender() {
   for (const l of gtfs) by.set(l, []);
   for (const b of bs) { const l = Number(b.linea); if (!by.has(l)) by.set(l, []); by.get(l).push(b); }
   const ls = [...by.keys()].sort((a, b) => ((b === PB.linea) - (a === PB.linea)) || ((by.get(a)[0] || { at: Infinity }).at - (by.get(b)[0] || { at: Infinity }).at) || a - b);
-  $('pb-sub').textContent = 'Parada ' + id + (ls.length ? ' · ' + ls.length + (ls.length > 1 ? ' líneas' : ' línea') : '');
+  $('pb-sub').textContent = 'Parada nº ' + id + (ls.length ? ' · ' + ls.length + (ls.length > 1 ? ' líneas' : ' línea') : '');
   const on = pbSaved(id);
   $('pbsave').setAttribute('aria-pressed', on);
   $('pbsave').innerHTML = IC_STAR + (on ? 'Guardada en Mis paradas' : 'Guardar parada');
@@ -1714,6 +1730,8 @@ const ICON_CHECK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" 
 const ICON_WALK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4" r="2"/><path d="M10 21l2-6 3 3v3M8 12l3-4 4 3 3 1M11 8l-1 6"/></svg>';
 const ICON_BUS = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="14" rx="2"/><path d="M5 10h14M8 20v-3M16 20v-3"/></svg>';
 const lineColor = (l) => { const m = W && W.lib && W.lib.meta.lines[l]; return m && /^#[0-9a-f]{3,8}$/i.test(m.c || '') ? m.c : lineInfo(Number(l)).c; };
+// «Parada nº 119» ya dice que es una parada: sin «Parada · Parada 119».
+const tipoTxt = (r) => (r.tipo === 'parada' ? r.detalle || '' : (TIPO[r.tipo] || '') + (r.detalle ? ' · ' + r.detalle : ''));
 const TIPO = { popular: 'Sitio', sitio: 'Sitio', direccion: 'Dirección', calle: 'Calle', parada: 'Parada' };
 const chipsOf = (ids) => '<span class="lc">' + ids.map((l) => { const m = W && W.lib && W.lib.meta.lines[l]; const li = m ? { n: m.n, c: /^#[0-9a-f]{3,8}$/i.test(m.c || '') ? m.c : lineInfo(Number(l)).c } : lineInfo(Number(l)); return '<span class="chip" style="background:' + li.c + '">' + esc(li.n) + '</span>'; }).join('') + '</span>';
 
@@ -1924,7 +1942,7 @@ function wRenderRes() {
       '<p class="note">¿No sabes la dirección? Vuelve cuando estés allí y busca por el nombre de la calle.</p>';
     return;
   }
-  box.innerHTML = W.res.length ? '<div class="lst">' + W.res.map((r, i) => '<button data-k="' + i + '"><span><b>' + esc(r.nombre) + '</b><small>' + esc(TIPO[r.tipo] || '') + (r.detalle ? ' · ' + esc(r.detalle) : '') + '</small></span></button>').join('') + '</div>' +
+  box.innerHTML = W.res.length ? '<div class="lst">' + W.res.map((r, i) => '<button data-k="' + i + '"><span><b>' + esc(r.nombre) + '</b><small>' + esc(tipoTxt(r)) + '</small></span></button>').join('') + '</div>' +
     (W.searching ? '<p class="note">Buscando más…</p>' : '') :
     '<p class="note">' + (W.searching ? 'Buscando…' : 'Sin resultados. Prueba con el nombre de la calle o de un sitio conocido.') + '</p>';
 }
@@ -2206,7 +2224,7 @@ function hBody() {
     }).join('');
     if (!LIB) h += '<p class="note">Cargando…</p>';
     else if (H.res.length) h += '<div class="lst">' + H.res.map((r, i) => {
-      const row = '<button class="hrow" data-k="' + i + '"><span class="ht"><b>' + esc(r.nombre) + '</b><small>' + esc(TIPO[r.tipo] || '') + (r.detalle ? ' · ' + esc(r.detalle) : '') + '</small></span></button>';
+      const row = '<button class="hrow" data-k="' + i + '"><span class="ht"><b>' + esc(r.nombre) + '</b><small>' + esc(tipoTxt(r)) + '</small></span></button>';
       // Una parada: tocarla es ir hasta ella; «Ver buses» enseña lo que pasa por ella.
       return r.tipo === 'parada' && r.id != null && !H.pick ? '<div class="hrow2">' + row + '<button class="pbb" data-pb="' + esc(r.id) + '" aria-label="Ver buses de ' + esc(r.nombre) + '">Ver buses</button></div>' : row;
     }).join('') + '</div>' + (H.searching ? '<p class="note">Buscando más…</p>' : '');
@@ -2227,7 +2245,7 @@ function hBody() {
     return '<button class="hrow" data-g="' + i + '"><span class="hi' + (casa ? ' home' : '') + '">' + (casa ? IC_HOME : IC_STAR) + '</span><span class="ht"><b>' + esc(casa && !H.pick ? 'Volver a casa' : x.nombre) + '</b><small>' + esc(casa ? 'Casa' : x.sub) + '</small></span>' + ICON.chev + '</button>';
   });
   const addCasa = !hayCasa && !H.pick ? '<button class="hadd" data-h="lugar"><i>' + IC_PLUS + '</i><span><b>Guarda tu casa</b><small>' + (sh ? 'Para volver con un toque desde donde estés' : 'Hazlo cuando estés en casa, con la ubicación activada') + '</small></span></button>' : '';
-  if (store.paradas.length && !H.pick) h += '<div class="lab">Mis paradas</div><div class="lst">' + store.paradas.map((x) => '<button class="hrow" data-pb="' + esc(x.id) + '"><span class="hi">' + ICON_BUS.replace(/width="12" height="12"/, 'width="18" height="18"') + '</span><span class="ht"><b>' + esc(x.nombre) + '</b><small>Parada ' + esc(x.id) + ' · ver buses</small></span>' + ICON.chev + '</button>').join('') + '</div>';
+  if (store.paradas.length && !H.pick) h += '<div class="lab">Mis paradas</div><div class="lst">' + store.paradas.map((x) => '<button class="hrow" data-pb="' + esc(x.id) + '"><span class="hi">' + ICON_BUS.replace(/width="12" height="12"/, 'width="18" height="18"') + '</span><span class="ht"><b>' + esc(x.nombre) + '</b><small>Parada nº ' + esc(x.id) + ' · ver buses</small></span>' + ICON.chev + '</button>').join('') + '</div>';
   if (rows.length || addCasa) h += '<div class="lab">Guardados</div>' + (rows.length ? '<div class="lst">' + rows.join('') + '</div>' : '') + addCasa;
   if (!H.pick) {
     H.rec = store.recent.filter((r) => r && r.pos && !todos.some((x) => km(x.pos, r.pos) < 0.15) && !(yo && km(yo, r.pos) <= CERCA_DESTINO_KM)).slice(0, 4);
