@@ -270,7 +270,10 @@ main{max-width:640px;margin:0 auto;padding:10px 10px 14px;display:grid;gap:10px}
 .smapw{position:relative;height:290px;max-height:42vh;border-radius:16px;overflow:hidden;background:light-dark(#eef0f2,#2a2d33)}
 .smap{position:absolute;inset:0}
 .srec{position:absolute;right:10px;top:10px;z-index:500;width:44px;height:44px;border:0;border-radius:12px;background:var(--card);color:var(--ink);display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.18)}
-.smsg{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:14px;text-align:center;padding:20px}
+.smsg{position:absolute;inset:0;z-index:600;display:grid;place-items:center;color:var(--mute);font-size:14px;text-align:center;padding:20px;background:light-dark(#eef0f2,#2a2d33)}
+.smsg[hidden]{display:none}
+.mm-tapa{position:absolute;inset:0;z-index:450;border:0;background:transparent;display:flex;align-items:flex-end;justify-content:center;padding-bottom:12px;cursor:pointer}
+.mm-tapa span{font:700 13px Figtree,system-ui,sans-serif;color:#fff;background:rgba(20,20,24,.72);padding:7px 12px;border-radius:16px}
 .shd{display:flex;align-items:flex-start;gap:10px}.shd>div{flex:1;min-width:0}.shd h2{margin:0;font-size:22px;line-height:1.15}.shd .sub{font-size:14px;margin:2px 0 0}
 .shd .sx{flex:none;width:44px;height:44px;margin:-6px -8px 0 0;border:0;border-radius:12px;background:transparent;color:var(--mute);display:grid;place-items:center}
 .schips{display:flex;gap:6px;flex-wrap:wrap}.schips:empty{display:none}
@@ -1519,8 +1522,10 @@ function openStop(id, from) {
   if (!stHere() && !locDenied) autoTab();
   ensureMapa().then(() => {
     if (!ST || ST.id !== id || ST.map) return;
-    $('smsg').hidden = true;
-    ST.map = window.MiBusMapa.crear($('smap'), { oscuro: matchMedia('(prefers-color-scheme: dark)').matches });
+    // «Cargando el mapa…» hasta que se ve el fondo, no hasta que llega el código (salía un recuadro gris).
+    const st = ST, quitar = () => { if (ST === st) $('smsg').hidden = true; };
+    ST.map = window.MiBusMapa.crear($('smap'), { oscuro: matchMedia('(prefers-color-scheme: dark)').matches, listo: quitar });
+    setTimeout(quitar, 12000);
     stUpdate();
   }).catch(() => { if (ST && ST.id === id) $('smsg').textContent = 'No se pudo cargar el mapa. Con «Cómo llegar» lo ves en tu app de mapas.'; });
 }
