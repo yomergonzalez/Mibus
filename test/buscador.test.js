@@ -119,3 +119,13 @@ test('populares: sitios para turistas, con o sin tildes', () => {
   const m = B.mezclar('Torre de Hercules', [], meta);
   assert.equal(m[0].nombre, 'Torre de Hércules');
 });
+
+test('paradas: por número del poste («529», «parada 529», «nº 529»)', () => {
+  for (const q of ['529', 'parada 529', 'Parada 529', 'nº 529', 'n 529']) {
+    const p = B.paradas(q, meta);
+    assert.equal(p.length, 1, q);
+    assert.equal(p[0].id, '529');
+  }
+  assert.deepEqual(B.paradas('99999', meta), []);
+  assert.equal(B.paradas('5', meta)[0].id, '5', 'la parada nº 5 también sale (la línea 5 va aparte)');
+});
