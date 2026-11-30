@@ -5,6 +5,10 @@
 <title>Corunauta · Bus urbano de A Coruña en tiempo real</title>
 <meta name="description" content="Qué bus coger y cuándo salir en A Coruña. Dinos a dónde vas: te damos la parada en el sentido correcto y los minutos en vivo de iTranvías.">
 <link rel="canonical" href="https://corunauta.es/">
+<link rel="alternate" hreflang="es" href="https://corunauta.es/">
+<link rel="alternate" hreflang="en" href="https://corunauta.es/?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://corunauta.es/">
+<script src="i18n.js"></script>
 <meta name="theme-color" content="#0f2a44">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Corunauta">
@@ -174,6 +178,8 @@ h1.brand svg{flex:none;margin:-2px 0 -4px -3px}
 .upd{font-size:13px;opacity:.7;font-variant-numeric:tabular-nums;white-space:nowrap}
 .upd.old{opacity:1;color:#ffc04d;font-weight:700}
 .live button{width:40px;height:40px;border:0;border-radius:12px;background:transparent;color:#fff;display:grid;place-items:center}
+.lang,.live button.lang{width:auto;min-width:44px;height:32px;padding:0 10px;border:1.5px solid rgba(255,255,255,.45);border-radius:16px;background:transparent;color:#fff;font:800 13px Figtree,system-ui,sans-serif;letter-spacing:.04em;display:inline-grid;place-items:center;cursor:pointer}
+.htopr{display:flex;align-items:center;gap:14px}
 main{max-width:640px;margin:0 auto;padding:10px 10px 14px;display:grid;gap:10px}
 .card{background:var(--card);border-radius:18px;padding:12px 14px 4px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(0,0,0,.05)}
 .card h2{font-size:15px;margin:0;line-height:1.2}
@@ -404,7 +410,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
 })();
 </script>
 <header>
-  <div class="top"><h1 class="brand"><svg width="30" height="30" viewBox="10 10 80 80" aria-hidden="true"><rect x="45.5" y="60" width="9" height="24" rx="4.5" fill="#fff"/><circle cx="50" cy="40" r="22" fill="none" stroke="#fff" stroke-width="9"/><circle cx="50" cy="40" r="12.5" fill="none" stroke="#2bd47d" stroke-width="2.5" opacity=".45"/><circle cx="50" cy="40" r="7" fill="#2bd47d"/></svg>corunauta</h1><div class="live"><span id="upd" class="upd">Cargando…</span><button id="refresh" aria-label="Actualizar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button></div></div>
+  <div class="top"><h1 class="brand"><svg width="30" height="30" viewBox="10 10 80 80" aria-hidden="true"><rect x="45.5" y="60" width="9" height="24" rx="4.5" fill="#fff"/><circle cx="50" cy="40" r="22" fill="none" stroke="#fff" stroke-width="9"/><circle cx="50" cy="40" r="12.5" fill="none" stroke="#2bd47d" stroke-width="2.5" opacity=".45"/><circle cx="50" cy="40" r="7" fill="#2bd47d"/></svg>corunauta</h1><div class="live"><button class="lang" data-lang translate="no">EN</button><span id="upd" class="upd">Cargando…</span><button id="refresh" aria-label="Actualizar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button></div></div>
   <button class="godest" id="godest"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>¿A dónde vas?</span></button>
   <div class="trip">
     <div class="route" id="route"></div>
@@ -529,7 +535,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
 </div>
 <div class="wiz home" id="home" hidden role="dialog" aria-modal="true" aria-labelledby="hq-t">
   <header>
-    <div class="top"><h1 class="brand"><svg width="30" height="30" viewBox="10 10 80 80" aria-hidden="true"><rect x="45.5" y="60" width="9" height="24" rx="4.5" fill="#fff"/><circle cx="50" cy="40" r="22" fill="none" stroke="#fff" stroke-width="9"/><circle cx="50" cy="40" r="12.5" fill="none" stroke="#2bd47d" stroke-width="2.5" opacity=".45"/><circle cx="50" cy="40" r="7" fill="#2bd47d"/></svg>corunauta</h1><button class="wnav" id="hclose" hidden>✕ Cerrar</button></div>
+    <div class="top"><h1 class="brand"><svg width="30" height="30" viewBox="10 10 80 80" aria-hidden="true"><rect x="45.5" y="60" width="9" height="24" rx="4.5" fill="#fff"/><circle cx="50" cy="40" r="22" fill="none" stroke="#fff" stroke-width="9"/><circle cx="50" cy="40" r="12.5" fill="none" stroke="#2bd47d" stroke-width="2.5" opacity=".45"/><circle cx="50" cy="40" r="7" fill="#2bd47d"/></svg>corunauta</h1><span class="htopr"><button class="lang" data-lang translate="no">EN</button><button class="wnav" id="hclose" hidden>✕ Cerrar</button></span></div>
     <p class="hwhere" id="hwhere" aria-live="polite"></p>
     <h1 class="hq" id="hq-t">¿A dónde vas?</h1>
     <label class="srch"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="hq" type="search" autocomplete="off" enterkeyhint="search" aria-label="A dónde vas" placeholder="Una calle, un sitio, un barrio…"></label>
@@ -653,7 +659,8 @@ let lastAt = 0;
 const $ = (s) => document.getElementById(s);
 const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-const hhmm = (t) => new Date(t).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+const LOC = I18N.lang === 'en' ? 'en-GB' : 'es-ES';
+const hhmm = (t) => new Date(t).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' });
 
 function load() {
   try { const s = JSON.parse(localStorage.getItem('mibus-cfg-v4')); if (s && s.ida && s.vuelta) return s; } catch (e) {}
@@ -1660,7 +1667,7 @@ function hzDays() {
   let h = '';
   for (let i = 0; i < 3; i++) {
     const d = new Date(); d.setDate(d.getDate() + i);
-    const n = lbl[i] || d.toLocaleDateString('es-ES', { weekday: 'long' }).replace(/^./, (c) => c.toUpperCase());
+    const n = lbl[i] || d.toLocaleDateString(LOC, { weekday: 'long' }).replace(/^./, (c) => c.toUpperCase());
     h += '<button data-d="' + ymdOf(d) + '" aria-pressed="' + (HZ.ymd === ymdOf(d)) + '">' + n + '</button>';
   }
   const iso = HZ.ymd.slice(0, 4) + '-' + HZ.ymd.slice(4, 6) + '-' + HZ.ymd.slice(6, 8);
@@ -2265,7 +2272,7 @@ const IC_HOME = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" str
 const IC_STAR = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>';
 const IC_CLOCK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
 const IC_PLUS = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
-const esCasa = (n) => norm(n).trim() === 'casa';
+const esCasa = (n) => ['casa', 'home'].indexOf(norm(n).trim()) >= 0;
 
 // Calle aproximada: la de la parada más cercana («Rda. de Nelle, 109» → «Rda. de Nelle»), sin pedir nada a la red.
 function streetNear(p) {
@@ -2321,8 +2328,8 @@ function cuando(at) {
   const d = new Date(at), days = Math.round((new Date(new Date().toDateString()) - new Date(d.toDateString())) / 864e5);
   if (days <= 0) return 'Hoy';
   if (days === 1) return 'Ayer';
-  if (days < 7) return d.toLocaleDateString('es-ES', { weekday: 'long' }).replace(/^./, (c) => c.toUpperCase());
-  return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+  if (days < 7) return d.toLocaleDateString(LOC, { weekday: 'long' }).replace(/^./, (c) => c.toUpperCase());
+  return d.toLocaleDateString(LOC, { day: 'numeric', month: 'short' });
 }
 function addRecent(d) {
   store.recent = [{ nombre: d.nombre, detalle: d.detalle || '', pos: d.pos, tipo: d.tipo || '', at: Date.now() }]
@@ -2531,7 +2538,7 @@ function openSave(mode, from, at) {
   $('sv-s').textContent = lugar ? (at ? at.nombre : sh ? 'Donde estás ahora' + (calle ? ' · ' + calle : '') : 'Necesitamos tu ubicación: hazlo cuando estés allí.') : (cfg.destino.detalle || '');
   // Sitio: Casa · Trabajo · Clase · Otro, con el primero que aún no tengas ya marcado (Casa si no tienes casa).
   const ya = new Set(lugares().map((x) => norm(x.nombre)));
-  const quick = lugar ? ['Casa', 'Trabajo', 'Clase'] : ['Trabajo', 'Casa', 'Clase', 'Gimnasio'];
+  const quick = (lugar ? ['Casa', 'Trabajo', 'Clase'] : ['Trabajo', 'Casa', 'Clase', 'Gimnasio']).map((n) => I18N.t(n));
   $('svname').value = lugar ? (quick.find((n) => !ya.has(norm(n))) || '') : cfg.destino.nombre;
   $('svq').innerHTML = quick.map((n) => '<button data-n="' + esc(n) + '">' + esc(n) + '</button>').join('') + (lugar ? '<button data-n="">Otro</button>' : '');
   svCheck();

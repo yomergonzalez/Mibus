@@ -129,3 +129,11 @@ test('paradas: por número del poste («529», «parada 529», «nº 529»)', ()
   assert.deepEqual(B.paradas('99999', meta), []);
   assert.equal(B.paradas('5', meta)[0].id, '5', 'la parada nº 5 también sale (la línea 5 va aparte)');
 });
+
+test('populares: también en inglés, para turistas', () => {
+  assert.equal(B.populares('tower of hercules')[0].nombre, 'Torre de Hércules');
+  assert.equal(B.populares('train station')[0].nombre, 'Estación de tren');
+  assert.equal(B.populares('bus station')[0].nombre, 'Estación de autobuses');
+  assert.equal(B.populares('beach')[0].nombre, 'Playa de Riazor');
+  assert.equal(B.populares('old town')[0].nombre, 'Praza de María Pita');
+});
