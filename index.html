@@ -66,6 +66,13 @@ h1.brand svg{flex:none;margin:-2px 0 -4px -3px}
 .svq{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0}
 .svq button{min-height:44px;padding:0 16px;border-radius:22px;border:0;background:var(--bg);color:var(--ink);font:700 15px Figtree,system-ui,sans-serif}
 #svsheet{z-index:35}
+.hzlink{justify-self:center;min-height:40px;padding:0 12px;margin:-4px 0 -6px;border:0;background:none;color:var(--red);font:700 14px Figtree,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#hzsheet{z-index:38}#hzsheet .pane{gap:10px;padding-top:8px}
+.hzdays{display:flex;gap:6px;flex-wrap:wrap}.hzdays button,.hzdays label{min-height:40px;padding:0 14px;border-radius:20px;border:0;background:var(--bg);color:var(--ink);font:700 14px Figtree,system-ui,sans-serif;display:inline-flex;align-items:center;gap:6px}
+.hzdays button[aria-pressed=true]{background:var(--ink);color:var(--card)}.hzdays input{border:0;background:transparent;color:inherit;font:inherit;max-width:130px}
+#hzmode button{flex:1;min-height:44px;font:700 14px Figtree,system-ui,sans-serif;color:var(--mute);border:0;border-radius:9px;background:transparent}#hzmode button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.hztime{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);border-radius:14px;padding:6px 6px 6px 14px;font-weight:700}.hztime input{min-height:44px;border:0;border-radius:10px;background:var(--card);color:var(--ink);font:800 20px Figtree,system-ui,sans-serif;padding:0 10px;min-width:150px}
+.hzr{display:flex;align-items:center;gap:12px;background:var(--bg);border-radius:14px;padding:10px 12px;margin-top:6px}.hzr .chip{min-width:44px;height:32px;font-size:15px;border-radius:9px;flex:none}.hzr b{display:block;font-size:17px}.hzr small{display:block;font-size:13px;color:var(--mute)}
 #lnsheet{z-index:36}#lnsheet .pane{gap:10px;padding-top:8px}
 .lnh{display:flex;align-items:center;gap:12px}.lnh .chip{min-width:48px;height:36px;font-size:18px;border-radius:10px;flex:none}
 #lnseg button{flex:1;min-height:44px;padding:0 8px;font:700 13px Figtree,system-ui,sans-serif;color:var(--mute);border:0;border-radius:9px;background:transparent}
@@ -463,6 +470,19 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
     <p class="note" id="stnote">Se abre en tu app de mapas</p>
   </div>
 </div>
+<div class="sheet" id="hzsheet" hidden>
+  <button class="scrim" id="hzscrim" aria-label="Cerrar"></button>
+  <div class="pane" role="dialog" aria-modal="true" aria-labelledby="hz-t">
+    <div class="grab"></div>
+    <div class="shd"><div><h2 id="hz-t">¿Otro día u hora?</h2><p class="sub" id="hz-sub"></p></div>
+      <button class="sx" id="hzx" aria-label="Cerrar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="hzdays" id="hzdays" role="group" aria-label="Día"></div>
+    <div class="vseg" id="hzmode" role="group" aria-label="Cómo"><button data-m="llegar" aria-pressed="true">Llegar a las</button><button data-m="salir" aria-pressed="false">Salir a las</button></div>
+    <label class="hztime"><span id="hz-tl">Hora</span><input type="time" id="hztime" value="10:00" step="300"></label>
+    <div id="hzres" aria-live="polite"></div>
+    <p class="note">Horario programado de Tranvías, sin tiempo real. Ese día, mira la app un rato antes.</p>
+    </div>
+  </div>
 <div class="sheet" id="lnsheet" hidden>
   <button class="scrim" id="lnscrim" aria-label="Cerrar"></button>
   <div class="pane" role="dialog" aria-modal="true" aria-labelledby="ln-t">
@@ -1024,7 +1044,8 @@ function renderList(stops) {
       (first.left <= 1 && !first.prog ? '<span class="in now">Llegando</span>' : '<span class="in">en ' + first.left + ' min</span>') + '</div>' +
       stopBtn(first.stop) + rideRow(first) +
       (gone ? '<div class="then"><span>' + (gone.left <= 3 ? 'Está llegando, no te da tiempo:' : 'Antes pasa uno, no te da tiempo:') + '</span>' + tchip(gone) + '</div>' : '') +
-      (then.length ? '<div class="then"><span>Luego</span>' + then.map(tchip).join('') + '</div>' : '') + leaveBox(first) + '</section>';
+      (then.length ? '<div class="then"><span>Luego</span>' + then.map(tchip).join('') + '</div>' : '') + leaveBox(first) +
+      '<button class="hzlink" data-hz="1">¿Otro día u hora?</button></section>';
   }
   const shown = new Set(gone ? [gone] : []);
   const groups = stops.map((s) => {
@@ -1617,6 +1638,80 @@ $('stok').onclick = closeStop;
 $('stscrim').onclick = closeStop;
 $('srec').onclick = () => { if (ST && ST.map) ST.map.centrar(); };
 $('stsheet').addEventListener('keydown', (e) => { if (e.key === 'Escape') closeStop(); });
+// ---------- ¿Otro día u hora? (horario programado del GTFS, sin iTranvías) ----------
+// Usabilidad (30 nov, F7): Carmen quería saber cuándo salir mañana para llegar a las 10:30 y la app
+// solo planificaba «ahora». Usa las paradas y líneas del trayecto abierto, lo que tardas en el bus
+// y andando (directFrom) y lo que andas desde el inicio del trayecto.
+const HZ = { day: 0, ymd: '', mode: 'llegar', idx: null, stops: {} };
+const ymdOf = (d) => d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+const hmMin = (m) => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+function gtfsGet(path) { return fetch(PAGES + 'gtfs/' + path).then((r) => (r.ok ? r.json() : null)).catch(() => null); }
+function openHz(from) {
+  HZ.from = from || null;
+  if (!HZ.ymd) { const d = new Date(); d.setDate(d.getDate() + 1); HZ.ymd = ymdOf(d); HZ.day = 1; }
+  $('hzsheet').hidden = false; $('hzx').focus();
+  try { const v = localStorage.getItem('mibus-hz-' + HZ.mode); if (v) $('hztime').value = v; } catch (e) {}
+  hzDays(); hzRun();
+}
+function closeHz() { $('hzsheet').hidden = true; if (HZ.from && document.contains(HZ.from)) HZ.from.focus(); }
+function hzDays() {
+  const lbl = ['Hoy', 'Mañana'];
+  let h = '';
+  for (let i = 0; i < 3; i++) {
+    const d = new Date(); d.setDate(d.getDate() + i);
+    const n = lbl[i] || d.toLocaleDateString('es-ES', { weekday: 'long' }).replace(/^./, (c) => c.toUpperCase());
+    h += '<button data-d="' + ymdOf(d) + '" aria-pressed="' + (HZ.ymd === ymdOf(d)) + '">' + n + '</button>';
+  }
+  const iso = HZ.ymd.slice(0, 4) + '-' + HZ.ymd.slice(4, 6) + '-' + HZ.ymd.slice(6, 8);
+  const otro = !/aria-pressed="true"/.test(h);
+  h += '<label' + (otro ? ' style="background:var(--ink);color:var(--card)"' : '') + '>Otro día <input type="date" id="hzdate" value="' + iso + '" aria-label="Otro día"></label>';
+  $('hzdays').innerHTML = h;
+  $('hzmode').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.m === HZ.mode));
+  $('hz-tl').textContent = HZ.mode === 'llegar' ? 'Tengo que estar allí a las' : 'Salgo a las';
+}
+async function hzRun() {
+  const n = names(cfg), box = $('hzres');
+  $('hz-sub').textContent = n.from + ' → ' + n.to;
+  box.innerHTML = '<p class="note">Buscando en el horario…</p>';
+  const seq = HZ.seq = (HZ.seq || 0) + 1;
+  try { await ensureLibs(); } catch (e) { box.innerHTML = '<p class="note">No se pudo cargar el horario. Comprueba la conexión.</p>'; return; }
+  if (!HZ.idx) HZ.idx = await gtfsGet('index.json');
+  const dia = LIB.P && window.MiBusPlanner.tipoDelDia(HZ.idx, HZ.ymd);
+  if (seq !== HZ.seq) return;
+  if (!dia) { box.innerHTML = '<p class="note">No tenemos el horario de ese día todavía.</p>'; return; }
+  // Desde dónde andas: el inicio del trayecto en este sentido (no tu GPS de ahora: el viaje es otro día).
+  const a = endPos(cfg, tab === 'ida' ? 'origen' : 'destino');
+  const cands = [];
+  for (const s of cfg[tab]) {
+    if (s.via) continue; // con cambio: fuera por ahora
+    const go = directFrom(s.id) || {}, q = posOf(s.id) || (LIB.meta.pos[s.id]);
+    const andar = a && q ? Math.ceil(km(a, q) * 1000 * RODEO / ANDAR_M_MIN) + margen() : null;
+    for (const l of Object.keys(go)) if (!s.lines || s.lines.indexOf(Number(l)) >= 0) cands.push({ parada: String(s.id), linea: String(l), minBus: go[l].bus, minPie: go[l].pie, minAndar: andar, baja: go[l].baja });
+  }
+  if (!cands.length) { box.innerHTML = '<p class="note">Este trayecto no tiene buses directos que calcular.</p>'; return; }
+  const horas = {};
+  await Promise.all([...new Set(cands.map((c) => c.parada))].map(async (id) => {
+    if (!(id in HZ.stops)) HZ.stops[id] = await gtfsGet('stops/' + id + '.json');
+    horas[id] = window.MiBusPlanner.horasEnParada(HZ.stops[id], dia.pats);
+  }));
+  if (seq !== HZ.seq) return;
+  const [hh, mm] = ($('hztime').value || '10:00').split(':').map(Number);
+  const ops = window.MiBusPlanner.opcionesHora(cands, horas, HZ.mode, hh * 60 + mm, 4);
+  const tipo = 'Horario de ' + (dia.tipo === 'laborable' ? 'día laborable' : dia.tipo) + (dia.estimado ? ' (estimado: aún no está publicado el de ese día)' : '');
+  if (!ops.length) { box.innerHTML = '<p class="note">' + esc(tipo) + '. No hay ningún bus ' + (HZ.mode === 'llegar' ? 'que llegue a esa hora' : 'después de esa hora') + '.</p>'; return; }
+  box.innerHTML = '<p class="note" style="margin:0">' + esc(tipo) + '</p>' + ops.map((o) => {
+    const li = lineInfo(Number(o.linea)), c = cands.find((x) => x.parada === o.parada && x.linea === o.linea);
+    return '<div class="hzr"><span class="chip" style="background:' + li.c + '">' + esc(li.n) + '</span><span><b>' + (o.sal != null ? 'Sal a las ' + hmMin(o.sal) : 'Pasa a las ' + hmMin(o.pasa)) + ' · llegas ' + hmMin(o.llega) + '</b><small>' +
+      esc((o.sal != null ? 'El ' + li.n + ' de las ' + hmMin(o.pasa) + ' en ' : 'En ') + shortName(o.parada) + ' · bajas en ' + c.baja) + '</small></span></div>';
+  }).join('');
+}
+$('hzx').onclick = closeHz; $('hzscrim').onclick = closeHz;
+$('hzsheet').addEventListener('keydown', (e) => { if (e.key === 'Escape') closeHz(); });
+$('hzdays').addEventListener('click', (e) => { const b = e.target.closest('[data-d]'); if (!b) return; HZ.ymd = b.dataset.d; hzDays(); hzRun(); });
+$('hzdays').addEventListener('change', (e) => { if (e.target.id !== 'hzdate' || !e.target.value) return; HZ.ymd = e.target.value.replace(/-/g, ''); hzDays(); hzRun(); });
+$('hzmode').onclick = (e) => { const b = e.target.closest('[data-m]'); if (!b) return; HZ.mode = b.dataset.m; try { const v = localStorage.getItem('mibus-hz-' + HZ.mode); if (v) $('hztime').value = v; } catch (er) {} hzDays(); hzRun(); };
+$('hztime').onchange = () => { try { localStorage.setItem('mibus-hz-' + HZ.mode, $('hztime').value); } catch (e) {} hzRun(); };
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-hz]'); if (b) openHz(b); });
 // «Cómo pagar el bus» (usabilidad, 30 nov: el turista buscó «billete» y no había nada en ninguna parte).
 let payFrom = null;
 function openPay(from) { payFrom = from || null; $('paysheet').hidden = false; $('payx').focus(); }

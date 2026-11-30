@@ -194,6 +194,43 @@ test('extremos: primera y última parada del recorrido más frecuente del sentid
   assert.equal(plan.extremos('999'), null);
 });
 
+test('tipoDelDia: fechas del GTFS y estimadas hasta 60 días después', () => {
+  const idx = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'gtfs', 'index.json'), 'utf8'));
+  const d = MiBusPlanner.tipoDelDia(idx, '20261201'); // martes
+  assert.equal(d.tipo, 'laborable'); assert.equal(d.estimado, false);
+  const fin = MiBusPlanner.tipoDelDia(idx, '20270103'); // domingo, tras el GTFS
+  assert.equal(fin.tipo, 'domingo o festivo'); assert.equal(fin.estimado, true);
+  assert.equal(MiBusPlanner.tipoDelDia(idx, '20270106').tipo, 'domingo o festivo', 'Reyes');
+  assert.equal(MiBusPlanner.tipoDelDia(idx, '20280101'), null);
+  assert.equal(MiBusPlanner.tipoDelDia(idx, '20200101'), null);
+});
+
+test('horasEnParada: junta los tipos de día y ordena', () => {
+  assert.deepEqual(MiBusPlanner.horasEnParada({ l: { 500: { 0: [600, 540], 3: [570] }, 900: { 1: [1] } } }, [0, 3]), { 500: [540, 570, 600] });
+});
+
+test('opcionesHora: llegar a las / salir a las, con lo que andas', () => {
+  const cands = [
+    { parada: 'A', linea: '1', minBus: 20, minPie: 5, minAndar: 6 },
+    { parada: 'B', linea: '2', minBus: 10, minPie: 2, minAndar: 12 },
+  ];
+  const horas = { A: { 1: [540, 560, 580, 600] }, B: { 2: [555, 575, 595] } };
+  // Llegar a las 10:00 (600): el 1 de 9:20 llega 9:45 (sales 9:14); el 2 de 9:35 llega 9:47 (sales 9:23) → primero el 2.
+  const ll = MiBusPlanner.opcionesHora(cands, horas, 'llegar', 600);
+  assert.deepEqual(ll.map((o) => [o.linea, o.pasa, o.llega, o.sal]).slice(0, 2), [['2', 575, 587, 563], ['1', 560, 585, 554]]);
+  assert.ok(ll.every((o) => o.llega <= 600));
+  // Salir a las 9:00 (540): al 1 de 9:00 no llegas (6 min andando) → 9:20, llega 9:45; el 2 de 9:15 llega 9:27.
+  const sa = MiBusPlanner.opcionesHora(cands, horas, 'salir', 540);
+  assert.deepEqual([sa[0].linea, sa[0].pasa, sa[0].llega], ['2', 555, 567]);
+  assert.ok(sa.every((o) => o.sal >= 540));
+  // Sin saber desde dónde sales: sin «sal a las».
+  assert.equal(MiBusPlanner.opcionesHora([{ parada: 'A', linea: '1', minBus: 20, minPie: 5, minAndar: null }], horas, 'salir', 540)[0].sal, null);
+});
+
+test('horasEnParada: en una cabecera, llegada y salida a 1–2 min cuentan una vez (la salida)', () => {
+  assert.deepEqual(MiBusPlanner.horasEnParada({ l: { 2000: { 0: [571, 572, 590, 600, 601] } } }, [0]), { 2000: [572, 590, 601] });
+});
+
 test('recorridoLinea: paradas de cada sentido, hacia su última parada', () => {
   const r = plan.recorridoLinea('100');
   assert.deepEqual(r.map((x) => x.sentido), ['0', '1']);

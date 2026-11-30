@@ -351,5 +351,71 @@
     return { extremos, recorridoLinea, paradasCerca, opcionesDirectas, opcionesConTransbordo, mejoresPorLinea, porParadaDeSubida, tramos, lineasDe, distM, minAndando, dondeVa };
   }
 
-  return { crear, distM, minAndando };
+  // ---------- Otro día u hora (horario programado del GTFS) ----------
+  const GTFS_GRACE = 60, FESTIVOS_FIJOS = ['0101', '0106'];
+  /**
+   * Tipos de día que rigen una fecha YYYYMMDD según gtfs/index.json: { pats, tipo, estimado }, o null.
+   * Hasta GTFS_GRACE días tras el final del GTFS se estima con el tipo habitual de ese día de la
+   * semana (como el Worker: 1 y 6 de enero, festivo).
+   */
+  function tipoDelDia(idx, ymd) {
+    if (!idx || !/^\d{8}$/.test(ymd)) return null;
+    const pats = idx.dias && idx.dias[ymd];
+    if (pats && pats.length) {
+      const t = (idx.tipos || []).find((x) => x.id === pats[0]);
+      return { pats, tipo: (t && t.nombre) || '', estimado: false };
+    }
+    if (!idx.hasta || ymd <= idx.hasta) return null;
+    const d = (x) => Date.UTC(+x.slice(0, 4), +x.slice(4, 6) - 1, +x.slice(6, 8));
+    if ((d(ymd) - d(idx.hasta)) / 864e5 > GTFS_GRACE) return null;
+    const wd = new Date(d(ymd)).getUTCDay();
+    const nombre = wd === 0 || FESTIVOS_FIJOS.indexOf(ymd.slice(4)) >= 0 ? 'domingo o festivo' : wd === 6 ? 'sábado' : 'laborable';
+    const t = (idx.tipos || []).filter((x) => x.nombre === nombre).sort((a, b) => b.fechas - a.fechas)[0];
+    return t ? { pats: [t.id], tipo: nombre, estimado: true } : null;
+  }
+
+  /** Horas de paso (minutos desde las 00:00) por línea en una parada (gtfs/stops/<id>.json) para esos tipos de día. */
+  function horasEnParada(parada, pats) {
+    const out = {};
+    for (const l of Object.keys((parada && parada.l) || {})) {
+      const set = new Set();
+      for (const p of pats) for (const m of parada.l[l][p] || []) set.add(m);
+      // En las cabeceras el GTFS trae la llegada de un sentido y la salida del otro con 1–2 min de
+      // diferencia (el 20 en Juan Flórez 10: 9:31 y 9:32): se deja una, la última (la que sale).
+      const ts = [...set].sort((a, b) => a - b).filter((m, i, a) => !(i + 1 < a.length && a[i + 1] - m <= 2));
+      if (ts.length) out[l] = ts;
+    }
+    return out;
+  }
+
+  /**
+   * Qué bus coger a una hora: cands = [{ parada, linea, minBus, minPie, minAndar|null }] (minAndar: de
+   * donde sales a la parada, margen incluido), horas = { parada: { linea: [min] } }.
+   * modo 'salir': sales a las `min` → el primer bus al que llegas, ordenados por hora de llegada.
+   * modo 'llegar': tienes que estar a las `min` → los últimos que llegan a tiempo, el más tardío primero.
+   * Devuelve [{ parada, linea, pasa, llega, sal|null }], como mucho `max` (4), sin repetir bus.
+   */
+  function opcionesHora(cands, horas, modo, min, max) {
+    max = max || 4;
+    const out = [];
+    for (const c of cands) {
+      const ts = (horas[c.parada] && horas[c.parada][c.linea]) || [];
+      const andar = c.minAndar == null ? 0 : c.minAndar;
+      const viaje = c.minBus + c.minPie;
+      if (modo === 'salir') {
+        const t = ts.filter((x) => x >= min + andar).slice(0, 2);
+        t.forEach((x) => out.push({ parada: c.parada, linea: c.linea, pasa: x, llega: x + viaje, sal: c.minAndar == null ? null : x - andar }));
+      } else {
+        const t = ts.filter((x) => x + viaje <= min).slice(-2);
+        t.forEach((x) => out.push({ parada: c.parada, linea: c.linea, pasa: x, llega: x + viaje, sal: c.minAndar == null ? null : x - andar }));
+      }
+    }
+    const vistos = new Set();
+    const uniq = out.filter((o) => { const k = o.parada + '|' + o.linea + '|' + o.pasa; if (vistos.has(k)) return false; vistos.add(k); return true; });
+    if (modo === 'salir') uniq.sort((a, b) => a.llega - b.llega || b.pasa - a.pasa);
+    else uniq.sort((a, b) => (b.sal == null ? b.pasa : b.sal) - (a.sal == null ? a.pasa : a.sal) || a.llega - b.llega);
+    return uniq.slice(0, max);
+  }
+
+  return { crear, distM, minAndando, tipoDelDia, horasEnParada, opcionesHora };
 });
