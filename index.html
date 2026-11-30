@@ -93,13 +93,18 @@ h1.brand svg{flex:none;margin:-2px 0 -4px -3px}
 #lnseg button{flex:1;min-height:44px;padding:0 8px;font:700 13px Figtree,system-ui,sans-serif;color:var(--mute);border:0;border-radius:9px;background:transparent}
 #lnseg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.1)}
 .lnst{background:var(--bg)}.lst.lnst>.hrow>span.hi{width:14px;height:14px;border-radius:7px;background:var(--lc);margin:0 11px;flex:none}.lnst .near{background:var(--soft)}.lnst .near small{color:var(--redtx);font-weight:700}
-#pbsheet{z-index:37}#pbsheet .pane{gap:10px;padding-top:8px}
+#stsheet{z-index:37}#pbsheet{z-index:37}#pbsheet .pane{gap:10px;padding-top:8px}
 #paysheet{z-index:39}#paysheet .pane{gap:10px;padding-top:8px}
 .pay{list-style:none;margin:0;padding:0;display:grid;gap:8px}.pay li{background:var(--bg);border-radius:14px;padding:12px 14px}.pay b{display:block;font-size:16px}.pay span{display:block;font-size:14px;color:var(--mute);margin-top:2px}
 .paylink{display:block;margin:6px auto 0;min-height:44px;padding:0 12px;border:0;background:none;color:var(--redtx);font:700 14px Figtree,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}
 .a2hs{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:10px 10px 10px 14px}.a2hs>span{flex:1;min-width:0}.a2hs b{display:block;font-size:15px}.a2hs small{display:block;font-size:13px;color:var(--mute)}
 .a2hs button{flex:none;min-height:40px;padding:0 14px;border:0;border-radius:20px;background:var(--red);color:#fff;font:700 14px Figtree,system-ui,sans-serif}.a2hs button.x{background:transparent;color:var(--mute);padding:0 10px}
 .pbact{display:flex;gap:8px;flex-wrap:wrap}
+.pbl .chip{border:0;font:inherit;cursor:pointer}.pbl .ln.hl .chip{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
+.mphead{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:-8px}.mphead .lab{margin:0}
+.mped{border:0;background:none;color:var(--redtx);font:700 14px Figtree,system-ui,sans-serif;padding:8px 4px;margin:-8px -4px}
+.mprow{gap:6px}.mpb{flex:none;width:40px;height:40px;border:0;border-radius:12px;background:var(--bg);color:var(--ink);font:700 17px Figtree,system-ui,sans-serif}.mpb:disabled{opacity:.3}.mpb.del{color:var(--redtx)}
+.mpn{font:800 14px Figtree,system-ui,sans-serif}.mpt{color:var(--ink);font-weight:600}
 .pbsave,.pbgo{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:20px;border:0;background:var(--bg);color:var(--ink);font:700 14px Figtree,system-ui,sans-serif;text-decoration:none}
 .pbsave[aria-pressed=true]{background:var(--soft);color:var(--redtx)}
 .pbl{background:var(--bg);border-radius:14px;overflow:hidden}.pbl .ln:first-child{border-top:0}.pbl .ln.hl{background:var(--soft)}
@@ -537,7 +542,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
     <div class="grab"></div>
     <div class="shd"><div><h2 id="pb-t"></h2><p class="sub" id="pb-sub"></p></div>
       <button class="sx" id="pbx" aria-label="Cerrar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-    <div class="pbact"><button class="pbsave" id="pbsave" aria-pressed="false"></button><a class="pbgo" id="pbgo" target="_blank" rel="noopener">Cómo llegar</a></div>
+    <div class="pbact"><button class="pbsave" id="pbsave" aria-pressed="false"></button><button class="pbgo" id="pbmap">Ver en el mapa</button><a class="pbgo" id="pbgo" target="_blank" rel="noopener">Cómo llegar</a></div>
     <div id="pbbody" aria-live="polite"></div>
     <p class="legend"><span class="t live">en vivo</span><span class="t old">bus sin señal</span><span class="t sched">horario programado</span></p>
   </div>
@@ -1590,8 +1595,8 @@ function mapsLink(q) {
   const ll = q[0] + ',' + q[1];
   return isIOS() ? 'https://maps.apple.com/?daddr=' + ll + '&dirflg=w' : 'https://www.google.com/maps/dir/?api=1&destination=' + ll + '&travelmode=walking';
 }
-function openStop(id, from) {
-  ST = { id: id, from: from || null, ruta: null, rutaDe: null, map: null, centrado: false };
+function openStop(id, from, o) {
+  ST = { id: id, from: from || null, libre: !!(o && o.libre), linea: o && o.linea != null ? Number(o.linea) : null, ruta: null, rutaDe: null, map: null, centrado: false };
   $('st-t').textContent = stopName(id);
   $('smap').setAttribute('aria-label', 'Mapa: parada ' + stopName(id));
   $('smsg').textContent = 'Cargando el mapa…'; $('smsg').hidden = false;
@@ -1630,9 +1635,10 @@ function stUpdate() {
     const m = real ? real.m : recta * RODEO;
     chips += '<span>' + ICON.walk + '<b>' + Math.max(1, Math.ceil(m / ANDAR_M_MIN)) + ' min</b> · ' + Math.round(m / 10) * 10 + ' m</span>';
   }
-  chips += '<span>' + ICON.arrow + 'Sentido ' + esc(n.to) + '</span>';
-  // El próximo bus de esta parada al que llegas (de tus líneas, si hay).
-  const b = busesAll.find((x) => x.stop === id && x.fav && !x.miss) || busesAll.find((x) => x.stop === id && !x.miss);
+  // Abierta desde una parada suelta (Mis paradas, «Ver en el mapa»): sin el sentido de tu trayecto; su próximo bus (de tu línea, si la guardaste).
+  if (!ST.libre) chips += '<span>' + ICON.arrow + 'Sentido ' + esc(n.to) + '</span>';
+  const b = ST.libre ? (ST.linea != null && busesOf(id, [ST.linea])[0]) || busesOf(id, null)[0]
+    : busesAll.find((x) => x.stop === id && x.fav && !x.miss) || busesAll.find((x) => x.stop === id && !x.miss);
   // Por dónde va, aproximado desde su hora de llegada en vivo (sin pedir nada más a iTranvías).
   // Solo con dato en vivo: con el horario programado no sabemos si el bus va o no.
   let busPos = null;
@@ -1794,7 +1800,8 @@ const pbSaved = (id) => store.paradas.some((x) => String(x.id) === String(id));
 function openPanel(id, o) {
   o = o || {};
   if (PB) clearInterval(PB.timer);
-  PB = { id: String(id), linea: o.linea != null ? Number(o.linea) : null, from: o.from || null, timer: 0 };
+  const sv = store.paradas.find((x) => String(x.id) === String(id));
+  PB = { id: String(id), linea: o.linea != null ? Number(o.linea) : sv && sv.linea != null ? Number(sv.linea) : null, from: o.from || null, timer: 0 };
   $('pbsheet').hidden = false;
   pbRender(); pbLoad();
   PB.timer = setInterval(pbLoad, 30000);
@@ -1822,13 +1829,15 @@ function pbRender() {
   $('pbsave').setAttribute('aria-pressed', on);
   $('pbsave').innerHTML = IC_STAR + (on ? 'Guardada en Mis paradas' : 'Guardar parada');
   $('pbgo').hidden = !q; if (q) $('pbgo').href = mapsLink(q);
+  $('pbmap').hidden = !q;
   let h;
   if (!d) h = '<div class="none">Consultando…</div>';
   else if (d.err && !(d.lineas || []).length) h = '<div class="none err">Sin datos de iTranvías ahora mismo. Lo volvemos a intentar en 30 s.</div>';
   else if (!ls.length) h = '<div class="none">Sin buses próximos ahora mismo.</div>';
   else h = '<div class="pbl">' + ls.map((l) => {
     const li = lineInfo(l), list = by.get(l).slice(0, 3);
-    return '<div class="ln' + (l === PB.linea ? ' hl' : '') + '"><div class="chip" style="background:' + li.c + '" aria-label="Línea ' + esc(li.n) + '">' + esc(li.n) + '</div><div class="ts">' +
+    // Tocar la línea la marca como la tuya: sale primero y, si guardas la parada, se guarda con ella.
+    return '<div class="ln' + (l === PB.linea ? ' hl' : '') + '"><button class="chip" data-mia="' + l + '" style="background:' + li.c + '" aria-pressed="' + (l === PB.linea) + '" aria-label="Línea ' + esc(li.n) + (l === PB.linea ? ', tu línea' : ', marcar como tu línea') + '">' + esc(li.n) + '</button><div class="ts">' +
       (list.length ? list.map(tchip).join('') : '<span class="none">Sin buses próximos</span>') + '</div></div>';
   }).join('') + '</div>';
   $('pbbody').innerHTML = h;
@@ -1898,13 +1907,24 @@ function closePanel() {
   if (f && document.contains(f)) f.focus();
 }
 $('pbx').onclick = closePanel;
+$('pbmap').onclick = () => { if (!PB) return; const id = PB.id, f = PB.from, l = PB.linea; closePanel(); openStop(id, f, { libre: true, linea: l }); };
+$('pbbody').onclick = (e) => {
+  const b = e.target.closest('[data-mia]'); if (!b || !PB) return;
+  const l = Number(b.dataset.mia);
+  PB.linea = PB.linea === l ? null : l;
+  const x = store.paradas.find((y) => String(y.id) === PB.id);
+  if (x) { x.linea = PB.linea; save(); if (!$('home').hidden) hBody(); }
+  pbRender();
+  const n = $('pbbody').querySelector('[data-mia="' + l + '"]'); if (n) n.focus();
+  if (PB.linea != null) toast(x ? 'Guardada con la línea ' + lineInfo(l).n : 'Tu línea: ' + lineInfo(l).n + '. Guarda la parada para tenerla en Mis paradas');
+};
 $('pbscrim').onclick = closePanel;
 $('pbsheet').addEventListener('keydown', (e) => { if (e.key === 'Escape') closePanel(); });
 $('pbsave').onclick = () => {
   if (!PB) return;
   const id = PB.id;
   if (pbSaved(id)) store.paradas = store.paradas.filter((x) => String(x.id) !== id);
-  else store.paradas = [{ id: id, nombre: pbName(id) }].concat(store.paradas).slice(0, 8);
+  else store.paradas = [{ id: id, nombre: pbName(id), linea: PB.linea }].concat(store.paradas).slice(0, 8);
   save(); pbRender();
   if (!$('home').hidden) hBody();
   toast(pbSaved(id) ? 'Guardada en Mis paradas' : 'Quitada de Mis paradas');
@@ -2420,7 +2440,8 @@ function openHome() {
   H.q = ''; H.msg = null; H.pick = false; H.pend = null; H.wait = false; H.casa = false; H.busy = ''; H.origen = origenGuardado(); $('hq').value = '';
   $('home').hidden = false; document.body.style.overflow = 'hidden'; $('home').scrollTop = 0;
   FONDO().forEach((e) => { e.inert = true; });
-  hRender();
+  mpEdit = false;
+  hRender(); mpLoad();
   // Al título, no al campo: en el móvil abriría el teclado nada más entrar.
   $('hq-t').focus({ preventScroll: true });
   ensureLibs().then(() => { if ($('home').hidden) return; if (H.q.trim()) hSearch(); else hRender(); }).catch(() => {});
@@ -2445,6 +2466,71 @@ function hRender() {
   q.setAttribute('aria-label', H.casa ? 'Dirección del sitio' : H.pick ? 'Desde dónde sales' : 'A dónde vas');
   $('hclose').hidden = !(cfg.temp || store.trips.length);
   hBody();
+}
+// ---------- Mis paradas de un vistazo (ronda 2, n.º 12) ----------
+// «Si la tarjeta guardada dijera "5 · 7 min" en la pantalla de inicio, dejaría la app oficial.» Horas en la
+// fila para las MP_VIVAS primeras (las más cercanas si sabemos dónde estás); el resto, «toca para ver».
+// Cupo de iTranvías: como mucho una consulta por parada cada MP_CADA, y el Worker además cachea 60 s.
+const MP_VIVAS = 2, MP_CADA = 60000;
+let mpEdit = false, mpUndo = null;
+const mpAt = {};
+function mpOrden() {
+  const me = stHere() || hereAprox(), ps = store.paradas.slice();
+  if (!me || mpEdit || store.mpManual) return ps.map((x) => ({ x, d: null })); // si las ordenaste tú, manda tu orden
+  return ps.map((x) => { const q = posOf(x.id) || (LIB && LIB.meta.pos[x.id]); return { x, d: q ? km(me.p, q) : Infinity }; }).sort((a, b) => a.d - b.d);
+}
+function mpTimes(x) {
+  const d = data[x.id];
+  if (!d || (d.err && !(d.lineas || []).length)) return null;
+  const all = busesOf(x.id, null);
+  const mine = x.linea != null ? all.filter((b) => Number(b.linea) === Number(x.linea)) : [];
+  const bs = (mine.length ? mine : all).slice(0, mine.length ? 2 : 1);
+  if (!bs.length) return 'Sin buses próximos ahora mismo';
+  const li = lineInfo(Number(bs[0].linea));
+  return li.n + ' → ' + hhmm(bs[0].at) + ' (' + (bs[0].left <= 1 ? 'llegando' : bs[0].left + ' min') + ')' + (bs[1] ? ' · ' + hhmm(bs[1].at) : '') + (bs[0].prog ? ' · horario' : '');
+}
+function mpHtml() {
+  const ord = mpOrden(), bus = ICON_BUS.replace(/width="12" height="12"/, 'width="18" height="18"');
+  const head = '<div class="mphead"><div class="lab">Mis paradas</div><button class="mped" data-mp="edit" aria-pressed="' + mpEdit + '">' + (mpEdit ? 'Hecho' : 'Editar') + '</button></div>';
+  if (mpEdit) return head + '<div class="lst">' + store.paradas.map((x, i) => '<div class="hrow mprow"><span class="ht"><b>' + esc(x.nombre) + '</b><small>Parada nº ' + esc(x.id) + (x.linea != null ? ' · línea ' + esc(lineInfo(Number(x.linea)).n) : '') + '</small></span>' +
+    '<button class="mpb" data-mp="up" data-i="' + i + '"' + (i ? '' : ' disabled') + ' aria-label="Subir ' + esc(x.nombre) + '">↑</button><button class="mpb" data-mp="down" data-i="' + i + '"' + (i < store.paradas.length - 1 ? '' : ' disabled') + ' aria-label="Bajar ' + esc(x.nombre) + '">↓</button><button class="mpb del" data-mp="del" data-i="' + i + '" aria-label="Quitar ' + esc(x.nombre) + '">✕</button></div>').join('') + '</div>';
+  return head + '<div class="lst">' + ord.map((o, i) => {
+    const x = o.x, t = i < MP_VIVAS ? mpTimes(x) : null;
+    const sub = t || (i < MP_VIVAS ? 'Parada nº ' + x.id + ' · consultando…' : 'Parada nº ' + x.id + ' · toca para ver');
+    const li = x.linea != null ? lineInfo(Number(x.linea)) : null;
+    return '<button class="hrow" data-pb="' + esc(x.id) + '"' + (x.linea != null ? ' data-pbl="' + esc(x.linea) + '"' : '') + '><span class="hi"' + (li ? ' style="background:' + li.c + ';color:#fff"' : '') + '>' + (li ? '<b class="mpn">' + esc(li.n) + '</b>' : bus) + '</span><span class="ht"><b>' + esc(x.nombre) + '</b><small' + (t ? ' class="mpt"' : '') + '>' + esc(sub) + '</small></span>' + ICON.chev + '</button>';
+  }).join('') + '</div>';
+}
+// Consulta las primeras paradas y repinta; se llama al abrir «¿A dónde vas?» y cada 30 s mientras está abierta.
+async function mpLoad() {
+  if ($('home').hidden || H.pick || H.q.trim() || mpEdit || document.hidden) return;
+  const ids = mpOrden().slice(0, MP_VIVAS).map((o) => String(o.x.id)).filter((id) => {
+    const d = data[id];
+    return !(d && !d.err && Date.now() - d.at < MP_CADA) && !(mpAt[id] && Date.now() - mpAt[id] < MP_CADA);
+  });
+  if (!ids.length) return;
+  for (const id of ids) mpAt[id] = Date.now();
+  await Promise.all(ids.map(loadStop));
+  if ($('home').hidden || H.q.trim() || H.pick || mpEdit) return;
+  const fa = document.activeElement, k = fa && fa.dataset && fa.dataset.pb;
+  hBody();
+  if (k != null) { const n = $('hbody').querySelector('[data-pb="' + k + '"]'); if (n) n.focus({ preventScroll: true }); }
+}
+function mpAct(b) {
+  const a = b.dataset.mp, i = Number(b.dataset.i), ps = store.paradas;
+  if (a === 'edit') { mpEdit = !mpEdit; hBody(); const e = $('hbody').querySelector('.mped'); if (e) e.focus(); if (!mpEdit) mpLoad(); return; }
+  if (a === 'up' || a === 'down') store.mpManual = true;
+  if (a === 'up' && i > 0) [ps[i - 1], ps[i]] = [ps[i], ps[i - 1]];
+  else if (a === 'down' && i < ps.length - 1) [ps[i + 1], ps[i]] = [ps[i], ps[i + 1]];
+  else if (a === 'del') {
+    const x = ps.splice(i, 1)[0];
+    mpUndo = { x, i };
+    if (!ps.length) mpEdit = false;
+    toast('Quitada de Mis paradas', { label: 'Deshacer', fn: () => { if (!mpUndo) return; store.paradas.splice(Math.min(mpUndo.i, store.paradas.length), 0, mpUndo.x); mpUndo = null; save(); if (!$('home').hidden) hBody(); } });
+  }
+  save(); hBody();
+  const n = $('hbody').querySelector('[data-mp="' + a + '"][data-i="' + (a === 'up' ? i - 1 : a === 'down' ? i + 1 : Math.min(i, ps.length - 1)) + '"]:not(:disabled)') || $('hbody').querySelector('.mped');
+  if (n) n.focus();
 }
 function hBody() {
   const box = $('hbody'), o = origin();
@@ -2491,7 +2577,7 @@ function hBody() {
   });
   // «Guarda un sitio» (Yomer, 30 nov): casa, trabajo, clase… no solo la casa; el nombre se elige en el paso siguiente.
   const addCasa = !H.pick ? '<button class="hadd" data-h="lugar"><i>' + IC_PLUS + '</i><span><b>Guarda un sitio</b><small>' + (hayCasa ? 'Trabajo, clase… para ir con un toque' : sh ? 'Tu casa, tu trabajo… para ir con un toque desde donde estés' : 'Escribe la dirección y ve con un toque') + '</small></span></button>' : '';
-  if (store.paradas.length && !H.pick) h += '<div class="lab">Mis paradas</div><div class="lst">' + store.paradas.map((x) => '<button class="hrow" data-pb="' + esc(x.id) + '"><span class="hi">' + ICON_BUS.replace(/width="12" height="12"/, 'width="18" height="18"') + '</span><span class="ht"><b>' + esc(x.nombre) + '</b><small>Parada nº ' + esc(x.id) + ' · ver buses</small></span>' + ICON.chev + '</button>').join('') + '</div>';
+  if (store.paradas.length && !H.pick) h += mpHtml();
   if (rows.length || addCasa) h += '<div class="lab">Guardados</div>' + (rows.length ? '<div class="lst">' + rows.join('') + '</div>' : '') + addCasa;
   // Ronda 2 (30 nov): quien ya sabe su línea o su parada no veía por dónde entrar; las líneas solo estaban al pie, detrás de esta pantalla.
   if (!H.pick) { const al = document.querySelector('.about .alines'); if (al) h += '<div class="lab">¿Ya sabes tu línea?</div><div class="alines hlines">' + al.innerHTML + '</div><p class="note">O busca tu parada arriba, por su nombre o el número del poste.</p>'; }
@@ -2599,7 +2685,8 @@ function hAct(e) {
   else if (b.dataset.g != null) hPick(H.rows[Number(b.dataset.g)]);
   else if (b.dataset.r != null) hPick(H.rec[Number(b.dataset.r)]);
   else if (b.dataset.o != null) hPick(H.ors[Number(b.dataset.o)]);
-  else if (b.dataset.pb != null) openPanel(b.dataset.pb, { from: b });
+  else if (b.dataset.mp != null) mpAct(b);
+  else if (b.dataset.pb != null) openPanel(b.dataset.pb, { from: b, linea: b.dataset.pbl != null ? b.dataset.pbl : null });
   else if (b.dataset.ln != null) openLine(b.dataset.ln, b);
   else if (b.dataset.p != null) hPick(H.pop[Number(b.dataset.p)]);
 }
@@ -2689,6 +2776,7 @@ setInterval(refresh, 30000);
 setInterval(() => { if (!document.hidden) autoTab(); }, 20000); // al ir andando a la parada, que se entere de que ya llegaste
 setInterval(() => { tick(); }, 1000);
 setInterval(render, 15000);
+setInterval(mpLoad, 30000); // Mis paradas, solo con «¿A dónde vas?» abierta (cada parada como mucho cada 60 s)
 }
 </script>
 <!-- Visitas anónimas sin cookies (GoatCounter): no guarda datos personales ni necesita banner. No cuenta localhost. -->
