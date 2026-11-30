@@ -66,12 +66,20 @@ h1.brand svg{flex:none;margin:-2px 0 -4px -3px}
 .svq button{min-height:44px;padding:0 16px;border-radius:22px;border:0;background:var(--bg);color:var(--ink);font:700 15px Figtree,system-ui,sans-serif}
 #svsheet{z-index:35}
 .hzlink{justify-self:center;min-height:40px;padding:0 12px;margin:-4px 0 -6px;border:0;background:none;color:var(--red);font:700 14px Figtree,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-#hzsheet{z-index:36}#hzsheet .pane{gap:10px;padding-top:8px}
+#hzsheet{z-index:38}#hzsheet .pane{gap:10px;padding-top:8px}
 .hzdays{display:flex;gap:6px;flex-wrap:wrap}.hzdays button,.hzdays label{min-height:40px;padding:0 14px;border-radius:20px;border:0;background:var(--bg);color:var(--ink);font:700 14px Figtree,system-ui,sans-serif;display:inline-flex;align-items:center;gap:6px}
 .hzdays button[aria-pressed=true]{background:var(--ink);color:var(--card)}.hzdays input{border:0;background:transparent;color:inherit;font:inherit;max-width:130px}
 #hzmode button{flex:1;min-height:44px;font:700 14px Figtree,system-ui,sans-serif;color:var(--mute);border:0;border-radius:9px;background:transparent}#hzmode button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.1)}
 .hztime{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);border-radius:14px;padding:6px 6px 6px 14px;font-weight:700}.hztime input{min-height:44px;border:0;border-radius:10px;background:var(--card);color:var(--ink);font:800 20px Figtree,system-ui,sans-serif;padding:0 10px;min-width:150px}
 .hzr{display:flex;align-items:center;gap:12px;background:var(--bg);border-radius:14px;padding:10px 12px;margin-top:6px}.hzr .chip{min-width:44px;height:32px;font-size:15px;border-radius:9px;flex:none}.hzr b{display:block;font-size:17px}.hzr small{display:block;font-size:13px;color:var(--mute)}
+#pbsheet{z-index:36}#pbsheet .pane{gap:10px;padding-top:8px}
+.pbact{display:flex;gap:8px;flex-wrap:wrap}
+.pbsave,.pbgo{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:20px;border:0;background:var(--bg);color:var(--ink);font:700 14px Figtree,system-ui,sans-serif;text-decoration:none}
+.pbsave[aria-pressed=true]{background:var(--soft);color:var(--red)}
+.pbl{background:var(--bg);border-radius:14px;overflow:hidden}.pbl .ln:first-child{border-top:0}.pbl .ln.hl{background:var(--soft)}
+.pbl .none{border-top:0;padding:6px 0;font-size:13px}
+.lst>.hrow2{padding:0;gap:0;align-items:stretch}.hrow2>.hrow{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:12px 14px;border:0;background:none;color:var(--ink);font:inherit;text-align:left}.hrow2>.hrow>.ht{flex:1;min-width:0}
+.pbb{flex:none;align-self:center;margin-right:10px;min-height:40px;padding:0 12px;border-radius:20px;border:0;background:var(--soft);color:var(--red);font:700 13px Figtree,system-ui,sans-serif;white-space:nowrap}
 .svlab{font-size:13px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin:6px 4px 0}
 .sheet{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end}
 .sheet[hidden]{display:none}
@@ -441,6 +449,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
       <button class="sx" id="stx" aria-label="Cerrar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="schips" id="stchips"></div>
     <div id="stleave" aria-live="polite"></div>
+    <button class="pbsave" id="stall">Todos los buses de esta parada</button>
     <a class="bigbtn" id="stgo" target="_blank" rel="noopener"></a>
     <button class="bigbtn sec" id="stok" hidden>Listo</button>
     <p class="note" id="stnote">Se abre en tu app de mapas</p>
@@ -457,6 +466,17 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
     <label class="hztime"><span id="hz-tl">Hora</span><input type="time" id="hztime" value="10:00" step="300"></label>
     <div id="hzres" aria-live="polite"></div>
     <p class="note">Horario programado de Tranvías, sin tiempo real. Ese día, mira la app un rato antes.</p>
+    </div>
+  </div>
+<div class="sheet" id="pbsheet" hidden>
+  <button class="scrim" id="pbscrim" aria-label="Cerrar"></button>
+  <div class="pane" role="dialog" aria-modal="true" aria-labelledby="pb-t">
+    <div class="grab"></div>
+    <div class="shd"><div><h2 id="pb-t"></h2><p class="sub" id="pb-sub"></p></div>
+      <button class="sx" id="pbx" aria-label="Cerrar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="pbact"><button class="pbsave" id="pbsave" aria-pressed="false"></button><a class="pbgo" id="pbgo" target="_blank" rel="noopener">Cómo llegar</a></div>
+    <div id="pbbody" aria-live="polite"></div>
+    <p class="legend"><span class="t live">en vivo</span><span class="t old">bus sin señal</span><span class="t sched">horario programado</span></p>
   </div>
 </div>
 <div class="wiz" id="wiz" hidden role="dialog" aria-modal="true" aria-labelledby="wt">
@@ -1618,6 +1638,73 @@ $('hzdays').addEventListener('change', (e) => { if (e.target.id !== 'hzdate' || 
 $('hzmode').onclick = (e) => { const b = e.target.closest('[data-m]'); if (!b) return; HZ.mode = b.dataset.m; try { const v = localStorage.getItem('mibus-hz-' + HZ.mode); if (v) $('hztime').value = v; } catch (er) {} hzDays(); hzRun(); };
 $('hztime').onchange = () => { try { localStorage.setItem('mibus-hz-' + HZ.mode, $('hztime').value); } catch (e) {} hzRun(); };
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-hz]'); if (b) openHz(b); });
+// ---------- Panel de parada: todos los buses de una parada, sin destino ----------
+// Usabilidad (30 nov): quien ya sabe «mi 5 en mi parada» no tenía por dónde entrar («me vuelvo a la app de
+// iTranvías»). Se abre desde la búsqueda («Ver buses» en una parada, o su número), desde «Mis paradas» y desde
+// «Ver parada». Una consulta a iTranvías cada 30 s mientras está abierto, como la pantalla principal.
+let PB = null;
+if (!Array.isArray(store.paradas)) store.paradas = [];
+const pbName = (id) => (LIB && LIB.meta.stops[id]) || stopName(id);
+const pbSaved = (id) => store.paradas.some((x) => String(x.id) === String(id));
+function openPanel(id, o) {
+  o = o || {};
+  if (PB) clearInterval(PB.timer);
+  PB = { id: String(id), linea: o.linea != null ? Number(o.linea) : null, from: o.from || null, timer: 0 };
+  $('pbsheet').hidden = false;
+  pbRender(); pbLoad();
+  PB.timer = setInterval(pbLoad, 30000);
+  $('pbx').focus();
+  if (!LIB) ensureLibs().then(() => { if (PB) pbRender(); }).catch(() => {});
+}
+async function pbLoad() {
+  if (!PB || document.hidden) return;
+  const id = PB.id, d = data[id];
+  if (!(d && !d.err && Date.now() - d.at < 20000)) await loadStop(id); // recién consultada (la de tu trayecto): no se repite
+  if (PB && PB.id === id) pbRender();
+}
+function pbRender() {
+  if (!PB) return;
+  const id = PB.id, d = data[id], q = posOf(id) || (LIB && LIB.meta.pos[id]);
+  $('pb-t').textContent = pbName(id);
+  const gtfs = LIB ? LIB.P.lineasDe(id).map(Number) : [];
+  const bs = busesOf(id, null), by = new Map();
+  for (const l of gtfs) by.set(l, []);
+  for (const b of bs) { const l = Number(b.linea); if (!by.has(l)) by.set(l, []); by.get(l).push(b); }
+  const ls = [...by.keys()].sort((a, b) => ((b === PB.linea) - (a === PB.linea)) || ((by.get(a)[0] || { at: Infinity }).at - (by.get(b)[0] || { at: Infinity }).at) || a - b);
+  $('pb-sub').textContent = 'Parada ' + id + (ls.length ? ' · ' + ls.length + (ls.length > 1 ? ' líneas' : ' línea') : '');
+  const on = pbSaved(id);
+  $('pbsave').setAttribute('aria-pressed', on);
+  $('pbsave').innerHTML = IC_STAR + (on ? 'Guardada en Mis paradas' : 'Guardar parada');
+  $('pbgo').hidden = !q; if (q) $('pbgo').href = mapsLink(q);
+  let h;
+  if (!d) h = '<div class="none">Consultando…</div>';
+  else if (d.err && !(d.lineas || []).length) h = '<div class="none err">Sin datos de iTranvías ahora mismo. Lo volvemos a intentar en 30 s.</div>';
+  else if (!ls.length) h = '<div class="none">Sin buses próximos ahora mismo.</div>';
+  else h = '<div class="pbl">' + ls.map((l) => {
+    const li = lineInfo(l), list = by.get(l).slice(0, 3);
+    return '<div class="ln' + (l === PB.linea ? ' hl' : '') + '"><div class="chip" style="background:' + li.c + '" aria-label="Línea ' + esc(li.n) + '">' + esc(li.n) + '</div><div class="ts">' +
+      (list.length ? list.map(tchip).join('') : '<span class="none">Sin buses próximos</span>') + '</div></div>';
+  }).join('') + '</div>';
+  $('pbbody').innerHTML = h;
+}
+function closePanel() {
+  if (!PB) return;
+  const f = PB.from; clearInterval(PB.timer); PB = null; $('pbsheet').hidden = true;
+  if (f && document.contains(f)) f.focus();
+}
+$('pbx').onclick = closePanel;
+$('pbscrim').onclick = closePanel;
+$('pbsheet').addEventListener('keydown', (e) => { if (e.key === 'Escape') closePanel(); });
+$('pbsave').onclick = () => {
+  if (!PB) return;
+  const id = PB.id;
+  if (pbSaved(id)) store.paradas = store.paradas.filter((x) => String(x.id) !== id);
+  else store.paradas = [{ id: id, nombre: pbName(id) }].concat(store.paradas).slice(0, 8);
+  save(); pbRender();
+  if (!$('home').hidden) hBody();
+  toast(pbSaved(id) ? 'Guardada en Mis paradas' : 'Quitada de Mis paradas');
+};
+$('stall').onclick = () => { const id = ST && ST.id; if (id == null) return; closeStop(); openPanel(id); };
 function planLabel() { margenLabel(); $('pl').textContent = tab === 'ida' ? 'Quiero llegar a las' : 'Quiero salir a las'; try { const v = localStorage.getItem('mibus-plan-' + tab); $('pt').value = v || (tab === 'ida' ? '10:00' : '22:00'); } catch (e) {} $('pr').innerHTML = ''; }
 const hm = (t) => { const [h, m] = String(t).split(':').map(Number); return h * 60 + m; };
 const hmTxt = (n) => { n = ((n % 1440) + 1440) % 1440; return String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0'); };
@@ -2158,10 +2245,14 @@ function hBody() {
     h += ls.map((l) => {
       const li = lineInfo(Number(l.id)), ex = LIB.P.extremos(l.id);
       return '<div class="wcard lcard"><div class="lhead"><span class="chip" style="background:' + li.c + '">' + esc(l.n) + '</span><span><b>Línea ' + esc(l.n) + '</b>' + (ex ? '<small>' + esc(ex[0]) + ' ⇄ ' + esc(ex[1]) + '</small>' : '') + '</span></div>' +
-        '<p class="note">Dinos a dónde vas y, si el ' + esc(l.n) + ' te lleva, te decimos en qué parada cogerlo y cuándo pasa.</p></div>';
+        '<p class="note">¿Cuándo pasa por tu parada? Busca la parada por su nombre o su número (está en el poste) y toca «Ver buses». O dinos a dónde vas y te decimos si el ' + esc(l.n) + ' te lleva.</p></div>';
     }).join('');
     if (!LIB) h += '<p class="note">Cargando…</p>';
-    else if (H.res.length) h += '<div class="lst">' + H.res.map((r, i) => '<button class="hrow" data-k="' + i + '"><span class="ht"><b>' + esc(r.nombre) + '</b><small>' + esc(TIPO[r.tipo] || '') + (r.detalle ? ' · ' + esc(r.detalle) : '') + '</small></span></button>').join('') + '</div>' + (H.searching ? '<p class="note">Buscando más…</p>' : '');
+    else if (H.res.length) h += '<div class="lst">' + H.res.map((r, i) => {
+      const row = '<button class="hrow" data-k="' + i + '"><span class="ht"><b>' + esc(r.nombre) + '</b><small>' + esc(TIPO[r.tipo] || '') + (r.detalle ? ' · ' + esc(r.detalle) : '') + '</small></span></button>';
+      // Una parada: tocarla es ir hasta ella; «Ver buses» enseña lo que pasa por ella.
+      return r.tipo === 'parada' && r.id != null && !H.pick ? '<div class="hrow2">' + row + '<button class="pbb" data-pb="' + esc(r.id) + '" aria-label="Ver buses de ' + esc(r.nombre) + '">Ver buses</button></div>' : row;
+    }).join('') + '</div>' + (H.searching ? '<p class="note">Buscando más…</p>' : '');
     else if (H.searching || !ls.length) h += '<p class="note">' + (H.searching ? 'Buscando…' : 'Sin resultados. Prueba con el nombre de la calle o de un sitio conocido.') + '</p>';
     box.innerHTML = h; return;
   }
@@ -2179,6 +2270,7 @@ function hBody() {
     return '<button class="hrow" data-g="' + i + '"><span class="hi' + (casa ? ' home' : '') + '">' + (casa ? IC_HOME : IC_STAR) + '</span><span class="ht"><b>' + esc(casa && !H.pick ? 'Volver a casa' : x.nombre) + '</b><small>' + esc(casa ? 'Casa' : x.sub) + '</small></span>' + ICON.chev + '</button>';
   });
   const addCasa = !hayCasa && !H.pick ? '<button class="hadd" data-h="lugar"><i>' + IC_PLUS + '</i><span><b>Guarda tu casa</b><small>' + (sh ? 'Para volver con un toque desde donde estés' : 'Hazlo cuando estés en casa, con la ubicación activada') + '</small></span></button>' : '';
+  if (store.paradas.length && !H.pick) h += '<div class="lab">Mis paradas</div><div class="lst">' + store.paradas.map((x) => '<button class="hrow" data-pb="' + esc(x.id) + '"><span class="hi">' + ICON_BUS.replace(/width="12" height="12"/, 'width="18" height="18"') + '</span><span class="ht"><b>' + esc(x.nombre) + '</b><small>Parada ' + esc(x.id) + ' · ver buses</small></span>' + ICON.chev + '</button>').join('') + '</div>';
   if (rows.length || addCasa) h += '<div class="lab">Guardados</div>' + (rows.length ? '<div class="lst">' + rows.join('') + '</div>' : '') + addCasa;
   if (!H.pick) {
     H.rec = store.recent.filter((r) => r && r.pos && !todos.some((x) => km(x.pos, r.pos) < 0.15) && !(yo && km(yo, r.pos) <= CERCA_DESTINO_KM)).slice(0, 4);
@@ -2279,6 +2371,7 @@ function hAct(e) {
   else if (b.dataset.g != null) hPick(H.rows[Number(b.dataset.g)]);
   else if (b.dataset.r != null) hPick(H.rec[Number(b.dataset.r)]);
   else if (b.dataset.o != null) hPick(H.ors[Number(b.dataset.o)]);
+  else if (b.dataset.pb != null) openPanel(b.dataset.pb, { from: b });
   else if (b.dataset.p != null) hPick(H.pop[Number(b.dataset.p)]);
 }
 $('hwhere').onclick = hAct;
