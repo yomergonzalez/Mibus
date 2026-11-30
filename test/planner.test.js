@@ -230,3 +230,15 @@ test('opcionesHora: llegar a las / salir a las, con lo que andas', () => {
 test('horasEnParada: en una cabecera, llegada y salida a 1–2 min cuentan una vez (la salida)', () => {
   assert.deepEqual(MiBusPlanner.horasEnParada({ l: { 2000: { 0: [571, 572, 590, 600, 601] } } }, [0]), { 2000: [572, 590, 601] });
 });
+
+test('dondeVa: el bus que llega en N min, interpolado en su recorrido', () => {
+  // Línea 100, sentido 0: A(0 min) → C(5) → D(12). Llega a D en 3 min → va entre C y D, a 4/7 de C.
+  const x = plan.dondeVa('100', '4', 3);
+  assert.equal(x.desde, '3'); assert.equal(x.hasta, '4'); assert.equal(x.cabecera, false);
+  assert.ok(Math.abs(x.pos[0] - (43.01 + 0.02 * 4 / 7)) < 1e-9, String(x.pos));
+  // En 0 min: en la parada. Más minutos que el recorrido: aún en la cabecera.
+  assert.deepEqual(plan.dondeVa('100', '4', 0).pos, [43.03, -8.0]);
+  const c = plan.dondeVa('100', '4', 30);
+  assert.equal(c.cabecera, true); assert.deepEqual(c.pos, [43.0, -8.0]);
+  assert.equal(plan.dondeVa('200', '3', 2), null, 'la 200 no pasa por C');
+});
