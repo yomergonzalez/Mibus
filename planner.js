@@ -107,6 +107,19 @@
       return out;
     }
 
+    /**
+     * De dónde a dónde va una línea: [primera, última] parada del recorrido más frecuente del sentido 0
+     * (con sus nombres), o null si no está en el GTFS. Para «Línea 5 · Porta Real ⇄ Castrillón».
+     */
+    function extremos(linea) {
+      const s = routes[linea] && (routes[linea]['0'] || routes[linea][Object.keys(routes[linea])[0]]);
+      if (!s || !s.length) return null;
+      const v = s.reduce((a, b) => ((b.n || 0) > (a.n || 0) ? b : a));
+      if (!v.p || v.p.length < 2) return null;
+      const nm = (id) => nombres[id] || 'Parada ' + id;
+      return [nm(v.p[0][0]), nm(v.p[v.p.length - 1][0])];
+    }
+
     /** Paradas con algún recorrido a menos de radioM del punto, de la más cercana a la más lejana. */
     function paradasCerca(punto, radioM, max) {
       radioM = radioM || 400;
@@ -291,7 +304,7 @@
         .sort((x, y) => x.total - y.total || x.minAndandoIni - y.minAndandoIni);
     }
 
-    return { paradasCerca, opcionesDirectas, opcionesConTransbordo, mejoresPorLinea, porParadaDeSubida, tramos, lineasDe, distM, minAndando };
+    return { extremos, paradasCerca, opcionesDirectas, opcionesConTransbordo, mejoresPorLinea, porParadaDeSubida, tramos, lineasDe, distM, minAndando };
   }
 
   return { crear, distM, minAndando };

@@ -187,3 +187,9 @@ test('cabecera: las paradas justo antes de la cabecera sirven para el sentido qu
   // El sentido que llega a la cabecera sigue igual: de Q a P.
   assert.equal(p.tramos([{ id: '11', minAndando: 0 }], [{ id: '12', minAndando: 0 }]).length, 1);
 });
+
+test('extremos: primera y última parada del recorrido más frecuente del sentido 0', () => {
+  assert.deepEqual(plan.extremos('100'), ['A', 'D']);
+  assert.deepEqual(plan.extremos('200'), ['D', 'A']);
+  assert.equal(plan.extremos('999'), null);
+});
