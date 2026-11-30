@@ -136,7 +136,7 @@
     map.attributionControl.setPrefix(false);
     fondo(map, el, !!(o && o.oscuro), o && o.listo);
     const tapa = document.createElement('button');
-    tapa.type = 'button'; tapa.className = 'mm-tapa'; tapa.innerHTML = '<span>Toca para mover el mapa</span>';
+    tapa.type = 'button'; tapa.className = 'mm-tapa'; tapa.tabIndex = -1; tapa.setAttribute('aria-hidden', 'true'); tapa.innerHTML = '<span>Toca para mover el mapa</span>';
     tapa.addEventListener('click', () => {
       map.dragging.enable(); map.touchZoom.enable(); map.scrollWheelZoom.enable(); map.doubleClickZoom.enable(); map.keyboard.enable();
       tapa.remove();

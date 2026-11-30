@@ -51,7 +51,7 @@
     'Próximo bus': 'Next bus', 'Próximo al que llegas': 'Next one you can catch', 'Próximo en tu parada fijada': 'Next at your pinned stop', 'Pasa a las': 'Comes at',
     'Llegando': 'Arriving', 'Luego': 'Then', 'Está llegando, no te da tiempo:': 'Arriving now, you won’t make it:', 'Antes pasa uno, no te da tiempo:': 'One comes earlier, you won’t make it:',
     '¿Otro día u hora?': 'Another day or time?', 'Ver parada': 'See stop', 'Tu parada': 'Your stop', 'Tus paradas': 'Your stops',
-    'en vivo': 'live', 'En vivo': 'Live', 'bus sin señal': 'bus without signal', 'Bus sin señal': 'Bus without signal', 'horario programado': 'scheduled', 'llegando': 'arriving',
+    'en vivo': 'live', '(en vivo)': '(live)', '(bus sin señal)': '(bus without signal)', 'Sin resultados': 'No results', 'Mapa de la parada': 'Stop map', 'En vivo': 'Live', 'bus sin señal': 'bus without signal', 'Bus sin señal': 'Bus without signal', 'horario programado': 'scheduled', 'llegando': 'arriving',
     '(pasa antes del que te da tiempo)': '(comes before the one you can catch)', '(horario programado)': '(scheduled)', '(bus sin señal)': '(bus without signal)', '(aprox.)': '(approx.)',
     '¿Cómo se paga el bus?': 'How do I pay for the bus?', 'Consultando…': 'Checking…', 'Sin datos de iTranvías ahora mismo.': 'No data from iTranvías right now.',
     'Sin buses próximos': 'No buses coming', 'Sin buses próximos ahora mismo.': 'No buses coming right now.', 'No se pudo conectar con iTranvías. Prueba a actualizar.': 'Couldn’t reach iTranvías. Try refreshing.',
@@ -143,6 +143,10 @@
   var MES = { enero: 'January', febrero: 'February', marzo: 'March', abril: 'April', mayo: 'May', junio: 'June', julio: 'July', agosto: 'August', septiembre: 'September', octubre: 'October', noviembre: 'November', diciembre: 'December' };
   var DIA = { 'laborable': 'weekdays', 'día laborable': 'weekdays', 'sábado': 'Saturdays', 'domingo o festivo': 'Sundays and holidays' };
   var PAT = [
+    [/^Ver la vuelta: de (.+) a (.+)$/, 'See the way back: from $1 to $2'],
+    [/^Ver la ida: de (.+) a (.+)$/, 'See the way there: from $1 to $2'],
+    [/^Mapa: parada (.+)$/, 'Map: stop $1'],
+    [/^(\d+) resultados?$/, function (m, n) { return n + (n === '1' ? ' result' : ' results'); }],
     [/^Parada nº (\w+)$/, 'Stop $1'],
     [/^Parada nº (\w+) · (\d+) línea(s?)$/, 'Stop $1 · $2 line$3'],
     [/^Parada nº (\w+) · ver buses$/, 'Stop $1 · see buses'],
