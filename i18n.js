@@ -71,7 +71,7 @@
     'Cargando el mapa…': 'Loading the map…', 'Centrar en ti y la parada': 'Centre on you and the stop', 'Cerrar': 'Close', 'Todos los buses de esta parada': 'All buses at this stop',
     'Se abre en tu app de mapas': 'Opens in your maps app', 'Cómo llegar': 'Directions', 'Cómo llegar andando': 'Walking directions', 'Toca para mover el mapa': 'Tap to move the map',
     'No se pudo cargar el mapa. Con «Cómo llegar» lo ves en tu app de mapas.': 'Couldn’t load the map. “Directions” shows it in your maps app.', 'Aquí': 'Here', 'Ruta:': 'Route:',
-    'Guardar parada': 'Save stop', 'Guardada en Mis paradas': 'Saved in My stops', 'Quitada de Mis paradas': 'Removed from My stops', 'Mis paradas': 'My stops', 'Cómo llegar desde la parada': 'Directions from the stop', 'Ver buses': 'See buses',
+    'Guardar parada': 'Save stop', 'Guardada en Mis paradas': 'Saved in My stops', 'Quitada de Mis paradas': 'Removed from My stops', 'Mis paradas': 'My stops', 'Este trayecto no tiene buses que calcular.': 'This trip has no buses to work out.', 'Cómo llegar desde la parada': 'Directions from the stop', 'Ver buses': 'See buses',
     'Sin datos de iTranvías ahora mismo. Lo volvemos a intentar en 30 s.': 'No data from iTranvías right now. We’ll try again in 30 s.',
     // Otro día u hora
     'Cómo': 'How', 'Hora': 'Time', 'Otro día': 'Another day', 'Tengo que estar allí a las': 'I need to be there by', 'Salgo a las': 'I leave at',
@@ -149,6 +149,8 @@
     [/^(\d+) resultados?$/, function (m, n) { return n + (n === '1' ? ' result' : ' results'); }],
     [/^Parada nº (\w+)$/, 'Stop $1'],
     [/^‹ Línea (\w+)$/, '‹ Line $1'],
+    [/^El (\w+) de las (\d\d:\d\d) en (.+) · cambias al (\w+) de las (\d\d:\d\d) en (.+)$/, 'The $1 at $2 from $3 · change to the $4 at $5 at $6'],
+    [/^En (.+) · cambias al (\w+) de las (\d\d:\d\d) en (.+)$/, 'From $1 · change to the $2 at $3 at $4'],
     [/^El bus pone «(.+)»$/, 'The bus says “$1”'],
     [/^Elegimos el (\w+): llegas antes \((\d\d:\d\d)\)\. El (\w+) llegaría a las (\d\d:\d\d)\.$/, 'We picked the $1: you arrive sooner ($2). The $3 would get you there at $4.'],
     [/^Parada nº (\w+) · aquí bajas$/, 'Stop $1 · get off here'],

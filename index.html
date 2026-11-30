@@ -79,6 +79,7 @@ h1.brand svg{flex:none;margin:-2px 0 -4px -3px}
 #hzmode button{flex:1;min-height:44px;font:700 14px Figtree,system-ui,sans-serif;color:var(--mute);border:0;border-radius:9px;background:transparent}#hzmode button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.1)}
 .hztime{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);border-radius:14px;padding:6px 6px 6px 14px;font-weight:700}.hztime input{min-height:44px;border:0;border-radius:10px;background:var(--card);color:var(--ink);font:800 20px Figtree,system-ui,sans-serif;padding:0 10px;min-width:150px}
 .hzr{display:flex;align-items:center;gap:12px;background:var(--bg);border-radius:14px;padding:10px 12px;margin-top:6px}.hzr .chip{min-width:44px;height:32px;font-size:15px;border-radius:9px;flex:none}.hzr b{display:block;font-size:17px}.hzr small{display:block;font-size:13px;color:var(--mute)}
+.hzc{display:flex;flex-direction:column;gap:4px;flex:none}
 #lnsheet{z-index:36}#lnsheet .pane{gap:10px;padding-top:8px;display:flex;flex-direction:column;overflow:hidden}#lnsheet .pane>*{flex:none}
 /* iPhone (30 nov): la lista no hacía scroll. Ahora la cabecera queda fija y la lista es la que se desliza. */
 #lnsheet .pane>#lnlist{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
@@ -1016,7 +1017,7 @@ function viaHero(s) {
   const next = b2s.find((x) => x.at > b2.at);
   if (next) h += '<div class="vfoot">Si lo pierdes, el siguiente ' + esc(l2.n) + ' pasa a las <b>' + hhmm(next.at) + '</b></div>';
   heroBus = null;
-  return h + '</section>';
+  return h + '<button class="hzlink" data-hz="1">¿Otro día u hora?</button></section>';
 }
 // Lista agrupada por parada: el «sal en» depende de la parada (lo que tardas andando), así que va una vez por parada
 // y dentro cada línea con sus próximas horas. Paradas en orden de su primer bus (la del grande, primero).
@@ -1797,14 +1798,15 @@ async function hzRun() {
   const a = endPos(cfg, tab === 'ida' ? 'origen' : 'destino');
   const cands = [];
   for (const s of cfg[tab]) {
-    if (s.via) continue; // con cambio: fuera por ahora
     const go = directFrom(s.id) || {}, q = posOf(s.id) || (LIB.meta.pos[s.id]);
     const andar = a && q ? Math.ceil(km(a, q) * 1000 * RODEO / ANDAR_M_MIN) + margen() : null;
+    // Con un cambio (ronda 2, n.º 15): el primer bus, andar al segundo y el segundo, con sus horas de ese día.
+    if (s.via) { const V = s.via; for (const l of s.lines || []) cands.push({ parada: String(s.id), linea: String(l), minBus: V.bus, minPie: V.pie || 0, minAndar: andar, cambio: { parada: String(V.id), linea: String(V.lines[0]), minBus: V.bus2 || 0, minFin: V.fin || 0 } }); continue; }
     for (const l of Object.keys(go)) if (!s.lines || s.lines.indexOf(Number(l)) >= 0) cands.push({ parada: String(s.id), linea: String(l), minBus: go[l].bus, minPie: go[l].pie, minAndar: andar, baja: go[l].baja });
   }
-  if (!cands.length) { box.innerHTML = '<p class="note">Este trayecto no tiene buses directos que calcular.</p>'; return; }
+  if (!cands.length) { box.innerHTML = '<p class="note">Este trayecto no tiene buses que calcular.</p>'; return; }
   const horas = {};
-  await Promise.all([...new Set(cands.map((c) => c.parada))].map(async (id) => {
+  await Promise.all([...new Set(cands.flatMap((c) => (c.cambio ? [c.parada, c.cambio.parada] : [c.parada])))].map(async (id) => {
     if (!(id in HZ.stops)) HZ.stops[id] = await gtfsGet('stops/' + id + '.json');
     horas[id] = window.MiBusPlanner.horasEnParada(HZ.stops[id], dia.pats);
   }));
@@ -1814,15 +1816,18 @@ async function hzRun() {
   const tipo = 'Horario de ' + (dia.tipo === 'laborable' ? 'día laborable' : dia.tipo) + (dia.estimado ? ' (estimado: aún no está publicado el de ese día)' : '');
   if (!ops.length) {
     // Sin buses: decimos cuál es el último (o el primero) de ese día, que es lo que hace falta saber de noche.
-    const ex = window.MiBusPlanner.extremoDelDia(cands, horas, HZ.mode === 'llegar' ? 'primero' : 'ultimo'), li = ex && lineInfo(Number(ex.linea));
+    const ex = window.MiBusPlanner.extremoDelDia(cands.filter((c) => !c.cambio), horas, HZ.mode === 'llegar' ? 'primero' : 'ultimo'), li = ex && lineInfo(Number(ex.linea));
     box.innerHTML = '<p class="note" style="margin:0">' + esc(tipo) + '</p><p class="note">' + (HZ.mode === 'llegar' ? 'Ningún bus llega antes de esa hora.' : 'No hay ningún bus después de esa hora.') + '</p>' +
       (ex ? '<div class="hzr"><span class="chip" style="background:' + li.c + '">' + esc(li.n) + '</span><span><b>' + (HZ.mode === 'llegar' ? 'Primer bus ese día: llega a las ' + hmMin(ex.llega) : 'Último bus ese día: ' + hmMin(ex.pasa)) + '</b><small>' + esc('En ' + shortName(ex.parada)) + '</small></span></div>' : '');
     return;
   }
   box.innerHTML = '<p class="note" style="margin:0">' + esc(tipo) + '</p>' + ops.map((o) => {
-    const li = lineInfo(Number(o.linea)), c = cands.find((x) => x.parada === o.parada && x.linea === o.linea);
-    return '<div class="hzr"><span class="chip" style="background:' + li.c + '">' + esc(li.n) + '</span><span><b>' + (o.sal != null ? 'Sal a las ' + hmMin(o.sal) : 'Pasa a las ' + hmMin(o.pasa)) + ' · llegas ' + hmMin(o.llega) + '</b><small>' +
-      esc((o.sal != null ? 'El ' + li.n + ' de las ' + hmMin(o.pasa) + ' en ' : 'En ') + shortName(o.parada) + ' · bajas en ' + c.baja) + '</small></span></div>';
+    const li = lineInfo(Number(o.linea)), c = cands.find((x) => x.parada === o.parada && x.linea === o.linea && !x.cambio === !o.cambio);
+    const l2 = o.cambio && lineInfo(Number(o.cambio.linea));
+    const chips = '<span class="chip" style="background:' + li.c + '">' + esc(li.n) + '</span>' + (l2 ? '<span class="chip" style="background:' + l2.c + '">' + esc(l2.n) + '</span>' : '');
+    const det = (o.sal != null ? 'El ' + li.n + ' de las ' + hmMin(o.pasa) + ' en ' : 'En ') + shortName(o.parada) +
+      (l2 ? ' · cambias al ' + l2.n + ' de las ' + hmMin(o.cambio.pasa) + ' en ' + shortName(o.cambio.parada) : ' · bajas en ' + c.baja);
+    return '<div class="hzr' + (l2 ? ' dos' : '') + '"><span class="hzc">' + chips + '</span><span><b>' + (o.sal != null ? 'Sal a las ' + hmMin(o.sal) : 'Pasa a las ' + hmMin(o.pasa)) + ' · llegas ' + hmMin(o.llega) + '</b><small>' + esc(det) + '</small></span></div>';
   }).join('');
 }
 $('hzx').onclick = closeHz; $('hzscrim').onclick = closeHz;
