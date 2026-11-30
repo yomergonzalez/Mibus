@@ -21,13 +21,20 @@
   // Coordenadas tomadas de las paradas más cercanas del GTFS; El Corte Inglés, aproximada.
   const POPULARES = [
     { nombre: 'Praza das Conchiñas', detalle: 'Agra do Orzán', pos: [43.36144, -8.41956], alias: ['conchinas', 'conchillas', 'plaza de las conchinas', 'mercado', 'agra', 'orzan'] }, // pin de Yomer (28 nov)
+    // Turistas (usabilidad, 30 nov): «Torre de Hercules» sin tilde solo encontraba la parada, no el monumento.
+    // Turistas en inglés (30 nov): «tower of hercules», «train station», «beach»…
+    { nombre: 'Torre de Hércules', detalle: 'Monumento', pos: [43.3858, -8.4063], alias: ['torre', 'hercules', 'faro', 'torre de hercules', 'tower of hercules', 'tower', 'lighthouse'] },
     { nombre: 'El Corte Inglés', detalle: 'Ramón y Cajal', pos: [43.3535, -8.404], alias: ['corte ingles', 'eci', 'ramon y cajal'] },
-    { nombre: 'Hospital (CHUAC)', detalle: 'As Xubias', pos: [43.3445, -8.388], alias: ['chuac', 'hospital', 'urgencias', 'xubias', 'materno'] },
-    { nombre: 'Campus de Elviña', detalle: 'Universidade', pos: [43.3335, -8.41], alias: ['campus', 'elvina', 'universidad', 'universidade', 'udc', 'facultad'] },
-    { nombre: 'Marineda City', detalle: 'Centro comercial', pos: [43.346, -8.429], alias: ['marineda', 'centro comercial'] },
-    { nombre: 'Estación de tren', detalle: 'San Cristóbal', pos: [43.3525, -8.409], alias: ['tren', 'renfe', 'adif', 'estacion de trens', 'san cristobal'] },
-    { nombre: 'Obelisco', detalle: 'Centro', pos: [43.3687, -8.4018], alias: ['obelisco', 'centro', 'cantones', 'marina'] },
-    { nombre: 'Estación de autobuses', detalle: 'Caballeros', pos: [43.3533, -8.4062], alias: ['autobuses', 'estacion de buses', 'alsa', 'monbus', 'caballeros', 'cabaleiros'] },
+    { nombre: 'Hospital (CHUAC)', detalle: 'As Xubias', pos: [43.3445, -8.388], alias: ['chuac', 'hospital', 'urgencias', 'xubias', 'materno', 'emergency'] },
+    { nombre: 'Campus de Elviña', detalle: 'Universidade', pos: [43.3335, -8.41], alias: ['campus', 'elvina', 'universidad', 'universidade', 'udc', 'facultad', 'university'] },
+    { nombre: 'Marineda City', detalle: 'Centro comercial', pos: [43.346, -8.429], alias: ['marineda', 'centro comercial', 'mall', 'shopping centre', 'shopping center'] },
+    { nombre: 'Estación de tren', detalle: 'San Cristóbal', pos: [43.3525, -8.409], alias: ['tren', 'renfe', 'adif', 'estacion de trens', 'san cristobal', 'train station', 'railway station', 'train'] },
+    { nombre: 'Obelisco', detalle: 'Centro', pos: [43.3687, -8.4018], alias: ['obelisco', 'centro', 'cantones', 'marina', 'city centre', 'city center', 'downtown'] },
+    { nombre: 'Estación de autobuses', detalle: 'Caballeros', pos: [43.3533, -8.4062], alias: ['autobuses', 'estacion de buses', 'alsa', 'monbus', 'caballeros', 'cabaleiros', 'bus station', 'coach station'] },
+    { nombre: 'Praza de María Pita', detalle: 'Concello · Cidade Vella', pos: [43.3709, -8.3961], alias: ['maria pita', 'plaza de maria pita', 'ayuntamiento', 'concello', 'ciudad vieja', 'cidade vella', 'town hall', 'city hall', 'old town'] },
+    { nombre: 'Playa de Riazor', detalle: 'Riazor · Orzán', pos: [43.3686, -8.4108], alias: ['riazor', 'playa', 'praia', 'orzan', 'playa del orzan', 'estadio', 'beach', 'riazor beach', 'stadium'] },
+    { nombre: 'Aquarium Finisterrae', detalle: 'Paseo Marítimo', pos: [43.3810, -8.4080], alias: ['aquarium', 'acuario', 'finisterrae', 'domus', 'casa del hombre'] },
+    { nombre: 'Castillo de San Antón', detalle: 'Museo', pos: [43.3672, -8.3891], alias: ['san anton', 'castillo', 'castelo', 'museo arqueologico', 'castle', 'archaeology museum'] },
   ];
 
   function norm(v) {
@@ -54,13 +61,42 @@
     return POPULARES.filter((p) => encaja(q, p.nombre) || p.alias.some((a) => encaja(q, a))).map(sin);
   }
 
+  /**
+   * Líneas que nombra la búsqueda: «5», «línea 5», «el 5», «L5», «bus 1A», «UDC». Solo nombre exacto
+   * («1» no es el «1A»). Una por nombre (la BUH tiene dos ids). Usabilidad (30 nov): «línea 5» daba
+   * «Sin resultados» y «línea 1» sacaba «Linda», y quien ya sabe su línea no tenía por dónde entrar.
+   */
+  function lineas(q, meta) {
+    if (!meta || !meta.lines) return [];
+    const s = norm(q).replace(/^(la |el )?(lineas?|autobus|bus|l)(?= ?[0-9])\s*/, '').replace(/^(la |el )?(lineas?|autobus|bus) /, '').replace(/^(el|la) /, '').trim();
+    // El búho (BUH) por su nombre: «búho», «nocturno», «bus nocturno», «night bus».
+    if (/^(buho|nocturno|bus nocturno|night|night bus|owl)$/.test(s)) return lineas('BUH', meta);
+    if (!s || s.length > 4 || s.indexOf(' ') >= 0) return [];
+    const out = [];
+    for (const id of Object.keys(meta.lines)) {
+      const l = meta.lines[id];
+      if (l && norm(l.n) === s && !out.some((x) => x.n === l.n)) out.push({ id, n: l.n, c: l.c });
+    }
+    return out;
+  }
+
   /** Paradas cuyo nombre encaja con la búsqueda (meta = gtfs/meta.json). */
   function paradas(q, meta, max) {
-    if (!q || norm(q).length < 3 || !meta) return [];
+    if (!q || !meta) return [];
+    // Por número, el del poste: «529», «parada 529», «nº 529».
+    const num = norm(q).match(/^(?:parada |paradas |p |n |no |num |numero )?(\d{1,4})$/);
+    if (num) {
+      const id = String(Number(num[1])), pos = meta.pos && meta.pos[id];
+      return meta.stops && meta.stops[id] && pos ? [{ nombre: meta.stops[id], detalle: 'Parada nº ' + id, tipo: 'parada', pos, id }] : [];
+    }
+    if (norm(q).length < 3) return [];
+    // Usabilidad (30 nov, ronda 2): «Plaza de Ourense» no encontraba «Pza. de Ourense» ni «Ronda de Outeiro»
+    // a «Rda. de Outeiro». Se compara también sin el tipo de vía ni las abreviaturas.
+    const nq = nucleoCalle(q);
     const out = [];
     for (const id of Object.keys(meta.stops || {})) {
-      const pos = meta.pos && meta.pos[id];
-      if (pos && encaja(q, meta.stops[id])) out.push({ nombre: meta.stops[id], detalle: 'Parada ' + id, tipo: 'parada', pos, id });
+      const pos = meta.pos && meta.pos[id], n = meta.stops[id];
+      if (pos && (encaja(q, n) || (nq && encaja(nq, nucleoCalle(n))))) out.push({ nombre: n, detalle: 'Parada nº ' + id, tipo: 'parada', pos, id });
     }
     out.sort((a, b) => a.nombre.length - b.nombre.length);
     return out.slice(0, max || 3);
@@ -136,10 +172,14 @@
    */
   function mezclar(q, remotos, meta, max) {
     remotos = conPortal(q, remotos, meta);
-    const todos = remotos.filter((r) => r.aprox).concat(populares(q), remotos.filter((r) => !r.aprox), paradas(q, meta));
+    // Las paradas van antes que lo de OpenStreetMap: así no cambian de sitio cuando llega la respuesta
+    // remota, y nunca se quitan por parecerse a un sitio («Os Mallos, Biscaia» junto al barrio Os Mallos):
+    // una parada lleva a «Ver buses», un sitio a «cómo llegar».
+    const pq = paradas(q, meta, 4);
+    const todos = remotos.filter((r) => r.aprox).concat(populares(q), pq, remotos.filter((r) => !r.aprox));
     const out = [];
     for (const r of todos) {
-      const rep = out.some((o) => distM(o.pos, r.pos) < 400 && (norm(o.nombre) === norm(r.nombre) || encaja(o.nombre, r.nombre) || encaja(r.nombre, o.nombre)));
+      const rep = r.tipo !== 'parada' && out.some((o) => o.tipo !== 'parada' && distM(o.pos, r.pos) < 400 && (norm(o.nombre) === norm(r.nombre) || encaja(o.nombre, r.nombre) || encaja(r.nombre, o.nombre)));
       if (!rep) out.push(r);
     }
     return out.slice(0, max || 8);
@@ -172,5 +212,5 @@
     return mezclar(q, await remoto(q, opts), opts.meta, opts.max);
   }
 
-  return { POPULARES, populares, paradas, mezclar, remoto, buscar, norm, encaja, conNumero, portal, conPortal };
+  return { POPULARES, populares, lineas, paradas, mezclar, remoto, buscar, norm, encaja, conNumero, portal, conPortal };
 });

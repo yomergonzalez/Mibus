@@ -99,3 +99,56 @@ test('con número: la calle sin portal pasa a «Calle, N» en su sitio aproximad
   assert.equal(t.filter((x) => /200/.test(x.nombre)).length, 1);
   assert.ok(!t.some((x) => x.aprox));
 });
+
+test('lineas: «5», «línea 5», «el 5», «L5», «UDC»; nombre exacto y una por nombre', () => {
+  const ids = (q) => B.lineas(q, meta).map((l) => l.n);
+  for (const q of ['5', 'línea 5', 'Linea 5', 'la línea 5', 'el 5', 'L5', 'l 5', 'bus 5']) assert.deepEqual(ids(q), ['5'], q);
+  assert.deepEqual(ids('1'), ['1'], '«1» no es el «1A»');
+  assert.deepEqual(ids('línea 1a'), ['1A']);
+  assert.deepEqual(ids('UDC'), ['UDC']);
+  assert.deepEqual(ids('buh'), ['BUH'], 'la BUH tiene dos ids: sale una vez');
+  for (const q of ['búho', 'nocturno', 'bus nocturno', 'night bus', 'Night']) assert.deepEqual(ids(q), ['BUH'], q);
+  for (const q of ['linda', 'lugo', 'hospital', 'línea', '', 'calle 5 de mayo']) assert.deepEqual(ids(q), [], q);
+});
+
+test('populares: sitios para turistas, con o sin tildes', () => {
+  assert.equal(B.populares('Torre de Hercules')[0].nombre, 'Torre de Hércules');
+  assert.equal(B.populares('torre de hércules')[0].nombre, 'Torre de Hércules');
+  assert.equal(B.populares('maria pita')[0].nombre, 'Praza de María Pita');
+  assert.equal(B.populares('acuario')[0].nombre, 'Aquarium Finisterrae');
+  // Al buscar «Torre de Hercules» sale primero el monumento, y no se pierde la parada.
+  const m = B.mezclar('Torre de Hercules', [], meta);
+  assert.equal(m[0].nombre, 'Torre de Hércules');
+});
+
+test('paradas: por número del poste («529», «parada 529», «nº 529»)', () => {
+  for (const q of ['529', 'parada 529', 'Parada 529', 'nº 529', 'n 529']) {
+    const p = B.paradas(q, meta);
+    assert.equal(p.length, 1, q);
+    assert.equal(p[0].id, '529');
+  }
+  assert.deepEqual(B.paradas('99999', meta), []);
+  assert.equal(B.paradas('5', meta)[0].id, '5', 'la parada nº 5 también sale (la línea 5 va aparte)');
+});
+
+test('populares: también en inglés, para turistas', () => {
+  assert.equal(B.populares('tower of hercules')[0].nombre, 'Torre de Hércules');
+  assert.equal(B.populares('train station')[0].nombre, 'Estación de tren');
+  assert.equal(B.populares('bus station')[0].nombre, 'Estación de autobuses');
+  assert.equal(B.populares('beach')[0].nombre, 'Playa de Riazor');
+  assert.equal(B.populares('old town')[0].nombre, 'Praza de María Pita');
+});
+
+test('paradas: con el nombre como se dice («Plaza de Ourense», «Ronda de Outeiro»)', () => {
+  assert.ok(B.paradas('Plaza de Ourense', meta).some((p) => p.nombre === 'Pza. de Ourense'));
+  assert.ok(B.paradas('Ronda de Outeiro', meta).every((p) => /Outeiro/.test(p.nombre)));
+  assert.ok(B.paradas('Ronda de Outeiro', meta).length > 0);
+});
+
+test('mezclar: las paradas no se quitan por estar junto a un sitio con el mismo nombre', () => {
+  const m = B.mezclar('Os Mallos', [{ nombre: 'Os Mallos', tipo: 'sitio', pos: [43.355, -8.413] }], meta);
+  assert.ok(m.filter((r) => r.tipo === 'parada').length >= 2, m.map((r) => r.nombre).join(', '));
+  assert.ok(m.some((r) => r.tipo === 'sitio'));
+  // Y van antes que lo remoto, para que no cambien de sitio cuando llega.
+  assert.ok(m.findIndex((r) => r.tipo === 'parada') < m.findIndex((r) => r.tipo === 'sitio'));
+});
