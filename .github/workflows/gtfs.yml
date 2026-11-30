@@ -5,8 +5,6 @@ name: Generar datos GTFS
 # Si tras regenerar los datos caducan en menos de 21 días, el run falla para que llegue el aviso.
 on:
   workflow_dispatch:
-  push:  # TEMP: solo para generar los datos en esta rama
-    branches: [claude/project-thread-3zostc]
   schedule:
     - cron: "17 5 * * 1"
 
@@ -39,21 +37,6 @@ jobs:
             echo "GTFS de Mobility Database"; exit 0
           fi
           echo "No se pudo descargar el GTFS"; exit 1
-
-      - name: TEMP inspeccionar feed
-        run: |
-          python - <<'PY'
-          import zipfile, csv, io
-          z = zipfile.ZipFile('gtfs.zip')
-          print('ficheros', z.namelist())
-          rd = lambda n: list(csv.DictReader(io.TextIOWrapper(z.open(n), encoding='utf-8-sig'))) if n in z.namelist() else []
-          for r in rd('feed_info.txt'): print('feed_info', r)
-          cal = rd('calendar.txt'); cd = rd('calendar_dates.txt')
-          print('calendar', min((r['start_date'] for r in cal), default=None), max((r['end_date'] for r in cal), default=None), len(cal))
-          ds = [r['date'] for r in cd]; print('calendar_dates', min(ds, default=None), max(ds, default=None), len(ds))
-          for r in rd('routes.txt'): print('route', r['route_id'], r['route_short_name'], r.get('route_long_name'))
-          PY
-          ls -l gtfs.zip; sha256sum gtfs.zip
 
       - name: Generar gtfs/
         run: python tools/gtfs_build.py gtfs.zip
