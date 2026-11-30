@@ -84,6 +84,7 @@ h1.brand svg{flex:none;margin:-2px 0 -4px -3px}
 #lnsheet .pane>#lnlist{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 #lnseg button{display:flex;flex-direction:column;justify-content:center;line-height:1.2;padding:6px 8px}#lnseg button small{font-size:12px;font-weight:600;color:var(--mute)}
 .lnvia{margin:0;font-size:14px;color:var(--mute)}.lnvia b{color:var(--ink)}
+.lnfar{margin:0;padding:10px 12px;border-radius:12px;font-size:14px;font-weight:600;background:light-dark(#fff4e0,#3a2a10);color:light-dark(#7a4a00,#ffd08a)}
 #lnlist.lst>*{border-top:0;background:linear-gradient(var(--lc),var(--lc)) no-repeat 30px 0/4px 100%}#lnlist.lst>.near{background:linear-gradient(var(--lc),var(--lc)) no-repeat 30px 0/4px 100%,var(--soft)}
 #lnlist.lst>.ini{background-position:30px 100%;background-size:4px 50%}#lnlist.lst>.fin{background-size:4px 50%}
 #lnlist.lst>.ini>span.hi,#lnlist.lst>.fin>span.hi{width:20px;height:20px;margin:0 8px;border-radius:10px;background:var(--card);border:5px solid var(--lc);box-sizing:border-box}
@@ -184,8 +185,10 @@ h1.brand svg{flex:none;margin:-2px 0 -4px -3px}
 .toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);background:#111114;color:#fff;border-radius:14px;padding:12px 16px;font-size:14px;z-index:40;max-width:calc(100% - 28px)}
 .toast[hidden]{display:none}
 .live{display:flex;align-items:center;gap:4px}
-.upd{font-size:13px;opacity:.7;font-variant-numeric:tabular-nums;white-space:nowrap}
+.upd{font:inherit;font-size:13px;color:inherit;background:none;border:0;padding:0;opacity:.7;font-variant-numeric:tabular-nums;white-space:nowrap}
 .upd.old{opacity:1;color:#ffc04d;font-weight:700}
+.live button.upd{width:auto;height:auto;display:inline;border-radius:0;color:#fff}
+.upd:not(:disabled){text-decoration:underline;cursor:pointer;padding:8px 2px}
 .live button{width:40px;height:40px;border:0;border-radius:12px;background:transparent;color:#fff;display:grid;place-items:center}
 .lang,.live button.lang{width:auto;min-width:44px;height:32px;padding:0 10px;border:1.5px solid rgba(255,255,255,.45);border-radius:16px;background:transparent;color:#fff;font:800 13px Figtree,system-ui,sans-serif;letter-spacing:.04em;display:inline-grid;place-items:center;cursor:pointer}
 .htopr{display:flex;align-items:center;gap:14px}
@@ -412,6 +415,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
 // Splash de arranque (solo al abrir en frío): se va cuando hay datos y la animación terminó (1,35 s), o a los 4 s como mucho.
 (function () {
   var s = document.getElementById('splash'), t0 = performance.now(), gone = false;
+  try { if (sessionStorage.getItem('mibus-sinsplash')) { sessionStorage.removeItem('mibus-sinsplash'); s.remove(); window.splashDone = function () {}; return; } } catch (e) {}
   var min = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1350;
   s.style.setProperty('--k', Math.min(innerWidth / 390, innerHeight / 844, 1.3));
   function go() { if (gone) return; gone = true; s.classList.add('out'); setTimeout(function () { s.remove(); }, 400); }
@@ -420,7 +424,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
 })();
 </script>
 <header>
-  <div class="top"><h1 class="brand"><svg width="30" height="30" viewBox="10 10 80 80" aria-hidden="true"><rect x="45.5" y="60" width="9" height="24" rx="4.5" fill="#fff"/><circle cx="50" cy="40" r="22" fill="none" stroke="#fff" stroke-width="9"/><circle cx="50" cy="40" r="12.5" fill="none" stroke="#2bd47d" stroke-width="2.5" opacity=".45"/><circle cx="50" cy="40" r="7" fill="#2bd47d"/></svg>corunauta</h1><div class="live"><button class="lang" data-lang translate="no">EN</button><span id="upd" class="upd">Cargando…</span><button id="refresh" aria-label="Actualizar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button></div></div>
+  <div class="top"><h1 class="brand"><svg width="30" height="30" viewBox="10 10 80 80" aria-hidden="true"><rect x="45.5" y="60" width="9" height="24" rx="4.5" fill="#fff"/><circle cx="50" cy="40" r="22" fill="none" stroke="#fff" stroke-width="9"/><circle cx="50" cy="40" r="12.5" fill="none" stroke="#2bd47d" stroke-width="2.5" opacity=".45"/><circle cx="50" cy="40" r="7" fill="#2bd47d"/></svg>corunauta</h1><div class="live"><button class="lang" data-lang translate="no">EN</button><button id="upd" class="upd" disabled>Cargando…</button><button id="refresh" aria-label="Actualizar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button></div></div>
   <button class="godest" id="godest"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>¿A dónde vas?</span></button>
   <div class="trip">
     <div class="route" id="route"></div>
@@ -504,10 +508,11 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
   <button class="scrim" id="lnscrim" aria-label="Cerrar"></button>
   <div class="pane" role="dialog" aria-modal="true" aria-labelledby="ln-t">
     <div class="grab"></div>
-    <div class="shd"><div class="lnh"><span class="chip" id="ln-c"></span><div><h2 id="ln-t"></h2><p class="sub">Elige tu parada para ver cuándo pasa</p></div></div>
+    <div class="shd"><div class="lnh"><span class="chip" id="ln-c"></span><div><h2 id="ln-t"></h2><p class="sub" id="ln-s">Elige tu parada para ver cuándo pasa</p></div></div>
       <button class="sx" id="lnx" aria-label="Cerrar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="vseg" id="lnseg" role="group" aria-label="Sentido"></div>
     <p class="lnvia" id="lnvia" hidden></p>
+    <p class="lnfar" id="lnfar" hidden></p>
     <div class="lst lnst" id="lnlist"></div>
   </div>
 </div>
@@ -882,7 +887,7 @@ function rideRow(b) {
   const g = (directFrom(b.stop) || {})[Number(b.linea)];
   if (!g) return '';
   const llega = hhmm(b.at + (g.bus + g.pie) * 60000);
-  const how = g.bus + ' min en bus' + (g.pie ? ' + ' + g.pie + ' andando' : '');
+  const how = g.bus + ' min en bus' + (g.pie ? ' + ' + g.pie + ' min andando' : '');
   return '<div class="ride">' +
     '<span class="pi">' + ICON.flag + '</span><span><b>Bajas en ' + esc(g.baja) + '</b><small>' + esc(how) + ' · llegas ≈ ' + llega + '</small></span></div>';
 }
@@ -896,7 +901,7 @@ function leaveBox(b) {
   if (b.walk === 0) return '<div class="leave ok">' + ICON.walk + '<span><b>Ya estás en la parada</b></span></div>';
   const s = b.left - b.walk, base = walkBase(), desde = base && base.desde;
   return '<div class="leave ' + (s < 5 ? 'bad' : s < 10 ? 'warn' : 'ok') + '">' + ICON.walk + '<span><b>' + (s <= 0 ? '¡Sal ya!' : 'Sal en ' + s + ' min') + '</b><small>' + leaveWhy(b.walk, b.left, desde) + '</small></span>' +
-    '<button class="mgch" data-a="mg" aria-haspopup="dialog" aria-label="Margen: llegas ' + margen() + ' minutos antes a la parada. Cambiar">Margen: ' + margen() + ' min</button></div>';
+    '<button class="mgch" data-a="mg" aria-haspopup="dialog" aria-label="Cambiar margen: ahora llegas ' + margen() + ' minutos antes a la parada">Cambiar margen</button></div>';
 }
 // «4 min andando · llegas 3 min antes del bus»: walk ya lleva el margen dentro.
 // Si ya no da tiempo a salir con todo el margen («¡Sal ya!»), cuenta lo que de verdad te queda saliendo ahora.
@@ -905,7 +910,7 @@ function leaveWhy(walk, left, desde) {
   const nw = (t) => '<span style="white-space:nowrap">' + t + '</span>'; // que corte por el «·», no a media frase
   const buf = left - real;
   const why = s > 0 ? (m ? 'llegas ' + m + ' min antes del bus' : 'llegas justo')
-    : (buf > 0 ? 'si sales ya, llegas ' + buf + ' min antes' : 'si sales ya, llegas justo');
+    : (buf > 0 ? 'si sales ya, llegas ' + buf + ' min antes' : 'si sales ya, llegas justo') + (m && buf < m ? ' (no da para tus ' + m + ' de margen)' : '');
   return (desde ? nw(real + ' min andando') + ' desde ' + esc(desde) + ' · ' : nw(real + ' min andando ·') + ' ') + nw(why);
 }
 // En la cabecera de cada parada, solo cuánto se tarda andando (dato neutro, en gris).
@@ -961,7 +966,10 @@ function viaHero(s) {
     if (!bus || b2.at < bus.b2.at || (b2.at === bus.b2.at && b1.at > bus.b1.at)) bus = { b1, b2, spare: Math.round((b2.at - reach) / 60000) };
   }
   const b2w = b2s.find((x) => can(x, w2));
-  const pie = b2w ? { b2: b2w } : null;
+  // Andar hasta el segundo bus más de lo que se tarda andando hasta el destino no es una opción (ronda 2: «52 min a pie» frente a 39).
+  const a0 = walkBase(), dp = endPos(cfg, tab === 'ida' ? 'destino' : 'origen');
+  const directo = a0 && a0.p && dp ? Math.ceil(km(a0.p, dp) * 1000 * RODEO / ANDAR_M_MIN) : null;
+  const pie = b2w && !(w2 != null && directo != null && w2 - m > directo) ? { b2: b2w } : null;
   if (!bus && !pie) return '';
   const k = cfg.id + tab, mine = viaPick[k] && Date.now() - viaPick[k].t < 10 * 60000 ? viaPick[k].v : null;
   const late = bus && pie && bus.b2.at > pie.b2.at; // el primer bus te hace perder el segundo
@@ -1104,7 +1112,8 @@ function renderList(stops) {
       missed.slice(0, 4).map((b) => hhmm(b.at)).join(' · ') + '</small></span>' + ICON.chev + '</summary><p>' +
       [...per.values()].map((x) => '<span>' + esc(lineInfo(x.b.linea).n) + ' · ' + esc(shortName(x.b.stop)) + ' · ' + x.times.join(' y ') + '</span>').join('') + '</p></details>';
   }
-  const note = errs.length && errs.length < stops.length ? '<div class="err">Sin datos ahora de: ' + errs.map(esc).join(', ') + '</div>' : '';
+  const note = (errs.length && errs.length < stops.length ? '<div class="err">Sin datos ahora de: ' + errs.map(esc).join(', ') + '</div>' : '') +
+    (cfg.temp && cfg.andar && tab === 'ida' ? '<p class="note">Andando tardarías ' + cfg.andar + ' min.</p>' : '');
   const empty = !all.length && !pending ? '<div class="card"><p class="sub">' + (errs.length === stops.length ? 'No se pudo conectar con iTranvías. Prueba a actualizar.' : 'Sin buses próximos ahora mismo.') + '</p></div>' : '';
   $('list').innerHTML = hero + a2hsHtml() + note + empty + '<h2 class="gh">' + (stops.length > 1 ? 'Tus paradas' : 'Tu parada') + '</h2>' + groups.map(card).join('') + missHtml +
     '<p class="legend"><span class="t live">en vivo</span><span class="t old">bus sin señal</span><span class="t sched">horario programado</span></p><button class="paylink" data-pay="1">¿Cómo se paga el bus?</button>';
@@ -1243,7 +1252,7 @@ function autoTab() {
   } catch (e) { locEnd(false); }
 }
 
-let busy = false, again = false;
+let busy = false, again = false, liveFail = 0, liveRetry = 0; // liveFail: 0 bien, 1 reintentando, 2 falló el reintento
 function saveLast() { try { localStorage.setItem("mibus-last", JSON.stringify(data)); } catch (e) {} }
 try { const l = JSON.parse(localStorage.getItem("mibus-last")) || {}; for (const k in l) if (Date.now() - l[k].at < 15 * 60000) data[k] = { at: l[k].at, lineas: l[k].lineas }; } catch (e) {}
 async function loadStop(id) {
@@ -1256,9 +1265,14 @@ async function refresh() {
   const ids = [];
   for (const s of cfg[tab]) for (const id of [s.id, s.via && s.via.id]) if (id != null && ids.indexOf(id) < 0) ids.push(id);
   $('upd').textContent = 'Actualizando…';
-  // Sin reintento inmediato: iTranvías admite 4 consultas/min y reintentar solo gasta cupo.
-  // Si falla, se sigue mostrando el último dato y se vuelve a probar en el siguiente ciclo.
-  await Promise.all(ids.map((id) => loadStop(id).then((r) => { render(); return r; })));
+  // iTranvías admite 4 consultas/min: si falla, un único reintento a los 8 s (ronda 2: «Sin tiempo real»
+  // sin explicación y sin volver hasta el siguiente ciclo de 30 s). Mientras, se sigue mostrando el último dato.
+  const oks = await Promise.all(ids.map((id) => loadStop(id).then((r) => { render(); return r; })));
+  const fallo = oks.includes(false) || ids.some((id) => data[id] && data[id].prog);
+  clearTimeout(liveRetry);
+  if (!fallo) liveFail = 0;
+  else if (liveFail === 0) { liveFail = 1; liveRetry = setTimeout(refresh, 8000); }
+  else liveFail = 2;
   lastAt = Date.now();
   busy = false;
   saveLast();
@@ -1277,12 +1291,15 @@ function tick() {
     // El estado de cada bus va en su tarjeta; aquí solo si la app está recibiendo datos.
     // Naranja a partir de 180 s (STALE_SHOW del Worker): con su caché de 60 s y el refresco de 30 s, 60–90 s es lo normal.
     const age = s < 5 ? 'ahora' : 'hace ' + (s < 120 ? s + ' s' : Math.round(s / 60) + ' min');
-    $('upd').className = 'upd' + (prog || err || s >= 180 ? ' old' : '');
-    $('upd').textContent = prog ? 'Sin tiempo real' : age;
-    $('upd').setAttribute('aria-label', prog ? 'Sin datos en tiempo real' : 'Datos actualizados ' + age);
+    const u = $('upd'), txt = busy ? 'Actualizando…' : liveFail === 1 ? 'Sin tiempo real · reintentando…' : liveFail === 2 ? 'Sin tiempo real · Reintentar' : prog ? 'Sin tiempo real' : age;
+    u.className = 'upd' + (prog || err || liveFail || s >= 180 ? ' old' : '');
+    u.disabled = liveFail !== 2;
+    if (u.textContent !== txt) u.textContent = txt;
+    u.setAttribute('aria-label', liveFail === 2 ? 'Sin datos en tiempo real. Reintentar' : busy ? 'Actualizando' : prog || liveFail ? 'Sin datos en tiempo real' : 'Datos actualizados ' + age);
   }
 }
 
+$('upd').onclick = () => { liveFail = 0; refresh(); };
 $('swap').onclick = () => setTrip(cfg.id, tab === 'ida' ? 'vuelta' : 'ida');
 // «Eliminar» en cada destino: el primer toque pide confirmar en el mismo botón; el segundo lo borra.
 let delArmed = '';
@@ -1796,7 +1813,8 @@ function pbRender() {
   for (const l of gtfs) by.set(l, []);
   for (const b of bs) { const l = Number(b.linea); if (!by.has(l)) by.set(l, []); by.get(l).push(b); }
   const ls = [...by.keys()].sort((a, b) => ((b === PB.linea) - (a === PB.linea)) || ((by.get(a)[0] || { at: Infinity }).at - (by.get(b)[0] || { at: Infinity }).at) || a - b);
-  $('pb-sub').textContent = 'Parada nº ' + id + (ls.length ? ' · ' + ls.length + (ls.length > 1 ? ' líneas' : ' línea') : '');
+  // El número de líneas, solo con el dato cargado: antes salía «12 líneas» y luego «13» (ronda 2).
+  $('pb-sub').textContent = 'Parada nº ' + id + (d && ls.length ? ' · ' + ls.length + (ls.length > 1 ? ' líneas' : ' línea') : '');
   const on = pbSaved(id);
   $('pbsave').setAttribute('aria-pressed', on);
   $('pbsave').innerHTML = IC_STAR + (on ? 'Guardada en Mis paradas' : 'Guardar parada');
@@ -1823,10 +1841,13 @@ function openLine(id, from) {
   // Sentido por defecto: el que tiene una parada más cerca de ti (si sabemos dónde estás).
   let sel = 0, best = Infinity;
   if (p) rec.forEach((r, k) => r.paradas.forEach((x) => { const q = LIB.meta.pos[x.id]; if (q) { const d = km(p, q); if (d < best - 0.05) { best = d; sel = k; } } }));
-  LN = { id: String(id), rec, sel, p, from: from || null };
+  const pn = o && o.pos && o.nombre && !o.aqui && o.nombre !== 'Aquí' ? o.nombre : null;
+  LN = { id: String(id), rec, sel, p, pn, from: from || null };
   const li = lineInfo(Number(id));
   $('ln-c').textContent = li.n; $('ln-c').style.background = li.c;
   $('ln-t').textContent = 'Línea ' + li.n;
+  // «BUH» no dice nada a quien no es de aquí (ronda 2). Días y horas: pendiente de que el dueño los confirme.
+  $('ln-s').textContent = li.n === 'BUH' ? 'Búho, bus nocturno · Elige tu parada' : 'Elige tu parada para ver cuándo pasa';
   $('lnsheet').hidden = false;
   lnRender();
   const n = $('lnlist').querySelector('.near'); if (n) n.scrollIntoView({ block: 'center' });
@@ -1852,6 +1873,9 @@ function lnRender() {
   $('lnvia').innerHTML = via.length ? '<span>Pasa por</span> ' + via.map((n, i) => (i ? (i === via.length - 1 ? ' <span>y</span> ' : '<span>,</span> ') : '') + '<b>' + esc(n) + '</b>').join('') : '';
   let near = null, nd = Infinity;
   if (LN.p) r.paradas.forEach((x) => { const q = LIB.meta.pos[x.id]; if (q) { const d = km(LN.p, q); if (d < nd) { nd = d; near = x.id; } } });
+  // Tu línea de siempre que no pasa por aquí: decirlo en vez de dejar buscar en la lista (ronda 2, «el 1 desde Ronda de Outeiro»).
+  $('lnfar').hidden = !(LN.p && nd > 0.8 && nd < Infinity);
+  if (!$('lnfar').hidden) $('lnfar').textContent = 'El ' + li.n + ' no pasa cerca de ' + (LN.pn || 'ti') + ' (su parada más cercana está a ' + distTxt(nd * 1000) + ').';
   if (nd > 1.5) near = null;
   $('lnlist').style.setProperty('--lc', li.c);
   // Dibujada como el recorrido: una línea del color de la línea, con la salida y el final marcados.
@@ -2501,6 +2525,7 @@ function hPick(r) {
   if (H.pick) { fijarOrigen({ nombre: d.nombre, pos: d.pos }); H.pick = false; H.msg = null; const p = H.pend; H.pend = null; hRender(); if (p) goTo(p); return; }
   goTo(d);
 }
+const ANDAR_MAX = 20;
 function sinBus(pl, d) {
   const lejos = wDist(pl.walkM), m = pl.walkMin;
   if (pl.slower) return { t: 'Andando llegas antes', s: 'Está a ' + lejos + ', unos ' + m + ' min a pie. En bus tardarías más, contando lo que andas hasta la parada y desde ella.', anyway: d };
@@ -2544,8 +2569,9 @@ async function goTo(d, anyway) {
   if (!ida.length) { H.msg = sinBus(pl, d); hBody(); $('home').scrollTop = 0; return; }
   // Las opciones con cambio no miran si andando llegas antes (p. ej. casa → Praza das Conchiñas, a una calle).
   const best = Math.min.apply(null, pl.opts.map((x) => x.best.total));
-  if (!anyway && pl.walkMin <= best) { H.msg = { t: 'Mejor andando', s: 'Está a ' + wDist(pl.walkM) + ', unos ' + pl.walkMin + ' min a pie. En bus tardarías lo mismo o más.', anyway: d }; hBody(); $('home').scrollTop = 0; return; }
-  cfg = { id: 'aqui', temp: true, origen: { nombre: o.nombre, pos: o.pos, aqui: !!o.aqui, cerca: o.cerca || '' }, destino: d, ida, vuelta: chosenStops(tempSel(pl.vta)) };
+  // «Mejor andando» solo si es un paseo (≤ 20 min); más lejos, los buses con una nota (ronda 2: «Mejor andando» 39 min hasta el hospital).
+  if (!anyway && pl.walkMin <= best && pl.walkMin <= ANDAR_MAX) { H.msg = { t: 'Mejor andando', s: 'Está a ' + wDist(pl.walkM) + ', unos ' + pl.walkMin + ' min a pie. En bus tardarías lo mismo o más.', anyway: d }; hBody(); $('home').scrollTop = 0; return; }
+  cfg = { id: 'aqui', temp: true, andar: pl.walkMin <= best ? pl.walkMin : 0, origen: { nombre: o.nombre, pos: o.pos, aqui: !!o.aqui, cerca: o.cerca || '' }, destino: d, ida, vuelta: chosenStops(tempSel(pl.vta)) };
   tab = 'ida'; manual = true; byLoc = false; filt = null; manualFilt = false; nearId = null;
   if (H.origen) fijarOrigen(H.origen); // cuenta otra vez los 30 min desde la última búsqueda
   closeHome(); focoRes = Date.now(); save(); render(); refresh(); window.scrollTo(0, 0);

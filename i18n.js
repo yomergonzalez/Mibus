@@ -27,7 +27,7 @@
   // ---------- Textos exactos y con partes variables ([regex sobre el texto entero, reemplazo]) ----------
   var EN = {
     // Cabecera, arranque y pie
-    'Cargando…': 'Loading…', 'Actualizar': 'Refresh', 'Actualizando…': 'Updating…', 'Datos actualizados ahora': 'Updated just now', 'ahora': 'now',
+    'Cargando…': 'Loading…', 'Actualizar': 'Refresh', 'Actualizando…': 'Updating…', 'Actualizando': 'Updating', 'Sin tiempo real': 'No live data', 'reintentando…': 'retrying…', 'Sin datos en tiempo real': 'No live data', 'Sin datos en tiempo real. Reintentar': 'Live data unavailable. Retry', 'Cambiar margen': 'Change buffer', 'Datos actualizados ahora': 'Updated just now', 'ahora': 'now',
     'No hace falta saber tu parada.': 'No need to know your stop.', 'Buscando buses en vivo…': 'Finding live buses…',
     '¿A dónde vas?': 'Where are you going?', 'A dónde vas': 'Where are you going', 'Ver la vuelta': 'See the way back', 'Ver la ida': 'See the way there',
     'Tus destinos': 'Your destinations', 'Nuevo destino': 'New destination', 'Un destino más': 'One more destination', 'Sin trayectos': 'No trips',
@@ -103,7 +103,7 @@
     'Ida': 'There', 'Vuelta': 'Back', 'Elige al menos una parada para volver.': 'Pick at least one stop for the way back.', 'Directo': 'Direct', 'Con un cambio': 'With one change',
     'El tiempo de las opciones con cambio cuenta lo que esperas de media al segundo bus. La espera real te la decimos en vivo.': 'Times with a change include the average wait for the second bus. We tell you the real wait live.',
     'No hay bus de vuelta; la vuelta quedará vacía.': 'There’s no bus back; the way back will be empty.', 'Sales desde': 'Leaving from', 'Vas a': 'Going to', 'Más rápido': 'Fastest',
-    'Elegir otro destino': 'Choose another destination', 'Andando llegas antes': 'Walking is quicker', 'Ver los buses igualmente': 'Show the buses anyway', 'Mejor andando': 'Better to walk',
+    'Elegir otro destino': 'Choose another destination', 'Andando llegas antes': 'Walking is quicker', 'Ver los buses igualmente': 'Show the buses anyway', 'Mejor andando': 'Better to walk', 'Búho, bus nocturno': 'Owl night bus', 'Elige tu parada': 'Pick your stop',
     'No hay bus hasta aquí': 'No bus goes here', 'Ni directo ni con un cambio cerca de ti. Prueba con un destino cercano.': 'Not direct, nor with one change near you. Try a nearby destination.',
     'Trayecto guardado, con la ida y la vuelta.': 'Trip saved, there and back.', 'Trayecto guardado. No hay bus de vuelta.': 'Trip saved. There’s no bus back.',
     'Escribe el nombre de la calle de la parada.': 'Type the street name of the stop.', 'Sin resultados.': 'No results.', 'Paradas': 'Stops', 'Cerca de ti': 'Near you', 'Ver paradas cerca de mí': 'See stops near me',
@@ -153,7 +153,10 @@
     [/^Línea (\w+)$/, 'Line $1'],
     [/^(\d+) min andando( ·)?$/, '$1 min walk$2'],
     [/^(\d+) min a pie$/, '$1 min walk'],
-    [/^(\d+) min en bus \+ (\d+) andando · llegas ≈ (\d\d:\d\d)$/, '$1 min by bus + $2 walking · you arrive ≈ $3'],
+    [/^(\d+) min en bus \+ (\d+) min andando · llegas ≈ (\d\d:\d\d)$/, '$1 min by bus + $2 min walk · you arrive ≈ $3'],
+    [/^(\d+) min en bus · llegas ≈ (\d\d:\d\d)$/, '$1 min by bus · you arrive ≈ $2'],
+    [/^Andando tardarías (\d+) min\.$/, 'Walking would take $1 min.'],
+    [/^El (\w+) no pasa cerca de (.+) \(su parada más cercana está a (.+)\)\.$/, function (m, l, x, d) { return 'Line ' + l + ' doesn’t run near ' + (x === 'ti' ? 'you' : x) + ' (its nearest stop is ' + d.replace(',', '.') + ' away).'; }],
     [/^(.*\d\d:\d\d) y (\d\d:\d\d)$/, '$1 and $2'],
     [/^(\d+) m · sentido (.+)$/, function (_, m, d) { return m + ' m · towards ' + P(d); }],
     [/^Sentido (.+)$/, function (_, d) { return 'Towards ' + P(d); }],
@@ -213,6 +216,9 @@
     [/^pasa a las (\d\d:\d\d)$/, 'comes at $1'],
     [/^Pasa (.+)$/, 'Comes $1'],
     [/^si sales ya, llegas (\d+) min antes$/, 'if you leave now, you get there $1 min early'],
+    [/^si sales ya, llegas (\d+) min antes \(no da para tus (\d+) de margen\)$/, 'if you leave now, you get there $1 min early (less than your $2-min buffer)'],
+    [/^si sales ya, llegas justo \(no da para tus (\d+) de margen\)$/, 'if you leave now, you’ll just make it (less than your $1-min buffer)'],
+    [/^Cambiar margen: ahora llegas (\d+) minutos? antes a la parada$/, 'Change buffer: you now reach the stop $1 min early'],
     [/^Sal en (\d+) min · (.+)$/, function (_, n, r) { return 'Leave in ' + n + ' min · ' + t(r); }],
     [/^Llegas a las (\d\d:\d\d)$/, 'You arrive at $1'],
     [/^Así llegas a (.+)$/, function (_, x) { return 'How to get to ' + P(x); }],
@@ -309,7 +315,7 @@
   }
 
   function cambiar(l) {
-    try { localStorage.setItem(KEY, l); } catch (e) {}
+    try { localStorage.setItem(KEY, l); sessionStorage.setItem('mibus-sinsplash', '1'); } catch (e) {} // sin la animación de arranque al recargar (ronda 2: «creí que lo había roto»)
     var u = new URL(location.href);
     u.searchParams.set('lang', l);
     location.replace(u.toString());

@@ -107,6 +107,7 @@ test('lineas: «5», «línea 5», «el 5», «L5», «UDC»; nombre exacto y un
   assert.deepEqual(ids('línea 1a'), ['1A']);
   assert.deepEqual(ids('UDC'), ['UDC']);
   assert.deepEqual(ids('buh'), ['BUH'], 'la BUH tiene dos ids: sale una vez');
+  for (const q of ['búho', 'nocturno', 'bus nocturno', 'night bus', 'Night']) assert.deepEqual(ids(q), ['BUH'], q);
   for (const q of ['linda', 'lugo', 'hospital', 'línea', '', 'calle 5 de mayo']) assert.deepEqual(ids(q), [], q);
 });
 

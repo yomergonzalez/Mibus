@@ -16,7 +16,7 @@ test('i18n: textos fijos y con números', () => {
     'Parada nº 119': 'Stop 119',
     'Parada nº 119 · 5 líneas': 'Stop 119 · 5 lines',
     'Línea 1A': 'Line 1A',
-    '6 min en bus + 13 andando · llegas ≈ 13:24': '6 min by bus + 13 walking · you arrive ≈ 13:24',
+    '6 min en bus + 13 min andando · llegas ≈ 13:24': '6 min by bus + 13 min walk · you arrive ≈ 13:24',
     'pasa a las 13:05 · en 3 min · en vivo': 'comes at 13:05 · in 3 min · live',
     'Sal a las 09:27 · llegas 09:49': 'Leave at 09:27 · arrive 09:49',
     'Aquí → Marineda City': 'Here → Marineda City',

@@ -69,6 +69,8 @@
   function lineas(q, meta) {
     if (!meta || !meta.lines) return [];
     const s = norm(q).replace(/^(la |el )?(lineas?|autobus|bus|l)(?= ?[0-9])\s*/, '').replace(/^(la |el )?(lineas?|autobus|bus) /, '').replace(/^(el|la) /, '').trim();
+    // El búho (BUH) por su nombre: «búho», «nocturno», «bus nocturno», «night bus».
+    if (/^(buho|nocturno|bus nocturno|night|night bus|owl)$/.test(s)) return lineas('BUH', meta);
     if (!s || s.length > 4 || s.indexOf(' ') >= 0) return [];
     const out = [];
     for (const id of Object.keys(meta.lines)) {
