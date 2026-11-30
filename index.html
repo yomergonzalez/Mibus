@@ -72,6 +72,8 @@ h1.brand svg{flex:none;margin:-2px 0 -4px -3px}
 #lnseg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.1)}
 .lnst{background:var(--bg)}.lst.lnst>.hrow>span.hi{width:14px;height:14px;border-radius:7px;background:var(--lc);margin:0 11px;flex:none}.lnst .near{background:var(--soft)}.lnst .near small{color:var(--red);font-weight:700}
 #pbsheet{z-index:37}#pbsheet .pane{gap:10px;padding-top:8px}
+.a2hs{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:10px 10px 10px 14px}.a2hs>span{flex:1;min-width:0}.a2hs b{display:block;font-size:15px}.a2hs small{display:block;font-size:13px;color:var(--mute)}
+.a2hs button{flex:none;min-height:40px;padding:0 14px;border:0;border-radius:20px;background:var(--red);color:#fff;font:700 14px Figtree,system-ui,sans-serif}.a2hs button.x{background:transparent;color:var(--mute);padding:0 10px}
 .pbact{display:flex;gap:8px;flex-wrap:wrap}
 .pbsave,.pbgo{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:20px;border:0;background:var(--bg);color:var(--ink);font:700 14px Figtree,system-ui,sans-serif;text-decoration:none}
 .pbsave[aria-pressed=true]{background:var(--soft);color:var(--red)}
@@ -1041,11 +1043,24 @@ function renderList(stops) {
   }
   const note = errs.length && errs.length < stops.length ? '<div class="err">Sin datos ahora de: ' + errs.map(esc).join(', ') + '</div>' : '';
   const empty = !all.length && !pending ? '<div class="card"><p class="sub">' + (errs.length === stops.length ? 'No se pudo conectar con iTranvías. Prueba a actualizar.' : 'Sin buses próximos ahora mismo.') + '</p></div>' : '';
-  $('list').innerHTML = hero + note + empty + '<h2 class="gh">' + (stops.length > 1 ? 'Tus paradas' : 'Tu parada') + '</h2>' + groups.map(card).join('') + missHtml +
+  $('list').innerHTML = hero + a2hsHtml() + note + empty + '<h2 class="gh">' + (stops.length > 1 ? 'Tus paradas' : 'Tu parada') + '</h2>' + groups.map(card).join('') + missHtml +
     '<p class="legend"><span class="t live">en vivo</span><span class="t old">bus sin señal</span><span class="t sched">horario programado</span></p>';
   if (ST) stUpdate();
 }
 
+// «Añadir a pantalla de inicio», una vez, cuando ya tienes un destino guardado (usabilidad, 30 nov: el estudiante
+// lo iba a usar cada día y no sabía que podía tenerlo como app). Android/Chrome: el botón instala; iPhone: cómo hacerlo.
+let a2hsEvt = null;
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); a2hsEvt = e; if (!document.body.classList.contains('editing')) render(); });
+addEventListener('appinstalled', () => { try { localStorage.setItem('mibus-a2hs', '1'); } catch (e) {} render(); });
+function a2hsHtml() {
+  if (cfg.temp || !store.trips.length) return '';
+  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) return '';
+  try { if (localStorage.getItem('mibus-a2hs')) return ''; } catch (e) { return ''; }
+  const how = a2hsEvt ? '' : isIOS() ? 'En Safari: botón Compartir → «Añadir a pantalla de inicio».' : 'En el menú del navegador (⋮) → «Añadir a pantalla de inicio».';
+  return '<div class="a2hs"><span><b>Tenlo a mano como una app</b><small>' + (how || 'Ábrelo desde tu pantalla de inicio, sin buscarlo.') + '</small></span>' +
+    (a2hsEvt ? '<button data-a="a2hs">Añadir</button>' : '') + '<button class="x" data-a="a2hsno" aria-label="No, gracias">✕</button></div>';
+}
 function mins(v) { if (String(v).indexOf('<') >= 0) return 0; const n = parseFloat(String(v == null ? '' : v).replace(',', '.').replace(/[^0-9.]/g, '')); return isFinite(n) ? n : 0; }
 function metres(v) { const n = parseFloat(String(v == null ? '' : v).replace(/[^0-9.]/g, '')); return isFinite(n) ? n : 0; }
 function posOf(id) { return (meta.pos && meta.pos[id]) || FALL_POS[id] || null; }
@@ -1264,6 +1279,11 @@ $('list').onclick = (e) => {
   if (b.dataset.a === 'wizard') { openHome(); return; }
   if (b.dataset.a === 'savetemp') { openSave('dest', b); return; }
   if (b.dataset.a === 'loc') { locDenied = false; autoTab(); return; }
+  if (b.dataset.a === 'a2hs' || b.dataset.a === 'a2hsno') {
+    if (b.dataset.a === 'a2hs' && a2hsEvt) { a2hsEvt.prompt(); a2hsEvt = null; }
+    try { localStorage.setItem('mibus-a2hs', '1'); } catch (e) {}
+    render(); return;
+  }
   if (b.dataset.a === 'mg') { openMg(b); return; }
   if (b.dataset.via) { viaPick[cfg.id + tab] = { v: b.dataset.via, t: Date.now() }; render(); const again = $('list').querySelector('[data-via="' + b.dataset.via + '"]'); if (again) again.focus(); return; }
   if (b.dataset.pin) {
@@ -2097,7 +2117,7 @@ $('wiz').addEventListener('keydown', (e) => { if (e.key === 'Escape') closeWizar
 // Si eliges un destino guardado y estás en su origen (o en su destino, para la vuelta), se abre ese, con tus paradas.
 let homeCheck = true, hTimer = 0, SV = null;
 const CERCA_INICIO_KM = 0.5; // más lejos que esto de los dos extremos del destino abierto → «¿A dónde vas?» al abrir
-const H = { q: '', res: [], searching: false, origen: null, pick: false, pend: null, wait: false, msg: null, busy: '', rows: [], rec: [], ors: [], pop: [] };
+const H = { q: '', res: [], searching: false, origen: null, pick: false, pend: null, wait: false, casa: false, msg: null, busy: '', rows: [], rec: [], ors: [], pop: [] };
 if (!Array.isArray(store.recent)) store.recent = [];
 if (!Array.isArray(store.lugares)) store.lugares = [];
 if (!Array.isArray(store.origenes)) store.origenes = [];
@@ -2184,7 +2204,7 @@ function addRecent(d) {
 }
 
 function openHome() {
-  H.q = ''; H.msg = null; H.pick = false; H.pend = null; H.wait = false; H.busy = ''; H.origen = origenGuardado(); $('hq').value = '';
+  H.q = ''; H.msg = null; H.pick = false; H.pend = null; H.wait = false; H.casa = false; H.busy = ''; H.origen = origenGuardado(); $('hq').value = '';
   $('home').hidden = false; document.body.style.overflow = 'hidden'; $('home').scrollTop = 0;
   hRender();
   ensureLibs().then(() => { if ($('home').hidden) return; if (H.q.trim()) hSearch(); else hRender(); }).catch(() => {});
@@ -2193,17 +2213,18 @@ function openHome() {
 function closeHome() { $('home').hidden = true; document.body.style.overflow = ''; }
 function hRender() {
   const o = origin(); let w;
-  if (H.pick) w = '<span>Elige el punto de salida</span><button data-h="cancel">Cancelar</button>';
+  if (H.pick && H.casa) w = '<span>Busca la dirección de tu casa</span><button data-h="cancel">Cancelar</button>';
+  else if (H.pick) w = '<span>Elige el punto de salida</span><button data-h="cancel">Cancelar</button>';
   else if (H.origen) w = ICON_NAV + '<span>Sales desde ' + esc(H.origen.nombre) + '</span><button data-h="otro">Cambiar</button>';
   else if (o) w = ICON_NAV + '<span>' + (o.nombre !== 'Aquí' ? 'Estás en ' + esc(o.nombre) : o.cerca ? (o.aprox ? 'Estás cerca de ' : 'Estás en ') + esc(o.cerca) + ' <small>(aprox.)</small>' : 'Usando tu ubicación') + '</span><button data-h="otro">Salgo de otro sitio</button>';
   else if (locDenied || !navigator.geolocation) w = '<span>Sin tu ubicación</span><button data-h="otro">Elegir desde dónde sales</button>';
   else if (locFail && !locBusy) w = '<span>No encontramos tu ubicación</span><button data-h="loc">Reintentar</button>';
   else w = '<span>Buscando tu ubicación…</span><button data-h="otro">Salgo de otro sitio</button>';
   $('hwhere').innerHTML = w;
-  $('hq-t').textContent = H.pick ? '¿Desde dónde sales?' : '¿A dónde vas?';
+  $('hq-t').textContent = H.casa ? '¿Dónde está tu casa?' : H.pick ? '¿Desde dónde sales?' : '¿A dónde vas?';
   const q = $('hq');
-  q.placeholder = H.pick ? 'Tu calle, una parada…' : 'Una calle, un sitio, un barrio…';
-  q.setAttribute('aria-label', H.pick ? 'Desde dónde sales' : 'A dónde vas');
+  q.placeholder = H.casa ? 'Tu calle y número…' : H.pick ? 'Tu calle, una parada…' : 'Una calle, un sitio, un barrio…';
+  q.setAttribute('aria-label', H.casa ? 'Dirección de tu casa' : H.pick ? 'Desde dónde sales' : 'A dónde vas');
   $('hclose').hidden = !(cfg.temp || store.trips.length);
   hBody();
 }
@@ -2235,16 +2256,17 @@ function hBody() {
   const yo = o && o.pos, todos = lugares(), hayCasa = todos.some((x) => esCasa(x.nombre));
   const sh = stHere(), sa = sh || hereAprox();
   // Arriba del todo al elegir desde dónde sales: tu ubicación, o reintentar si no llegó.
-  if (H.pick && sa) h += '<div class="lst"><button class="hrow" data-h="loc"><span class="hi">' + ICON_NAV + '</span><span class="ht"><b>Usar mi ubicación</b><small>' + esc((streetNear(sa.p) || 'Donde estás ahora') + (sh ? '' : ' (aprox.)')) + '</small></span></button></div>';
+  if (H.casa) { /* la casa se escribe: sin «Usar mi ubicación» */ }
+  else if (H.pick && sa) h += '<div class="lst"><button class="hrow" data-h="loc"><span class="hi">' + ICON_NAV + '</span><span class="ht"><b>Usar mi ubicación</b><small>' + esc((streetNear(sa.p) || 'Donde estás ahora') + (sh ? '' : ' (aprox.)')) + '</small></span></button></div>';
   else if (H.pick && navigator.geolocation) h += '<div class="lst"><button class="hrow" data-h="loc"' + (locBusy ? ' disabled' : '') + '><span class="hi">' + ICON_NAV + '</span><span class="ht"><b>Usar mi ubicación</b><small>' + (locBusy ? 'Buscando…' : locDenied ? 'Sin permiso: actívalo en el navegador y reintenta' : 'Reintentar') + '</small></span></button></div>';
-  H.ors = H.pick ? store.origenes.filter((x) => x && x.pos) : [];
+  H.ors = H.pick && !H.casa ? store.origenes.filter((x) => x && x.pos) : [];
   if (H.ors.length) h += '<div class="lab">Últimos puntos de salida</div><div class="lst">' + H.ors.map((x, i) => '<button class="hrow" data-o="' + i + '"><span class="hi">' + IC_CLOCK + '</span><span class="ht"><b>' + esc(x.nombre) + '</b><small>' + esc(cuando(x.at)) + '</small></span></button>').join('') + '</div>';
   H.rows = todos.filter((x) => !(yo && !H.pick && km(yo, x.pos) <= CERCA_DESTINO_KM)).sort((a, b) => esCasa(b.nombre) - esCasa(a.nombre));
   const rows = H.rows.map((x, i) => {
     const casa = esCasa(x.nombre);
     return '<button class="hrow" data-g="' + i + '"><span class="hi' + (casa ? ' home' : '') + '">' + (casa ? IC_HOME : IC_STAR) + '</span><span class="ht"><b>' + esc(casa && !H.pick ? 'Volver a casa' : x.nombre) + '</b><small>' + esc(casa ? 'Casa' : x.sub) + '</small></span>' + ICON.chev + '</button>';
   });
-  const addCasa = !hayCasa && !H.pick ? '<button class="hadd" data-h="lugar"><i>' + IC_PLUS + '</i><span><b>Guarda tu casa</b><small>' + (sh ? 'Para volver con un toque desde donde estés' : 'Hazlo cuando estés en casa, con la ubicación activada') + '</small></span></button>' : '';
+  const addCasa = !hayCasa && !H.pick ? '<button class="hadd" data-h="lugar"><i>' + IC_PLUS + '</i><span><b>Guarda tu casa</b><small>' + (sh ? 'Para volver con un toque desde donde estés' : 'Escribe tu dirección y vuelve con un toque') + '</small></span></button>' : '';
   if (store.paradas.length && !H.pick) h += '<div class="lab">Mis paradas</div><div class="lst">' + store.paradas.map((x) => '<button class="hrow" data-pb="' + esc(x.id) + '"><span class="hi">' + ICON_BUS.replace(/width="12" height="12"/, 'width="18" height="18"') + '</span><span class="ht"><b>' + esc(x.nombre) + '</b><small>Parada nº ' + esc(x.id) + ' · ver buses</small></span>' + ICON.chev + '</button>').join('') + '</div>';
   if (rows.length || addCasa) h += '<div class="lab">Guardados</div>' + (rows.length ? '<div class="lst">' + rows.join('') + '</div>' : '') + addCasa;
   if (!H.pick) {
@@ -2275,6 +2297,7 @@ function hPick(r) {
   if (!r) return;
   const d = { nombre: r.nombre, pos: r.pos, detalle: r.detalle || '', tipo: r.tipo || '' };
   H.q = ''; $('hq').value = '';
+  if (H.casa) { H.casa = false; H.pick = false; hRender(); openSave('lugar', null, { nombre: d.nombre, pos: d.pos }); return; }
   if (H.pick) { fijarOrigen({ nombre: d.nombre, pos: d.pos }); H.pick = false; H.msg = null; const p = H.pend; H.pend = null; hRender(); if (p) goTo(p); return; }
   goTo(d);
 }
@@ -2331,7 +2354,7 @@ function hAct(e) {
   const b = e.target.closest('button'); if (!b) return;
   const a = b.dataset.h;
   if (a === 'otro') { H.wait = false; H.pick = true; H.q = ''; $('hq').value = ''; H.msg = null; hRender(); $('hq').focus(); }
-  else if (a === 'cancel') { H.pick = false; H.pend = null; H.msg = null; H.q = ''; $('hq').value = ''; hRender(); }
+  else if (a === 'cancel') { H.casa = false; H.pick = false; H.pend = null; H.msg = null; H.q = ''; $('hq').value = ''; hRender(); }
   else if (a === 'loc') {
     fijarOrigen(null); H.pick = false; H.msg = null; H.q = ''; $('hq').value = ''; locDenied = false;
     const p = H.pend; H.pend = null;
@@ -2341,7 +2364,8 @@ function hAct(e) {
     hRender();
   }
   else if (a === 'anyway') { const d = H.msg && H.msg.anyway; H.msg = null; if (d) goTo(d, true); }
-  else if (a === 'lugar') openSave('lugar', b);
+  // Guarda tu casa: con ubicación, donde estás; sin ella, escribiendo la dirección (usabilidad, 30 nov).
+  else if (a === 'lugar') { if (stHere()) openSave('lugar', b); else { H.casa = true; H.pick = true; H.q = ''; $('hq').value = ''; H.msg = null; hRender(); $('hq').focus(); } }
   else if (b.dataset.k != null) hPick(H.res[Number(b.dataset.k)]);
   else if (b.dataset.g != null) hPick(H.rows[Number(b.dataset.g)]);
   else if (b.dataset.r != null) hPick(H.rec[Number(b.dataset.r)]);
@@ -2368,11 +2392,12 @@ function saveBtn() {
   const hero = $('list').querySelector('.hero');
   if (hero) hero.insertAdjacentHTML('afterend', html); else $('list').insertAdjacentHTML('afterbegin', html);
 }
-function openSave(mode, from) {
-  SV = { mode, from };
-  const lugar = mode === 'lugar', sh = stHere(), calle = sh ? streetNear(sh.p) : '';
+// at: { nombre, pos } cuando la casa se elige escribiendo la dirección (sin ubicación).
+function openSave(mode, from, at) {
+  SV = { mode, from, at: at || null };
+  const lugar = mode === 'lugar', sh = at ? null : stHere(), calle = sh ? streetNear(sh.p) : '';
   $('sv-t').textContent = lugar ? 'Guarda tu casa' : 'Guardar destino';
-  $('sv-s').textContent = lugar ? (sh ? 'Donde estás ahora' + (calle ? ' · ' + calle : '') : 'Necesitamos tu ubicación: hazlo cuando estés allí.') : (cfg.destino.detalle || '');
+  $('sv-s').textContent = lugar ? (at ? at.nombre : sh ? 'Donde estás ahora' + (calle ? ' · ' + calle : '') : 'Necesitamos tu ubicación: hazlo cuando estés allí.') : (cfg.destino.detalle || '');
   $('sv-n').textContent = lugar ? 'Lo usamos como punto de salida y para «Volver a casa».' : 'Así lo verás en tus destinos. Puedes cambiarlo.';
   $('svname').value = lugar ? 'Casa' : cfg.destino.nombre;
   $('svq').innerHTML = (lugar ? ['Casa', 'Trabajo', 'Clase'] : ['Trabajo', 'Casa', 'Clase', 'Gimnasio']).map((n) => '<button data-n="' + esc(n) + '">' + esc(n) + '</button>').join('');
@@ -2380,7 +2405,7 @@ function openSave(mode, from) {
   $('svsheet').hidden = false;
   $('svname').focus();
 }
-function svCheck() { $('svok').disabled = !$('svname').value.trim() || (SV && SV.mode === 'lugar' && !stHere()); }
+function svCheck() { $('svok').disabled = !$('svname').value.trim() || (SV && SV.mode === 'lugar' && !SV.at && !stHere()); }
 function closeSave() { $('svsheet').hidden = true; const f = SV && SV.from; SV = null; if (f && document.contains(f)) f.focus(); }
 $('svname').oninput = svCheck;
 $('svq').onclick = (e) => { const b = e.target.closest('[data-n]'); if (b) { $('svname').value = b.dataset.n; svCheck(); } };
@@ -2393,7 +2418,7 @@ $('svsheet').addEventListener('keydown', (e) => {
 $('svok').onclick = () => {
   const n = $('svname').value.trim().slice(0, 40); if (!n || !SV) return;
   if (SV.mode === 'lugar') {
-    const h = stHere(); if (!h) return;
+    const h = SV.at ? { p: SV.at.pos } : stHere(); if (!h) return;
     store.lugares = store.lugares.filter((l) => norm(l.nombre) !== norm(n)).concat({ nombre: n, pos: h.p });
     // Tus destinos que salen de aquí (guardados como «Rda. de Nelle») pasan a salir de «Casa».
     const otros = new Set(store.lugares.map((l) => norm(l.nombre)));
