@@ -1189,6 +1189,9 @@ function walkBase() {
   const e = tab === 'ida' ? cfg.origen : cfg.destino; // solo con coordenadas guardadas, no el centro de las paradas
   return e && e.pos ? { p: e.pos, desde: names(cfg).from } : null;
 }
+// Camino real por la calle (de «Ver parada»), por parada y desde dónde se pidió: la tarjeta usa el mismo número
+// que el mapa (ronda 2, n.º 5: «6 min · 430 m» en la tarjeta y «8 min · 540 m» en la hoja).
+const RUTA = {};
 function walkTo(id) {
   const base = walkBase(); if (!base) return null;
   const q = posOf(id); if (!q) return null;
@@ -1196,7 +1199,8 @@ function walkTo(id) {
   if (m > 2000) return null;
   // «Ya estás en la parada» solo con GPS (dentro de su error): sin margen. Desde un punto escrito, al menos 1 min.
   if (!base.desde && m < Math.max(60, here.acc)) return 0;
-  return Math.max(1, Math.ceil(m * RODEO / ANDAR_M_MIN)) + margen();
+  const r = RUTA[id], calle = r && km(r.de, base.p) < 0.06 ? r.m : m * RODEO;
+  return Math.max(1, Math.ceil(calle / ANDAR_M_MIN)) + margen();
 }
 // Ubicación. Usabilidad (30 nov): una primera lectura de más de 100 m (normal con wifi o dentro de casa) se tiraba
 // y no se volvía a intentar, y «¿A dónde vas?» saltaba a «No vemos tu ubicación» mientras aún buscaba.
@@ -1663,8 +1667,10 @@ function stUpdate() {
   }
   // Abierta desde una parada suelta (Mis paradas, «Ver en el mapa»): sin el sentido de tu trayecto; su próximo bus (de tu línea, si la guardaste).
   if (!ST.libre) chips += '<span>' + ICON.arrow + 'Sentido ' + esc(n.to) + '</span>';
+  // Desde la tarjeta grande, su mismo bus (antes la hoja enseñaba otro: «pasa a las 13:39» frente a «el de las 14:09»).
   const b = ST.libre ? (ST.linea != null && busesOf(id, [ST.linea])[0]) || busesOf(id, null)[0]
-    : busesAll.find((x) => x.stop === id && x.fav && !x.miss) || busesAll.find((x) => x.stop === id && !x.miss);
+    : (heroBus && Number(heroBus.stop) === Number(id) && !heroBus.miss ? busesAll.find((x) => x.stop === heroBus.stop && x.linea === heroBus.linea && x.at === heroBus.at) || heroBus : null) ||
+      busesAll.find((x) => x.stop === id && x.fav && !x.miss) || busesAll.find((x) => x.stop === id && !x.miss);
   // Por dónde va, aproximado desde su hora de llegada en vivo (sin pedir nada más a iTranvías).
   // Solo con dato en vivo: con el horario programado no sabemos si el bus va o no.
   let busPos = null;
@@ -1698,7 +1704,10 @@ function stUpdate() {
   if (me && q && !cerca && !lejos && PROXY && (!ST.rutaDe || km(ST.rutaDe, me.p) > 0.06)) {
     const st = ST; st.rutaDe = me.p;
     tryFetch(PROXY.replace(/\/$/, '') + '/api/ruta?id=' + id + '&lat=' + me.p[0].toFixed(5) + '&lon=' + me.p[1].toFixed(5), 8000)
-      .then((j) => { if (ST !== st) return; const first = !(st.ruta && !st.ruta.recta) && j && !j.recta; st.ruta = j; if (first) st.centrado = false; stUpdate(); })
+      .then((j) => {
+        if (j && !j.recta && j.m) { RUTA[id] = { de: st.rutaDe, m: j.m }; render(); } // la tarjeta, con el mismo camino
+        if (ST !== st) return; const first = !(st.ruta && !st.ruta.recta) && j && !j.recta; st.ruta = j; if (first) st.centrado = false; stUpdate();
+      })
       .catch(() => {});
   }
   if (ST.map && q) {
