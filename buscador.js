@@ -54,6 +54,23 @@
     return POPULARES.filter((p) => encaja(q, p.nombre) || p.alias.some((a) => encaja(q, a))).map(sin);
   }
 
+  /**
+   * Líneas que nombra la búsqueda: «5», «línea 5», «el 5», «L5», «bus 1A», «UDC». Solo nombre exacto
+   * («1» no es el «1A»). Una por nombre (la BUH tiene dos ids). Usabilidad (30 nov): «línea 5» daba
+   * «Sin resultados» y «línea 1» sacaba «Linda», y quien ya sabe su línea no tenía por dónde entrar.
+   */
+  function lineas(q, meta) {
+    if (!meta || !meta.lines) return [];
+    const s = norm(q).replace(/^(la |el )?(lineas?|autobus|bus|l)(?= ?[0-9])\s*/, '').replace(/^(la |el )?(lineas?|autobus|bus) /, '').replace(/^(el|la) /, '').trim();
+    if (!s || s.length > 4 || s.indexOf(' ') >= 0) return [];
+    const out = [];
+    for (const id of Object.keys(meta.lines)) {
+      const l = meta.lines[id];
+      if (l && norm(l.n) === s && !out.some((x) => x.n === l.n)) out.push({ id, n: l.n, c: l.c });
+    }
+    return out;
+  }
+
   /** Paradas cuyo nombre encaja con la búsqueda (meta = gtfs/meta.json). */
   function paradas(q, meta, max) {
     if (!q || norm(q).length < 3 || !meta) return [];
@@ -172,5 +189,5 @@
     return mezclar(q, await remoto(q, opts), opts.meta, opts.max);
   }
 
-  return { POPULARES, populares, paradas, mezclar, remoto, buscar, norm, encaja, conNumero, portal, conPortal };
+  return { POPULARES, populares, lineas, paradas, mezclar, remoto, buscar, norm, encaja, conNumero, portal, conPortal };
 });

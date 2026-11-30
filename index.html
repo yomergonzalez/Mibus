@@ -138,6 +138,7 @@ h1.brand svg{flex:none;margin:-2px 0 -4px -3px}
 .best{font-size:12px;font-weight:800;color:light-dark(#9e0c24,#ff9aa8);background:var(--soft);border-radius:999px;padding:3px 9px}
 .note{font-size:14px;color:var(--mute);margin:0}
 .wcard{background:var(--card);border-radius:16px;padding:12px 14px;display:grid;gap:10px}
+.lcard .lhead{display:flex;align-items:center;gap:12px}.lcard .chip{min-width:44px;height:32px;font-size:16px;border-radius:9px;flex:none}.lcard b{display:block;font-size:16px}.lcard small{display:block;font-size:13px;color:var(--mute)}.lcard .note{margin:0}
 .wnm{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:10px}.wnm label{font-size:14px;color:var(--mute);flex:none;min-width:80px}
 .wnm input{flex:1;min-height:42px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 16px Figtree,system-ui,sans-serif;padding:0 12px}
 .toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);background:#111114;color:#fff;border-radius:14px;padding:12px 16px;font-size:14px;z-index:40;max-width:calc(100% - 28px)}
@@ -319,7 +320,7 @@ body.editing .add{display:grid}
 .res .ghost{display:flex;align-items:center;gap:8px;justify-content:center;border:1.5px dashed var(--line);border-radius:12px}
 .res .ghost.back{justify-content:flex-start;border:0;padding:0 2px;min-height:36px}
 .toast{display:flex;align-items:center;gap:14px}.toast button{border:0;background:none;color:#ffb400;font:800 14px Figtree,system-ui,sans-serif;min-height:32px;padding:0}
-.about{max-width:620px;margin:0 auto 18px;margin-inline:max(10px,calc(50% - 310px))}.about p{margin:6px 0 12px}.about .alines{display:flex;flex-wrap:wrap;gap:5px}.about .chip{min-width:34px;height:24px;font-size:13px;padding:0 6px}
+.about{max-width:620px;margin:0 auto 18px;margin-inline:max(10px,calc(50% - 310px))}.about p{margin:6px 0 12px}.about .alines{display:flex;flex-wrap:wrap;gap:5px}.about .chip{min-width:34px;height:24px;font-size:13px;padding:0 6px;border:0;cursor:pointer;font-family:inherit}
 footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
 :focus-visible{outline:3px solid #ffb400;outline-offset:2px}
 @media (prefers-reduced-motion:no-preference){.min.now{animation:p 1.4s ease-in-out infinite}@keyframes p{50%{opacity:.45}}}
@@ -469,7 +470,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
 <section class="card about" aria-labelledby="about-t">
   <h2 id="about-t">Bus urbano de A Coruña en tiempo real</h2>
   <p class="sub">Dinos a dónde vas: te damos la parada buena, en el sentido correcto, y cuándo salir para no perder el bus. No hace falta saber tu parada.</p>
-  <div class="alines"><span class="chip" style="background:#982135">1</span><span class="chip" style="background:#E46078">1A</span><span class="chip" style="background:#FDB515">2</span><span class="chip" style="background:#FDCB5A">2A</span><span class="chip" style="background:#C0910F">3</span><span class="chip" style="background:#D3B255">3A</span><span class="chip" style="background:#00B17A">4</span><span class="chip" style="background:#6792BC">5</span><span class="chip" style="background:#F96B09">6</span><span class="chip" style="background:#FC9751">6A</span><span class="chip" style="background:#019FA2">7</span><span class="chip" style="background:#F94F8E">11</span><span class="chip" style="background:#019F02">12</span><span class="chip" style="background:#4DB94C">12A</span><span class="chip" style="background:#025BBF">14</span><span class="chip" style="background:#A15011">17</span><span class="chip" style="background:#982135">20</span><span class="chip" style="background:#355787">21</span><span class="chip" style="background:#934165">22</span><span class="chip" style="background:#8E47AD">23</span><span class="chip" style="background:#AE7FC5">23A</span><span class="chip" style="background:#056E74">24</span><span class="chip" style="background:#35264F">BUH</span><span class="chip" style="background:#D61D3F">UDC</span></div>
+  <div class="alines"><button type="button" class="chip" data-linea="1" style="background:#982135" aria-label="Línea 1">1</button><button type="button" class="chip" data-linea="1A" style="background:#E46078" aria-label="Línea 1A">1A</button><button type="button" class="chip" data-linea="2" style="background:#FDB515" aria-label="Línea 2">2</button><button type="button" class="chip" data-linea="2A" style="background:#FDCB5A" aria-label="Línea 2A">2A</button><button type="button" class="chip" data-linea="3" style="background:#C0910F" aria-label="Línea 3">3</button><button type="button" class="chip" data-linea="3A" style="background:#D3B255" aria-label="Línea 3A">3A</button><button type="button" class="chip" data-linea="4" style="background:#00B17A" aria-label="Línea 4">4</button><button type="button" class="chip" data-linea="5" style="background:#6792BC" aria-label="Línea 5">5</button><button type="button" class="chip" data-linea="6" style="background:#F96B09" aria-label="Línea 6">6</button><button type="button" class="chip" data-linea="6A" style="background:#FC9751" aria-label="Línea 6A">6A</button><button type="button" class="chip" data-linea="7" style="background:#019FA2" aria-label="Línea 7">7</button><button type="button" class="chip" data-linea="11" style="background:#F94F8E" aria-label="Línea 11">11</button><button type="button" class="chip" data-linea="12" style="background:#019F02" aria-label="Línea 12">12</button><button type="button" class="chip" data-linea="12A" style="background:#4DB94C" aria-label="Línea 12A">12A</button><button type="button" class="chip" data-linea="14" style="background:#025BBF" aria-label="Línea 14">14</button><button type="button" class="chip" data-linea="17" style="background:#A15011" aria-label="Línea 17">17</button><button type="button" class="chip" data-linea="20" style="background:#982135" aria-label="Línea 20">20</button><button type="button" class="chip" data-linea="21" style="background:#355787" aria-label="Línea 21">21</button><button type="button" class="chip" data-linea="22" style="background:#934165" aria-label="Línea 22">22</button><button type="button" class="chip" data-linea="23" style="background:#8E47AD" aria-label="Línea 23">23</button><button type="button" class="chip" data-linea="23A" style="background:#AE7FC5" aria-label="Línea 23A">23A</button><button type="button" class="chip" data-linea="24" style="background:#056E74" aria-label="Línea 24">24</button><button type="button" class="chip" data-linea="BUH" style="background:#35264F" aria-label="Línea BUH">BUH</button><button type="button" class="chip" data-linea="UDC" style="background:#D61D3F" aria-label="Línea UDC">UDC</button></div>
 </section>
 <footer>Tiempos en vivo de iTranvías (Compañía de Tranvías de A Coruña). Se actualiza cada 30 s. Visitas contadas de forma anónima, sin cookies.</footer>
 <script>
@@ -1955,9 +1956,16 @@ function hBody() {
   let h = '';
   if (H.msg) h += '<div class="wcard"><b>' + esc(H.msg.t) + '</b>' + (H.msg.s ? '<p class="note">' + esc(H.msg.s) + '</p>' : '') + (H.msg.anyway ? '<button class="bigbtn" data-h="anyway">Ver los buses igualmente</button>' : '') + '</div>';
   if (H.q.trim()) {
+    // «5», «línea 5», «UDC»: la línea con sus extremos, y cómo usarla aquí (la app va por destino).
+    const ls = LIB ? LIB.B.lineas(H.q, LIB.meta) : [];
+    h += ls.map((l) => {
+      const li = lineInfo(Number(l.id)), ex = LIB.P.extremos(l.id);
+      return '<div class="wcard lcard"><div class="lhead"><span class="chip" style="background:' + li.c + '">' + esc(l.n) + '</span><span><b>Línea ' + esc(l.n) + '</b>' + (ex ? '<small>' + esc(ex[0]) + ' ⇄ ' + esc(ex[1]) + '</small>' : '') + '</span></div>' +
+        '<p class="note">Dinos a dónde vas y, si el ' + esc(l.n) + ' te lleva, te decimos en qué parada cogerlo y cuándo pasa.</p></div>';
+    }).join('');
     if (!LIB) h += '<p class="note">Cargando…</p>';
     else if (H.res.length) h += '<div class="lst">' + H.res.map((r, i) => '<button class="hrow" data-k="' + i + '"><span class="ht"><b>' + esc(r.nombre) + '</b><small>' + esc(TIPO[r.tipo] || '') + (r.detalle ? ' · ' + esc(r.detalle) : '') + '</small></span></button>').join('') + '</div>' + (H.searching ? '<p class="note">Buscando más…</p>' : '');
-    else h += '<p class="note">' + (H.searching ? 'Buscando…' : 'Sin resultados. Prueba con el nombre de la calle o de un sitio conocido.') + '</p>';
+    else if (H.searching || !ls.length) h += '<p class="note">' + (H.searching ? 'Buscando…' : 'Sin resultados. Prueba con el nombre de la calle o de un sitio conocido.') + '</p>';
     box.innerHTML = h; return;
   }
   if (!store.trips.length && !H.pick && !H.msg) h += '<p class="note" style="font-size:15px">Dinos a dónde vas. <b style="color:var(--ink)">La parada y el bus te los damos nosotros.</b></p>';
@@ -2072,6 +2080,11 @@ $('hq').oninput = () => { H.q = $('hq').value; H.msg = null; hSearch(); };
 $('hclose').onclick = closeHome;
 $('home').addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('hclose').hidden) closeHome(); });
 $('godest').onclick = openHome;
+// Las líneas de «Bus urbano de A Coruña»: parecían botones y no hacían nada. Ahora abren «¿A dónde vas?» con esa línea.
+document.querySelector('.alines').onclick = (e) => {
+  const b = e.target.closest('[data-linea]'); if (!b) return;
+  openHome(); H.q = 'Línea ' + b.dataset.linea; $('hq').value = H.q; hSearch();
+};
 
 // «Guardar destino» (el destino temporal pasa a tus destinos) y «Guarda tu casa» (tu ubicación, con nombre).
 function saveBtn() {

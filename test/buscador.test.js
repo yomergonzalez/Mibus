@@ -99,3 +99,13 @@ test('con número: la calle sin portal pasa a «Calle, N» en su sitio aproximad
   assert.equal(t.filter((x) => /200/.test(x.nombre)).length, 1);
   assert.ok(!t.some((x) => x.aprox));
 });
+
+test('lineas: «5», «línea 5», «el 5», «L5», «UDC»; nombre exacto y una por nombre', () => {
+  const ids = (q) => B.lineas(q, meta).map((l) => l.n);
+  for (const q of ['5', 'línea 5', 'Linea 5', 'la línea 5', 'el 5', 'L5', 'l 5', 'bus 5']) assert.deepEqual(ids(q), ['5'], q);
+  assert.deepEqual(ids('1'), ['1'], '«1» no es el «1A»');
+  assert.deepEqual(ids('línea 1a'), ['1A']);
+  assert.deepEqual(ids('UDC'), ['UDC']);
+  assert.deepEqual(ids('buh'), ['BUH'], 'la BUH tiene dos ids: sale una vez');
+  for (const q of ['linda', 'lugo', 'hospital', 'línea', '', 'calle 5 de mayo']) assert.deepEqual(ids(q), [], q);
+});
