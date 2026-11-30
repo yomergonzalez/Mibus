@@ -194,6 +194,15 @@ test('extremos: primera y última parada del recorrido más frecuente del sentid
   assert.equal(plan.extremos('999'), null);
 });
 
+test('recorridoLinea: paradas de cada sentido, hacia su última parada', () => {
+  const r = plan.recorridoLinea('100');
+  assert.deepEqual(r.map((x) => x.sentido), ['0', '1']);
+  assert.deepEqual(r[0].paradas.map((p) => p.id), ['1', '3', '4']);
+  assert.equal(r[0].hacia, 'D');
+  assert.equal(r[1].hacia, "A'");
+  assert.deepEqual(plan.recorridoLinea('999'), []);
+});
+
 test('dondeVa: el bus que llega en N min, interpolado en su recorrido', () => {
   // Línea 100, sentido 0: A(0 min) → C(5) → D(12). Llega a D en 3 min → va entre C y D, a 4/7 de C.
   const x = plan.dondeVa('100', '4', 3);
