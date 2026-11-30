@@ -279,6 +279,7 @@ a.bigbtn{display:flex;align-items:center;justify-content:center;gap:10px;text-de
 .wmapw{position:relative;height:170px;border-radius:16px;overflow:hidden;background:light-dark(#eef0f2,#2a2d33)}.wmapw[hidden]{display:none}.wmap{position:absolute;inset:0}
 .wl{width:22px;height:22px;border-radius:50%;background:#6e6e76;color:#fff;font:800 12px/22px Figtree,system-ui,sans-serif;text-align:center;flex:none}.wl.on{background:var(--red)}
 .mm-lbl{position:absolute;left:50%;top:22px;transform:translateX(-50%);background:#fff;color:#1a56b8;border-radius:999px;padding:1px 7px;font:800 11px/16px Figtree,system-ui,sans-serif;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.mm-bus{background:none;border:0}.mm-bus span{display:inline-flex;align-items:center;gap:3px;height:26px;padding:0 7px;border-radius:8px;color:#fff;font:800 13px Figtree,system-ui,sans-serif;box-shadow:0 0 0 2px #fff,0 2px 6px rgba(0,0,0,.35);white-space:nowrap}
 .mm-me{background:none;border:0}.mm-me i{display:block;width:16px;height:16px;margin:3px;border-radius:50%;background:#1a73e8;box-shadow:0 0 0 3px #fff,0 1px 4px rgba(0,0,0,.3)}
 .leave.nt{background:light-dark(#f3f3f6,#26262c);color:var(--ink)}.leave.nt small{color:var(--mute)}
 .smap.oscuro .leaflet-tile-pane,.wmap.oscuro .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.9) saturate(.6)}
@@ -1508,9 +1509,23 @@ function stUpdate() {
     chips += '<span>' + ICON.walk + '<b>' + Math.max(1, Math.ceil(m / ANDAR_M_MIN)) + ' min</b> · ' + Math.round(m / 10) * 10 + ' m</span>';
   }
   chips += '<span>' + ICON.arrow + 'Sentido ' + esc(n.to) + '</span>';
-  $('stchips').innerHTML = chips;
   // El próximo bus de esta parada al que llegas (de tus líneas, si hay).
   const b = busesAll.find((x) => x.stop === id && x.fav && !x.miss) || busesAll.find((x) => x.stop === id && !x.miss);
+  // Por dónde va, aproximado desde su hora de llegada en vivo (sin pedir nada más a iTranvías).
+  // Solo con dato en vivo: con el horario programado no sabemos si el bus va o no.
+  let busPos = null;
+  if (b && src(b) === 'live') {
+    if (!LIB) ensureLibs().then(() => { if (ST) stUpdate(); }).catch(() => {});
+    else {
+      const left = Math.max(0, Math.round((b.at - Date.now()) / 60000)), w = LIB.P.dondeVa(String(b.linea), String(id), left);
+      if (w && !w.cabecera && left > 0) {
+        const li = lineInfo(b.linea);
+        busPos = { p: w.pos, n: li.n, c: li.c };
+        chips += '<span>' + ICON_BUS.replace(/width="12" height="12"/, 'width="16" height="16"') + 'El ' + esc(li.n) + ' va por ' + esc(String(LIB.meta.stops[w.desde] || stopName(w.desde)).replace(/,.*$/, '')) + ' <small>(aprox.)</small></span>';
+      }
+    }
+  }
+  $('stchips').innerHTML = chips;
   let box = '';
   if (b) {
     const li = lineInfo(b.linea), k = src(b);
@@ -1534,7 +1549,7 @@ function stUpdate() {
   }
   if (ST.map && q) {
     const ls = [...new Set(busesAll.filter((x) => x.stop === id && x.fav).map((x) => x.linea))].map((l) => lineInfo(l));
-    ST.map.pintar({ parada: q, lineas: ls, yo: me ? { p: me.p, acc: me.acc } : null, camino: real ? real.linea : null, recta: !real, cerca: cerca });
+    ST.map.pintar({ parada: q, lineas: ls, yo: me ? { p: me.p, acc: me.acc } : null, camino: real ? real.linea : null, recta: !real, cerca: cerca, bus: busPos });
     if (!ST.centrado || ST.cerca !== cerca) { ST.map.tamano(); ST.map.centrar(); ST.centrado = true; }
   }
   ST.cerca = cerca;

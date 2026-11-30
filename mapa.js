@@ -117,13 +117,19 @@
       iconSize: [34, 42], iconAnchor: [17, 41],
     });
   }
+  // El bus (posición estimada a partir de su hora de llegada): chip de la línea con un bus dentro.
+  const iconoBus = (b) => L.divIcon({
+    className: 'mm-bus',
+    html: '<span style="background:' + colorOk(b.c) + '"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="14" rx="2"/><path d="M5 10h14M8 20v-3M16 20v-3"/></svg>' + esc(b.n) + '</span>',
+    iconSize: [52, 26], iconAnchor: [26, 13],
+  });
   const iconoYo = () => L.divIcon({ className: 'mm-me', html: '<i></i>', iconSize: [22, 22], iconAnchor: [11, 11] });
 
   function crear(el, o) {
     const map = L.map(el, { zoomControl: false, attributionControl: true, tap: false, maxZoom: 19, zoomSnap: 0.25 });
     map.attributionControl.setPrefix(false);
     fondo(map, el, !!(o && o.oscuro));
-    let stop = null, me = null, acc = null, line = null, last = null, rutaAtrib = false;
+    let stop = null, me = null, acc = null, line = null, last = null, rutaAtrib = false, bus = null;
 
     function pintar(d) {
       last = d;
@@ -141,14 +147,20 @@
         const pts = d.camino && d.camino.length > 1 ? [d.yo.p].concat(d.camino) : [d.yo.p, d.parada];
         line = L.polyline(pts, { color: '#c8102e', weight: 5, opacity: d.recta ? 0.55 : 0.9, dashArray: d.recta ? '2 10' : '1 9', lineCap: 'round', interactive: false }).addTo(map);
       }
+      // d.bus = { p, n, c } (aproximado) o null.
+      if (d.bus) {
+        if (!bus) bus = L.marker(d.bus.p, { icon: iconoBus(d.bus), keyboard: false, interactive: false, zIndexOffset: 500 }).addTo(map);
+        else { bus.setLatLng(d.bus.p); bus.setIcon(iconoBus(d.bus)); }
+      } else if (bus) { map.removeLayer(bus); bus = null; }
       const conRuta = !!(d.camino && !d.recta);
       if (conRuta !== rutaAtrib) { map.attributionControl[conRuta ? 'addAttribution' : 'removeAttribution'](ATRIB_RUTA); rutaAtrib = conRuta; }
     }
 
     function centrar() {
       if (!last) return;
-      if (!last.yo || last.cerca) { map.setView(last.parada, last.cerca ? 18 : 17); return; }
-      const b = L.latLngBounds([last.parada, last.yo.p]);
+      const cercaBus = last.bus && map.distance(last.bus.p, last.parada) < 2500;
+      if ((!last.yo || last.cerca) && !cercaBus) { map.setView(last.parada, last.cerca ? 18 : 17); return; }
+      const b = L.latLngBounds([last.parada].concat(last.yo && !last.cerca ? [last.yo.p] : [], cercaBus ? [last.bus.p] : []));
       if (line) b.extend(line.getBounds());
       // Arriba más margen: el pin y el chip de las líneas quedan por encima de su punto.
       map.fitBounds(b, { paddingTopLeft: [40, 90], paddingBottomRight: [40, 36], maxZoom: 18 });
