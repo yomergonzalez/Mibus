@@ -66,6 +66,9 @@ h1.brand svg{flex:none;margin:-2px 0 -4px -3px}
 .svq{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0}
 .svq button{min-height:44px;padding:0 16px;border-radius:22px;border:0;background:var(--bg);color:var(--ink);font:700 15px Figtree,system-ui,sans-serif}
 #svsheet{z-index:35}
+#paysheet{z-index:39}#paysheet .pane{gap:10px;padding-top:8px}
+.pay{list-style:none;margin:0;padding:0;display:grid;gap:8px}.pay li{background:var(--bg);border-radius:14px;padding:12px 14px}.pay b{display:block;font-size:16px}.pay span{display:block;font-size:14px;color:var(--mute);margin-top:2px}
+.paylink{display:block;margin:6px auto 0;min-height:44px;padding:0 12px;border:0;background:none;color:var(--red);font:700 14px Figtree,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}
 .a2hs{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:10px 10px 10px 14px}.a2hs>span{flex:1;min-width:0}.a2hs b{display:block;font-size:15px}.a2hs small{display:block;font-size:13px;color:var(--mute)}
 .a2hs button{flex:none;min-height:40px;padding:0 14px;border:0;border-radius:20px;background:var(--red);color:#fff;font:700 14px Figtree,system-ui,sans-serif}.a2hs button.x{background:transparent;color:var(--mute);padding:0 10px}
 #pbsheet{z-index:36}#pbsheet .pane{gap:10px;padding-top:8px}
@@ -452,6 +455,21 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
     <p class="note" id="stnote">Se abre en tu app de mapas</p>
   </div>
 </div>
+<div class="sheet" id="paysheet" hidden>
+  <button class="scrim" id="payscrim" aria-label="Cerrar"></button>
+  <div class="pane" role="dialog" aria-modal="true" aria-labelledby="pay-t">
+    <div class="grab"></div>
+    <div class="shd"><div><h2 id="pay-t">Cómo pagar el bus</h2><p class="sub">Bus urbano de A Coruña · precios de 2026</p></div>
+      <button class="sx" id="payx" aria-label="Cerrar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <ul class="pay">
+      <li><b>1,30 € en efectivo</b><span>Pagas al conductor al subir. Acepta billetes de hasta 5 €.</span></li>
+      <li><b>Con tarjeta bancaria, no</b><span>En el bus no se puede pagar con la tarjeta del banco.</span></li>
+      <li><b>0,45 € con la tarjeta Millennium o el QR de la app Coruña</b><span>La Millennium cuesta 3 € y se pide con cita previa (con DNI) en la estación de autobuses, María Pita o Ágora. Se recarga en cajeros de Abanca.</span></li>
+      <li><b>Menores de 15 años, gratis</b><span>Hay tarifas reducidas para jóvenes, universitarios y otros grupos con la Millennium.</span></li>
+    </ul>
+    <p class="note">Precios del Concello para 2026. Pueden cambiar: si dudas, pregunta al conductor.</p>
+    </div>
+  </div>
 <div class="sheet" id="pbsheet" hidden>
   <button class="scrim" id="pbscrim" aria-label="Cerrar"></button>
   <div class="pane" role="dialog" aria-modal="true" aria-labelledby="pb-t">
@@ -1029,7 +1047,7 @@ function renderList(stops) {
   const note = errs.length && errs.length < stops.length ? '<div class="err">Sin datos ahora de: ' + errs.map(esc).join(', ') + '</div>' : '';
   const empty = !all.length && !pending ? '<div class="card"><p class="sub">' + (errs.length === stops.length ? 'No se pudo conectar con iTranvías. Prueba a actualizar.' : 'Sin buses próximos ahora mismo.') + '</p></div>' : '';
   $('list').innerHTML = hero + a2hsHtml() + note + empty + '<h2 class="gh">' + (stops.length > 1 ? 'Tus paradas' : 'Tu parada') + '</h2>' + groups.map(card).join('') + missHtml +
-    '<p class="legend"><span class="t live">en vivo</span><span class="t old">bus sin señal</span><span class="t sched">horario programado</span></p>';
+    '<p class="legend"><span class="t live">en vivo</span><span class="t old">bus sin señal</span><span class="t sched">horario programado</span></p><button class="paylink" data-pay="1">¿Cómo se paga el bus?</button>';
   if (ST) stUpdate();
 }
 
@@ -1579,6 +1597,14 @@ $('stok').onclick = closeStop;
 $('stscrim').onclick = closeStop;
 $('srec').onclick = () => { if (ST && ST.map) ST.map.centrar(); };
 $('stsheet').addEventListener('keydown', (e) => { if (e.key === 'Escape') closeStop(); });
+// «Cómo pagar el bus» (usabilidad, 30 nov: el turista buscó «billete» y no había nada en ninguna parte).
+let payFrom = null;
+function openPay(from) { payFrom = from || null; $('paysheet').hidden = false; $('payx').focus(); }
+function closePay() { $('paysheet').hidden = true; if (payFrom && document.contains(payFrom)) payFrom.focus(); payFrom = null; }
+$('payx').onclick = closePay; $('payscrim').onclick = closePay;
+$('paysheet').addEventListener('keydown', (e) => { if (e.key === 'Escape') closePay(); });
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-pay]'); if (b) openPay(b); });
+const PAGO_RE = /\b(billetes?|pagar|pago|precio|tarifas?|cuesta|millennium|bono|ticket|fare|pay)\b/;
 // ---------- Panel de parada: todos los buses de una parada, sin destino ----------
 // Usabilidad (30 nov): quien ya sabe «mi 5 en mi parada» no tenía por dónde entrar («me vuelvo a la app de
 // iTranvías»). Se abre desde la búsqueda («Ver buses» en una parada, o su número), desde «Mis paradas» y desde
@@ -2186,6 +2212,8 @@ function hBody() {
   if (H.q.trim()) {
     // «5», «línea 5», «UDC»: la línea con sus extremos, y cómo usarla aquí (la app va por destino).
     const ls = LIB ? LIB.B.lineas(H.q, LIB.meta) : [];
+    const paga = PAGO_RE.test(norm(H.q));
+    if (paga) h += '<div class="lst"><button class="hrow" data-pay="1"><span class="hi">€</span><span class="ht"><b>Cómo pagar el bus</b><small>1,30 € en efectivo · 0,45 € con Millennium</small></span>' + ICON.chev + '</button></div>';
     h += ls.map((l) => {
       const li = lineInfo(Number(l.id)), ex = LIB.P.extremos(l.id);
       return '<div class="wcard lcard"><div class="lhead"><span class="chip" style="background:' + li.c + '">' + esc(l.n) + '</span><span><b>Línea ' + esc(l.n) + '</b>' + (ex ? '<small>' + esc(ex[0]) + ' ⇄ ' + esc(ex[1]) + '</small>' : '') + '</span></div>' +
@@ -2197,7 +2225,7 @@ function hBody() {
       // Una parada: tocarla es ir hasta ella; «Ver buses» enseña lo que pasa por ella.
       return r.tipo === 'parada' && r.id != null && !H.pick ? '<div class="hrow2">' + row + '<button class="pbb" data-pb="' + esc(r.id) + '" aria-label="Ver buses de ' + esc(r.nombre) + '">Ver buses</button></div>' : row;
     }).join('') + '</div>' + (H.searching ? '<p class="note">Buscando más…</p>' : '');
-    else if (H.searching || !ls.length) h += '<p class="note">' + (H.searching ? 'Buscando…' : 'Sin resultados. Prueba con el nombre de la calle o de un sitio conocido.') + '</p>';
+    else if (H.searching || (!ls.length && !paga)) h += '<p class="note">' + (H.searching ? 'Buscando…' : 'Sin resultados. Prueba con el nombre de la calle o de un sitio conocido.') + '</p>';
     box.innerHTML = h; return;
   }
   if (!store.trips.length && !H.pick && !H.msg) h += '<p class="note" style="font-size:15px">Dinos a dónde vas. <b style="color:var(--ink)">La parada y el bus te los damos nosotros.</b></p>';
@@ -2224,6 +2252,7 @@ function hBody() {
   H.pop = LIB ? LIB.B.populares('').filter((r) => !todos.some((x) => km(x.pos, r.pos) < 0.05)) : [];
   if (H.pop.length) h += '<div class="lab">Sugeridos</div><div class="grid2">' + H.pop.map((r, i) => '<button class="pop" data-p="' + i + '"><b>' + esc(r.nombre) + '</b><small>' + esc(r.detalle) + '</small></button>').join('') + '</div>';
   else if (!LIB) h += '<p class="note">Cargando sitios…</p>';
+  if (!H.pick) h += '<button class="paylink" data-pay="1">¿Cómo se paga el bus?</button>';
   box.innerHTML = h;
 }
 function hSearch() {
