@@ -84,13 +84,13 @@
     const num = norm(q).match(/^(?:parada |paradas |p |n |no |num |numero )?(\d{1,4})$/);
     if (num) {
       const id = String(Number(num[1])), pos = meta.pos && meta.pos[id];
-      return meta.stops && meta.stops[id] && pos ? [{ nombre: meta.stops[id], detalle: 'Parada ' + id, tipo: 'parada', pos, id }] : [];
+      return meta.stops && meta.stops[id] && pos ? [{ nombre: meta.stops[id], detalle: 'Parada nº ' + id, tipo: 'parada', pos, id }] : [];
     }
     if (norm(q).length < 3) return [];
     const out = [];
     for (const id of Object.keys(meta.stops || {})) {
       const pos = meta.pos && meta.pos[id];
-      if (pos && encaja(q, meta.stops[id])) out.push({ nombre: meta.stops[id], detalle: 'Parada ' + id, tipo: 'parada', pos, id });
+      if (pos && encaja(q, meta.stops[id])) out.push({ nombre: meta.stops[id], detalle: 'Parada nº ' + id, tipo: 'parada', pos, id });
     }
     out.sort((a, b) => a.nombre.length - b.nombre.length);
     return out.slice(0, max || 3);
