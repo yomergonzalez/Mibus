@@ -195,7 +195,7 @@ h1.brand svg{flex:none;margin:-2px 0 -4px -3px}
 .wnm{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:10px}.wnm label{font-size:14px;color:var(--mute);flex:none;min-width:80px}
 .wnm input{flex:1;min-height:42px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 16px Figtree,system-ui,sans-serif;padding:0 12px}
 .toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);background:#111114;color:#fff;border-radius:14px;padding:12px 16px;font-size:14px;z-index:40;max-width:calc(100% - 28px)}
-.toast[hidden]{display:none}
+.toast.off{clip-path:inset(50%);width:1px;height:1px;overflow:hidden;padding:0;white-space:nowrap} /* fuera de la vista, pero el lector lo oye */
 .live{display:flex;align-items:center;gap:4px}
 .upd{font:inherit;font-size:13px;color:inherit;background:none;border:0;padding:0;opacity:.7;font-variant-numeric:tabular-nums;white-space:nowrap}
 .upd.old{opacity:1;color:#ffc04d;font-weight:700}
@@ -386,7 +386,7 @@ body.editing .add{display:grid}
 .toast{display:flex;align-items:center;gap:14px}.toast button{border:0;background:none;color:#ffb400;font:800 14px Figtree,system-ui,sans-serif;min-height:32px;padding:0}
 .about{max-width:620px;margin:0 auto 18px;margin-inline:max(10px,calc(50% - 310px))}.about p{margin:6px 0 12px}.about .alines{display:flex;flex-wrap:wrap;gap:5px}.about .lab{margin:0 0 6px}
 #hq-t:focus,.hero .lbl:focus{outline:none} /* títulos que reciben el foco por código, no por teclado */
-.hlines{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 4px;scroll-padding-inline:16px;overscroll-behavior-x:contain}.hlines::-webkit-scrollbar{display:none}.hlines .chip{flex:none;min-width:44px;height:36px;font-size:15px;padding:0 8px;border:0;cursor:pointer;font-family:inherit}.about .chip{min-width:34px;height:24px;font-size:13px;padding:0 6px;border:0;cursor:pointer;font-family:inherit}
+.hlines{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 4px;scroll-padding-inline:16px;overscroll-behavior-x:contain}.hlines::-webkit-scrollbar{display:none}.hlines .chip{flex:none;min-width:44px;height:36px;font-size:15px;padding:0 8px;border:0;cursor:pointer;font-family:inherit}.about .chip{min-width:44px;height:36px;font-size:14px;padding:0 8px;border:0;cursor:pointer;font-family:inherit}
 footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
 :focus-visible{outline:3px solid #ffb400;outline-offset:2px}
 @media (prefers-reduced-motion:no-preference){.min.now{animation:p 1.4s ease-in-out infinite}@keyframes p{50%{opacity:.45}}}
@@ -469,7 +469,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
   <button id="editbtn">Editar paradas</button>
 </div>
 <div class="sheet" id="sheet" hidden>
-  <button class="scrim" id="scrim" aria-label="Cerrar"></button>
+  <button class="scrim" id="scrim" aria-label="Cerrar" aria-hidden="true" tabindex="-1"></button>
   <div class="pane" role="dialog" aria-modal="true" aria-labelledby="sheet-t">
     <div class="grab"></div>
     <div class="shead"><h2 id="sheet-t">Tus destinos</h2><small id="sheet-s"></small></div>
@@ -478,7 +478,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
   </div>
 </div>
 <div class="sheet" id="mgsheet" hidden>
-  <button class="scrim" id="mgscrim" aria-label="Cerrar"></button>
+  <button class="scrim" id="mgscrim" aria-label="Cerrar" aria-hidden="true" tabindex="-1"></button>
   <div class="pane" role="dialog" aria-modal="true" aria-labelledby="mg-t">
     <div class="grab"></div>
     <h2 id="mg-t">¿Cuánto antes quieres llegar a la parada?</h2>
@@ -490,7 +490,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
   </div>
 </div>
 <div class="sheet" id="stsheet" hidden>
-  <button class="scrim" id="stscrim" aria-label="Cerrar"></button>
+  <button class="scrim" id="stscrim" aria-label="Cerrar" aria-hidden="true" tabindex="-1"></button>
   <div class="pane" role="dialog" aria-modal="true" aria-labelledby="st-t">
     <div class="grab"></div>
     <div class="smapw"><div class="smap" id="smap" role="img" aria-label="Mapa de la parada"></div><p class="smsg" id="smsg">Cargando el mapa…</p>
@@ -506,7 +506,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
   </div>
 </div>
 <div class="sheet" id="hzsheet" hidden>
-  <button class="scrim" id="hzscrim" aria-label="Cerrar"></button>
+  <button class="scrim" id="hzscrim" aria-label="Cerrar" aria-hidden="true" tabindex="-1"></button>
   <div class="pane" role="dialog" aria-modal="true" aria-labelledby="hz-t">
     <div class="grab"></div>
     <div class="shd"><div><h2 id="hz-t">¿Otro día u hora?</h2><p class="sub" id="hz-sub"></p></div>
@@ -519,7 +519,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
     </div>
   </div>
 <div class="sheet" id="lnsheet" hidden>
-  <button class="scrim" id="lnscrim" aria-label="Cerrar"></button>
+  <button class="scrim" id="lnscrim" aria-label="Cerrar" aria-hidden="true" tabindex="-1"></button>
   <div class="pane" role="dialog" aria-modal="true" aria-labelledby="ln-t">
     <div class="grab"></div>
     <div class="shd"><div class="lnh"><span class="chip" id="ln-c"></span><div><h2 id="ln-t"></h2><p class="sub" id="ln-s">Elige tu parada para ver cuándo pasa</p></div></div>
@@ -532,7 +532,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
   </div>
 </div>
 <div class="sheet" id="paysheet" hidden>
-  <button class="scrim" id="payscrim" aria-label="Cerrar"></button>
+  <button class="scrim" id="payscrim" aria-label="Cerrar" aria-hidden="true" tabindex="-1"></button>
   <div class="pane" role="dialog" aria-modal="true" aria-labelledby="pay-t">
     <div class="grab"></div>
     <div class="shd"><div><h2 id="pay-t">Cómo pagar el bus</h2><p class="sub">Bus urbano de A Coruña · precios de 2026</p></div>
@@ -547,7 +547,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
     </div>
   </div>
 <div class="sheet" id="pbsheet" hidden>
-  <button class="scrim" id="pbscrim" aria-label="Cerrar"></button>
+  <button class="scrim" id="pbscrim" aria-label="Cerrar" aria-hidden="true" tabindex="-1"></button>
   <div class="pane" role="dialog" aria-modal="true" aria-labelledby="pb-t">
     <div class="grab"></div>
     <button class="pbback" id="pbback" hidden></button>
@@ -555,7 +555,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
       <button class="sx" id="pbx" aria-label="Cerrar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="pbact"><button class="pbsave" id="pbsave" aria-pressed="false"></button><button class="pbgo" id="pbmap">Ver en el mapa</button><a class="pbgo" id="pbgo" target="_blank" rel="noopener">Cómo llegar</a></div>
     <div id="pbbody" aria-live="polite"></div>
-    <p class="legend"><span class="t live">en vivo</span><span class="t old">bus sin señal</span><span class="t sched">horario programado</span></p>
+    <p class="legend" role="list" aria-label="Leyenda"><span class="t live" role="listitem">en vivo</span><span class="t old" role="listitem">bus sin señal</span><span class="t sched" role="listitem">horario programado</span></p>
   </div>
 </div>
 <div class="wiz" id="wiz" hidden role="dialog" aria-modal="true" aria-labelledby="wt">
@@ -576,7 +576,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
   <div class="wb" id="hbody"></div>
 </div>
 <div class="sheet" id="svsheet" hidden>
-  <button class="scrim" id="svscrim" aria-label="Cerrar"></button>
+  <button class="scrim" id="svscrim" aria-label="Cerrar" aria-hidden="true" tabindex="-1"></button>
   <div class="pane" role="dialog" aria-modal="true" aria-labelledby="sv-t">
     <div class="grab"></div>
     <div class="shead"><h2 id="sv-t">Guardar destino</h2><small id="sv-s"></small></div>
@@ -588,7 +588,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
     <button class="ghost" id="svno">Ahora no</button>
   </div>
 </div>
-<div class="toast" id="toast" role="status" hidden></div>
+<div class="toast off" id="toast" role="status" aria-live="polite"></div>
 <section class="card about" aria-labelledby="about-t">
   <h2 id="about-t">Bus urbano de A Coruña en tiempo real</h2>
   <p class="sub">Dinos a dónde vas: te damos la parada buena, en el sentido correcto, y cuándo salir para no perder el bus. No hace falta saber tu parada.</p>
@@ -830,7 +830,7 @@ function directFrom(id) {
     if (String(o.sube.id) !== String(id)) continue;
     const l = Number(o.linea), t = o.minBus + o.minAndandoFin;
     const r = LIB.P.recorridoLinea(String(o.linea)).find((x) => String(x.sentido) === String(o.sentido));
-    if (!out[l] || t < out[l].bus + out[l].pie) out[l] = { bus: o.minBus, pie: o.minAndandoFin, baja: sinTipo(o.baja.nombre), bajaId: String(o.baja.id), hacia: r ? String(r.hacia).replace(/,.*$/, '') : '' };
+    if (!out[l] || t < out[l].bus + out[l].pie) out[l] = { bus: o.minBus, pie: o.minAndandoFin, baja: conSitio(sinTipo(o.baja.nombre), o.baja.id), bajaId: String(o.baja.id), hacia: r ? String(r.hacia).replace(/,.*$/, '') : '' };
   }
   return out;
 }
@@ -880,6 +880,15 @@ function badge(b) { const k = src(b); return '<span class="st ' + k + '">' + (k 
 function shortName(id) { return stopName(id).replace(/^(Rda\.|Av\.) (de|da|do|das|dos) /, ''); }
 // «Av. da Pasaxe, San Rafael» → «Pasaxe, San Rafael»: sin el tipo de calle y con él su «de/da/do» (ronda 3, P3:
 // se quitaba «Av.» y quedaba «Bajas en da Pasaxe»).
+// «Bajas en Pasaxe, San Rafael (Hospital)»: Carmen no sabía que esa parada era la del hospital (ronda 3, P3).
+// Solo para los hospitales, que es donde importa y el nombre de la parada no lo dice.
+const SITIOS_BAJADA = [{ n: 'Hospital', pos: [43.3445, -8.388], re: /CHUAC|hospital/i }, { n: 'Hospital Materno', pos: [43.3393, -8.3888], re: /materno|hospital/i }];
+function conSitio(nombre, id) {
+  const q = (LIB && LIB.meta.pos[id]) || posOf(id);
+  if (!q) return nombre;
+  const s = SITIOS_BAJADA.find((x) => km(q, x.pos) <= 0.3);
+  return s && !s.re.test(nombre) ? nombre + ' (' + s.n + ')' : nombre;
+}
 function sinTipo(n) { return String(n).replace(/^(Rda\.|Av\.|Avda\.|Pza\.) ((de|da|do|das|dos|del) )?/, ''); }
 const ICON = {
   pin: '<svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>',
@@ -1040,7 +1049,7 @@ function viaHero(s) {
     h += (w1 != null ? '<div class="vlink" style="padding-top:0">' + ICON.walk + real(w1) + ' min a pie hasta ' + esc(shortName(s.id)) + '</div>' : '') +
       '<div class="vleg">' + chip(lineInfo(o.b1.linea)) + at(o.b1) + '<span class="n">' + esc(shortName(s.id)) + '</span></div>' +
       otros1(o) +
-      '<div class="vlink">' + ICON.walk + '<span>Bajas en ' + esc(shortName(V.baja)) + ' · ' + p + ' · <b' + (o.spare < 2 ? ' class="bad"' : '') + '>' + (o.spare > 0 ? 'sobran ' + o.spare + ' min' : 'justo') + '</b></span></div>';
+      '<div class="vlink">' + ICON.walk + '<span>Bajas en ' + esc(conSitio(shortName(V.baja), V.baja)) + ' · ' + p + ' · <b' + (o.spare < 2 ? ' class="bad"' : '') + '>' + (o.spare > 0 ? 'sobran ' + o.spare + ' min' : 'justo') + '</b></span></div>';
   } else {
     h += (w2 != null ? '<div class="vlink" style="padding-top:0">' + ICON.walk + '<span>' + real(w2) + ' min a pie hasta ' + esc(shortName(V.id)) + '</span></div>' : '');
   }
@@ -1185,7 +1194,8 @@ function renderList(stops) {
     else if (!g.lines.length) body = '<div class="none">' + (g.missed ? 'Nada a tiempo' : 'Sin buses próximos') + '</div>';
     else body = g.lines.map((x) => {
       const li = lineInfo(x.l);
-      return '<div class="ln' + (x.fav ? '' : ' other') + '"><div class="chip" style="background:' + li.c + '">' + esc(li.n) + '</div><div class="ts">' + x.list.map(tchip).join('') + '</div></div>';
+      // Cada línea, una lista con su nombre (ronda 3, P10: el lector leía todas las horas seguidas).
+      return '<div class="ln' + (x.fav ? '' : ' other') + '"><div class="chip" style="background:' + li.c + '" aria-hidden="true">' + esc(li.n) + '</div><div class="ts" role="list" aria-label="Línea ' + esc(li.n) + '">' + x.list.map((b) => tchip(b).replace('<span class="t ', '<span role="listitem" class="t ')).join('') + '</div></div>';
     }).join('');
     const on = g.s.id === pinned;
     return '<section class="stop' + (on ? ' pinned' : '') + '"><h3><button class="stopb" data-map="' + g.s.id + '" aria-haspopup="dialog" aria-label="Ver ' + esc(stopName(g.s.id)) + ' en el mapa">' + ICON.pin + '<span class="nm">' + esc(shortName(g.s.id)) + '</span>' + ICON_CHEVR + '</button>' + goShort(g.lead && g.lead.fav ? g.lead : null) +
@@ -1204,9 +1214,9 @@ function renderList(stops) {
     (cfg.temp && cfg.andar && tab === 'ida' ? '<p class="note">Andando tardarías ' + cfg.andar + ' min.</p>' : '');
   const empty = !all.length && !pending ? '<div class="card"><p class="sub">' + (errs.length === stops.length ? 'No se pudo conectar con iTranvías. Prueba a actualizar.' : 'Sin buses próximos ahora mismo.') + '</p></div>' : '';
   // Se repinta cada 15 s: sin esto, el lector de pantalla perdía el foco (se iba al principio de la página).
-  const fa = document.activeElement, fl = fa && $('list').contains(fa) ? (fa.matches('.hero .lbl') ? '.hero .lbl' : ['data-map', 'data-a', 'data-pay'].filter((k) => fa.hasAttribute(k)).map((k) => '[' + k + '="' + fa.getAttribute(k) + '"]')[0]) : null;
+  const fa = document.activeElement, fl = fa && $('list').contains(fa) ? (fa.matches('.hero .lbl') ? '.hero .lbl' : ['data-map', 'data-a', 'data-pay', 'data-baja', 'data-hz', 'data-via', 'data-pb'].filter((k) => fa.hasAttribute(k)).map((k) => '[' + k + '="' + fa.getAttribute(k) + '"]')[0]) : null;
   $('list').innerHTML = hero + a2hsHtml() + note + empty + '<h2 class="gh">' + (stops.length > 1 ? 'Tus paradas' : 'Tu parada') + '</h2>' + groups.map(card).join('') + missHtml +
-    '<p class="legend"><span class="t live">en vivo</span><span class="t old">bus sin señal</span><span class="t sched">horario programado</span></p><button class="paylink" data-pay="1">¿Cómo se paga el bus?</button>';
+    '<p class="legend" role="list" aria-label="Leyenda"><span class="t live" role="listitem">en vivo</span><span class="t old" role="listitem">bus sin señal</span><span class="t sched" role="listitem">horario programado</span></p><button class="paylink" data-pay="1">¿Cómo se paga el bus?</button>';
   if (fl) { const e = $('list').querySelector(fl); if (e) e.focus({ preventScroll: true }); }
   if (focoRes && Date.now() - focoRes < 15000) { const h = $('list').querySelector('.hero .lbl'); if (h) { focoRes = 0; h.focus({ preventScroll: true }); } }
   if (ST) stUpdate();
@@ -1873,11 +1883,25 @@ async function hzRun() {
   }));
   if (seq !== HZ.seq) return;
   const [hh, mm] = ($('hztime').value || '10:00').split(':').map(Number);
+  // De noche, también la madrugada siguiente (ronda 3, N5): el búho de los sábados, domingos y festivos sale a las
+  // 00:51 del día siguiente, que en el GTFS es otro tipo de día. Se suman sus horas antes de las 6:00 como 24:xx.
+  const horas0 = JSON.parse(JSON.stringify(horas));
+  if (HZ.mode !== 'llegar' && hh >= 20) {
+    const d = new Date(+HZ.ymd.slice(0, 4), +HZ.ymd.slice(4, 6) - 1, +HZ.ymd.slice(6, 8) + 1), sig = ymdOf(d);
+    const dia2 = window.MiBusPlanner.tipoDelDia(HZ.idx, sig);
+    if (dia2) for (const id of Object.keys(horas)) {
+      const h2 = window.MiBusPlanner.horasEnParada(HZ.stops[id], dia2.pats);
+      for (const l of Object.keys(h2)) {
+        const pronto = h2[l].filter((m) => m < 360).map((m) => m + 1440);
+        if (pronto.length) horas[id][l] = (horas[id][l] || []).concat(pronto);
+      }
+    }
+  }
   const ops = window.MiBusPlanner.opcionesHora(cands, horas, HZ.mode, hh * 60 + mm, 4);
   const tipo = 'Horario de ' + (dia.tipo === 'laborable' ? 'día laborable' : dia.tipo) + (dia.estimado ? ' (estimado: aún no está publicado el de ese día)' : '');
   if (!ops.length) {
     // Sin buses: decimos cuál es el último (o el primero) de ese día, que es lo que hace falta saber de noche.
-    const ex = window.MiBusPlanner.extremoDelDia(cands.filter((c) => !c.cambio), horas, HZ.mode === 'llegar' ? 'primero' : 'ultimo'), li = ex && lineInfo(Number(ex.linea));
+    const ex = window.MiBusPlanner.extremoDelDia(cands.filter((c) => !c.cambio), horas0, HZ.mode === 'llegar' ? 'primero' : 'ultimo'), li = ex && lineInfo(Number(ex.linea));
     box.innerHTML = '<p class="note" style="margin:0">' + esc(tipo) + '</p><p class="note">' + (HZ.mode === 'llegar' ? 'Ningún bus llega antes de esa hora.' : 'No hay ningún bus después de esa hora.') + '</p>' +
       (ex ? '<div class="hzr"><span class="chip" style="background:' + li.c + '">' + esc(li.n) + '</span><span><b>' + (HZ.mode === 'llegar' ? 'Primer bus ese día: llega a las ' + hmMin(ex.llega) : 'Último bus ese día: ' + hmMin(ex.pasa)) + '</b><small>' + esc('En ' + shortName(ex.parada)) + '</small></span></div>' : '') +
       // De noche, el búho (ronda 3, N5): el planificador mira un solo día y no ve sus horas de después de medianoche.
@@ -1890,7 +1914,7 @@ async function hzRun() {
     const chips = '<span class="chip" style="background:' + li.c + '">' + esc(li.n) + '</span>' + (l2 ? '<span class="chip" style="background:' + l2.c + '">' + esc(l2.n) + '</span>' : '');
     const det = (o.sal != null ? 'El ' + li.n + ' de las ' + hmMin(o.pasa) + ' en ' : 'En ') + shortName(o.parada) +
       (l2 ? ' · cambias al ' + l2.n + ' de las ' + hmMin(o.cambio.pasa) + ' en ' + shortName(o.cambio.parada) : ' · bajas en ' + c.baja);
-    return '<div class="hzr' + (l2 ? ' dos' : '') + '"><span class="hzc">' + chips + '</span><span><b>' + (o.sal != null ? 'Sal a las ' + hmMin(o.sal) : 'Pasa a las ' + hmMin(o.pasa)) + ' · llegas ' + hmMin(o.llega) + '</b><small>' + esc(det) + '</small></span></div>';
+    return '<div class="hzr' + (l2 ? ' dos' : '') + '"><span class="hzc">' + chips + '</span><span><b>' + (o.sal != null ? 'Sal a las ' + hmMin(o.sal) : 'Pasa a las ' + hmMin(o.pasa)) + ' · llegas ' + hmMin(o.llega) + '</b><small>' + esc(det) + '</small>' + (o.pasa >= 1440 ? '<small>De madrugada, ya el día siguiente</small>' : '') + '</span></div>';
   }).join('');
 }
 $('hzx').onclick = closeHz; $('hzscrim').onclick = closeHz;
@@ -2184,11 +2208,16 @@ function wLoadLibs() {
 }
 function closeWizard() { if (W && W.map) W.map.destruir(); W = null; $('wiz').hidden = true; document.body.style.overflow = ''; }
 function toast(t, act) {
-  const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t);
+  // Ronda 3 (P10, a11y): el aviso no se anunciaba porque se escribía y se mostraba a la vez estando «hidden».
+  // Ahora #toast siempre está en el árbol de accesibilidad (oculto con .off) y el texto llega en el tick siguiente.
+  const el = $('toast'); el.textContent = ''; el.classList.remove('off'); clearTimeout(toast.t);
   // Con una hoja abierta, arriba: abajo tapaba la leyenda y los botones de la hoja (ronda 2, n.º 13).
   el.classList.toggle('top', !!document.querySelector('.sheet:not([hidden])'));
-  if (act) { const b = document.createElement('button'); b.textContent = act.label; b.onclick = () => { el.hidden = true; act.fn(); }; el.appendChild(b); }
-  toast.t = setTimeout(() => { el.hidden = true; }, act ? 7000 : 4000);
+  setTimeout(() => {
+    el.textContent = t;
+    if (act) { const b = document.createElement('button'); b.textContent = act.label; b.onclick = () => { el.classList.add('off'); el.textContent = ''; act.fn(); }; el.appendChild(b); }
+  }, 60);
+  toast.t = setTimeout(() => { el.classList.add('off'); el.textContent = ''; }, act ? 7000 : 4000);
 }
 
 function wLocate() {
@@ -2613,6 +2642,7 @@ function addRecent(d) {
 }
 
 function openHome() {
+  const fa = document.activeElement; H.from = fa && fa !== document.body && !$('home').contains(fa) ? fa : null; // al cerrar, el foco vuelve aquí
   H.q = ''; H.msg = null; H.pick = false; H.parada = false; H.pend = null; H.wait = false; H.casa = false; H.busy = ''; H.origen = origenGuardado(); $('hq').value = '';
   $('home').hidden = false; document.body.style.overflow = 'hidden'; $('home').scrollTop = 0;
   FONDO().forEach((e) => { e.inert = true; });
@@ -2625,7 +2655,13 @@ function openHome() {
 }
 // Ronda 2 (a11y): «¿A dónde vas?» es un diálogo: lo de detrás queda inerte y el foco entra en él.
 const FONDO = () => document.querySelectorAll('body > header, #list, body > .tools, body > .about, body > footer');
-function closeHome() { $('home').hidden = true; document.body.style.overflow = ''; FONDO().forEach((e) => { e.inert = false; }); }
+function closeHome() {
+  const was = !$('home').hidden;
+  $('home').hidden = true; document.body.style.overflow = ''; FONDO().forEach((e) => { e.inert = false; });
+  // Ronda 3 (P10): con Escape o «Cerrar», el foco se perdía; vuelve a lo que abrió el diálogo («Otro destino…»).
+  const f = H.from; H.from = null;
+  if (was && f && document.contains(f) && !focoRes) setTimeout(() => { if ($('home').hidden && (document.activeElement === document.body || !document.activeElement)) f.focus({ preventScroll: true }); }, 0);
+}
 function hRender() {
   const o = origin(); let w;
   if (H.parada) w = '<span>Sin destino: solo tu parada</span><button data-h="cancel">Cancelar</button>';
@@ -2963,7 +2999,13 @@ function svCheck() {
   if (lugar) $('sv-n').textContent = esCasa(v) ? 'Lo usamos como punto de salida y para «Volver a casa».' : 'Así lo verás en Guardados. Puedes cambiarlo.';
   else $('sv-n').textContent = 'Así lo verás en tus destinos. Puedes cambiarlo.';
 }
-function closeSave() { $('svsheet').hidden = true; const f = SV && SV.from; SV = null; if (f && document.contains(f)) f.focus(); }
+function closeSave() {
+  $('svsheet').hidden = true; const f = SV && SV.from; SV = null;
+  if (f && document.contains(f)) { f.focus(); return; }
+  // El botón que la abrió ya no está (se repintó al guardar): al título de lo que se ve (ronda 3, P10).
+  const t = !$('home').hidden ? $('hq-t') : $('list').querySelector('.hero .lbl') || $('list').querySelector('h2');
+  if (t) t.focus({ preventScroll: true });
+}
 $('svname').oninput = svCheck;
 $('svq').onclick = (e) => { const b = e.target.closest('[data-n]'); if (!b) return; $('svname').value = b.dataset.n; svCheck(); if (!b.dataset.n) { b.setAttribute('aria-pressed', true); $('svname').focus(); } };
 $('svscrim').onclick = closeSave;
