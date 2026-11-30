@@ -65,6 +65,7 @@ h1.brand svg{flex:none;margin:-2px 0 -4px -3px}
 .svin:focus,.svin:focus-visible{outline:none;border-width:2.5px;box-shadow:0 0 0 3px light-dark(rgba(200,16,46,.18),rgba(255,120,140,.28))} /* un solo anillo (antes amarillo + rojo en oscuro) */
 .svq{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0}
 .svq button{min-height:44px;padding:0 16px;border-radius:22px;border:0;background:var(--bg);color:var(--ink);font:700 15px Figtree,system-ui,sans-serif}
+.svq button[aria-pressed=true]{background:var(--ink);color:var(--card)}
 #svsheet{z-index:35}
 .hzlink{justify-self:center;min-height:40px;padding:0 12px;margin:-4px 0 -6px;border:0;background:none;color:var(--red);font:700 14px Figtree,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #hzsheet{z-index:38}#hzsheet .pane{gap:10px;padding-top:8px}
@@ -2339,7 +2340,7 @@ function openHome() {
 function closeHome() { $('home').hidden = true; document.body.style.overflow = ''; }
 function hRender() {
   const o = origin(); let w;
-  if (H.pick && H.casa) w = '<span>Busca la dirección de tu casa</span><button data-h="cancel">Cancelar</button>';
+  if (H.pick && H.casa) w = '<span>Busca la dirección del sitio</span><button data-h="cancel">Cancelar</button>';
   else if (H.pick) w = '<span>Elige el punto de salida</span><button data-h="cancel">Cancelar</button>';
   else if (H.origen) w = ICON_NAV + '<span>Sales desde ' + esc(H.origen.nombre) + '</span><button data-h="otro">Cambiar</button>';
   else if (o) w = ICON_NAV + '<span>' + (o.nombre !== 'Aquí' ? 'Estás en ' + esc(o.nombre) : o.cerca ? (o.aprox ? 'Estás cerca de ' : 'Estás en ') + esc(o.cerca) + ' <small>(aprox.)</small>' : 'Usando tu ubicación') + '</span><button data-h="otro">Salgo de otro sitio</button>';
@@ -2347,10 +2348,10 @@ function hRender() {
   else if (locFail && !locBusy) w = '<span>No encontramos tu ubicación</span><button data-h="loc">Reintentar</button>';
   else w = '<span>Buscando tu ubicación…</span><button data-h="otro">Salgo de otro sitio</button>';
   $('hwhere').innerHTML = w;
-  $('hq-t').textContent = H.casa ? '¿Dónde está tu casa?' : H.pick ? '¿Desde dónde sales?' : '¿A dónde vas?';
+  $('hq-t').textContent = H.casa ? '¿Qué sitio quieres guardar?' : H.pick ? '¿Desde dónde sales?' : '¿A dónde vas?';
   const q = $('hq');
-  q.placeholder = H.casa ? 'Tu calle y número…' : H.pick ? 'Tu calle, una parada…' : 'Una calle, un sitio, un barrio…';
-  q.setAttribute('aria-label', H.casa ? 'Dirección de tu casa' : H.pick ? 'Desde dónde sales' : 'A dónde vas');
+  q.placeholder = H.casa ? 'Calle y número…' : H.pick ? 'Tu calle, una parada…' : 'Una calle, un sitio, un barrio…';
+  q.setAttribute('aria-label', H.casa ? 'Dirección del sitio' : H.pick ? 'Desde dónde sales' : 'A dónde vas');
   $('hclose').hidden = !(cfg.temp || store.trips.length);
   hBody();
 }
@@ -2394,7 +2395,8 @@ function hBody() {
     const casa = esCasa(x.nombre);
     return '<button class="hrow" data-g="' + i + '"><span class="hi' + (casa ? ' home' : '') + '">' + (casa ? IC_HOME : IC_STAR) + '</span><span class="ht"><b>' + esc(casa && !H.pick ? 'Volver a casa' : x.nombre) + '</b><small>' + esc(casa ? 'Casa' : x.sub) + '</small></span>' + ICON.chev + '</button>';
   });
-  const addCasa = !hayCasa && !H.pick ? '<button class="hadd" data-h="lugar"><i>' + IC_PLUS + '</i><span><b>Guarda tu casa</b><small>' + (sh ? 'Para volver con un toque desde donde estés' : 'Escribe tu dirección y vuelve con un toque') + '</small></span></button>' : '';
+  // «Guarda un sitio» (Yomer, 30 nov): casa, trabajo, clase… no solo la casa; el nombre se elige en el paso siguiente.
+  const addCasa = !H.pick ? '<button class="hadd" data-h="lugar"><i>' + IC_PLUS + '</i><span><b>Guarda un sitio</b><small>' + (hayCasa ? 'Trabajo, clase… para ir con un toque' : sh ? 'Tu casa, tu trabajo… para ir con un toque desde donde estés' : 'Escribe la dirección y ve con un toque') + '</small></span></button>' : '';
   if (store.paradas.length && !H.pick) h += '<div class="lab">Mis paradas</div><div class="lst">' + store.paradas.map((x) => '<button class="hrow" data-pb="' + esc(x.id) + '"><span class="hi">' + ICON_BUS.replace(/width="12" height="12"/, 'width="18" height="18"') + '</span><span class="ht"><b>' + esc(x.nombre) + '</b><small>Parada nº ' + esc(x.id) + ' · ver buses</small></span>' + ICON.chev + '</button>').join('') + '</div>';
   if (rows.length || addCasa) h += '<div class="lab">Guardados</div>' + (rows.length ? '<div class="lst">' + rows.join('') + '</div>' : '') + addCasa;
   if (!H.pick) {
@@ -2525,19 +2527,29 @@ function saveBtn() {
 function openSave(mode, from, at) {
   SV = { mode, from, at: at || null };
   const lugar = mode === 'lugar', sh = at ? null : stHere(), calle = sh ? streetNear(sh.p) : '';
-  $('sv-t').textContent = lugar ? 'Guarda tu casa' : 'Guardar destino';
+  $('sv-t').textContent = lugar ? 'Guarda un sitio' : 'Guardar destino';
   $('sv-s').textContent = lugar ? (at ? at.nombre : sh ? 'Donde estás ahora' + (calle ? ' · ' + calle : '') : 'Necesitamos tu ubicación: hazlo cuando estés allí.') : (cfg.destino.detalle || '');
-  $('sv-n').textContent = lugar ? 'Lo usamos como punto de salida y para «Volver a casa».' : 'Así lo verás en tus destinos. Puedes cambiarlo.';
-  $('svname').value = lugar ? 'Casa' : cfg.destino.nombre;
-  $('svq').innerHTML = (lugar ? ['Casa', 'Trabajo', 'Clase'] : ['Trabajo', 'Casa', 'Clase', 'Gimnasio']).map((n) => '<button data-n="' + esc(n) + '">' + esc(n) + '</button>').join('');
+  // Sitio: Casa · Trabajo · Clase · Otro, con el primero que aún no tengas ya marcado (Casa si no tienes casa).
+  const ya = new Set(lugares().map((x) => norm(x.nombre)));
+  const quick = lugar ? ['Casa', 'Trabajo', 'Clase'] : ['Trabajo', 'Casa', 'Clase', 'Gimnasio'];
+  $('svname').value = lugar ? (quick.find((n) => !ya.has(norm(n))) || '') : cfg.destino.nombre;
+  $('svq').innerHTML = quick.map((n) => '<button data-n="' + esc(n) + '">' + esc(n) + '</button>').join('') + (lugar ? '<button data-n="">Otro</button>' : '');
   svCheck();
   $('svsheet').hidden = false;
   $('svname').focus();
 }
-function svCheck() { $('svok').disabled = !$('svname').value.trim() || (SV && SV.mode === 'lugar' && !SV.at && !stHere()); }
+function svCheck() {
+  const v = $('svname').value.trim(), lugar = SV && SV.mode === 'lugar';
+  $('svok').disabled = !v || (lugar && !SV.at && !stHere());
+  // El botón marcado sigue al nombre: «Otro» si escribes uno que no está en la lista.
+  const bs = [...$('svq').querySelectorAll('[data-n]')], igual = bs.find((b) => b.dataset.n && norm(b.dataset.n) === norm(v));
+  for (const b of bs) b.setAttribute('aria-pressed', lugar ? b === (igual || (v ? bs.find((x) => !x.dataset.n) : null)) : false);
+  if (lugar) $('sv-n').textContent = esCasa(v) ? 'Lo usamos como punto de salida y para «Volver a casa».' : 'Así lo verás en Guardados. Puedes cambiarlo.';
+  else $('sv-n').textContent = 'Así lo verás en tus destinos. Puedes cambiarlo.';
+}
 function closeSave() { $('svsheet').hidden = true; const f = SV && SV.from; SV = null; if (f && document.contains(f)) f.focus(); }
 $('svname').oninput = svCheck;
-$('svq').onclick = (e) => { const b = e.target.closest('[data-n]'); if (b) { $('svname').value = b.dataset.n; svCheck(); } };
+$('svq').onclick = (e) => { const b = e.target.closest('[data-n]'); if (!b) return; $('svname').value = b.dataset.n; svCheck(); if (!b.dataset.n) { b.setAttribute('aria-pressed', true); $('svname').focus(); } };
 $('svscrim').onclick = closeSave;
 $('svno').onclick = closeSave;
 $('svsheet').addEventListener('keydown', (e) => {
