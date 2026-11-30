@@ -27,7 +27,11 @@ async function handle(req, env, ctx) {
     const url = new URL(req.url);
 
     // Diagnóstico: qué devuelve iTranvías a este Worker, sin filtrar. /debug/upstream?id=40
+    // Privado: solo con el secret DEBUG_KEY enviado en la cabecera x-debug-key. Sin secret, o con
+    // otra clave, responde 404 como si la ruta no existiera (gastaría cupo de iTranvías y la IP).
     if (url.pathname === '/debug/upstream') {
+      const key = req.headers.get('x-debug-key');
+      if (!env || !env.DEBUG_KEY || !key || !safeEqual(key, env.DEBUG_KEY)) return new Response('Not found', { status: 404 });
       const id = parseInt(url.searchParams.get('id'), 10) || 40;
       const t0 = Date.now();
       try {
