@@ -911,7 +911,8 @@ function leaveWhy(walk, left, desde) {
   const buf = left - real;
   const why = s > 0 ? (m ? 'llegas ' + m + ' min antes del bus' : 'llegas justo')
     : (buf > 0 ? 'si sales ya, llegas ' + buf + ' min antes' : 'si sales ya, llegas justo') + (m && buf < m ? ' (no da para tus ' + m + ' de margen)' : '');
-  return (desde ? nw(real + ' min andando') + ' desde ' + esc(desde) + ' · ' : nw(real + ' min andando ·') + ' ') + nw(why);
+  // Solo las frases cortas van sin cortar; la del margen es larga y en un iPhone se salía de la tarjeta.
+  return (desde ? nw(real + ' min andando') + ' desde ' + esc(desde) + ' · ' : nw(real + ' min andando ·') + ' ') + (why.length > 32 ? '<span>' + why + '</span>' : nw(why));
 }
 // En la cabecera de cada parada, solo cuánto se tarda andando (dato neutro, en gris).
 // El «Sal en X min» va únicamente en la tarjeta grande: repetido en cada parada («¡sal ya!» en rojo) confundía (Yomer, 28 nov).
@@ -1115,8 +1116,11 @@ function renderList(stops) {
   const note = (errs.length && errs.length < stops.length ? '<div class="err">Sin datos ahora de: ' + errs.map(esc).join(', ') + '</div>' : '') +
     (cfg.temp && cfg.andar && tab === 'ida' ? '<p class="note">Andando tardarías ' + cfg.andar + ' min.</p>' : '');
   const empty = !all.length && !pending ? '<div class="card"><p class="sub">' + (errs.length === stops.length ? 'No se pudo conectar con iTranvías. Prueba a actualizar.' : 'Sin buses próximos ahora mismo.') + '</p></div>' : '';
+  // Se repinta cada 15 s: sin esto, el lector de pantalla perdía el foco (se iba al principio de la página).
+  const fa = document.activeElement, fl = fa && $('list').contains(fa) ? (fa.matches('.hero .lbl') ? '.hero .lbl' : ['data-map', 'data-a', 'data-pay'].filter((k) => fa.hasAttribute(k)).map((k) => '[' + k + '="' + fa.getAttribute(k) + '"]')[0]) : null;
   $('list').innerHTML = hero + a2hsHtml() + note + empty + '<h2 class="gh">' + (stops.length > 1 ? 'Tus paradas' : 'Tu parada') + '</h2>' + groups.map(card).join('') + missHtml +
     '<p class="legend"><span class="t live">en vivo</span><span class="t old">bus sin señal</span><span class="t sched">horario programado</span></p><button class="paylink" data-pay="1">¿Cómo se paga el bus?</button>';
+  if (fl) { const e = $('list').querySelector(fl); if (e) e.focus({ preventScroll: true }); }
   if (focoRes && Date.now() - focoRes < 15000) { const h = $('list').querySelector('.hero .lbl'); if (h) { focoRes = 0; h.focus({ preventScroll: true }); } }
   if (ST) stUpdate();
 }
@@ -1252,7 +1256,7 @@ function autoTab() {
   } catch (e) { locEnd(false); }
 }
 
-let busy = false, again = false, liveFail = 0, liveRetry = 0; // liveFail: 0 bien, 1 reintentando, 2 falló el reintento
+let busy = false, again = false, liveFail = 0, liveRetry = 0, liveFailAt = 0; // liveFail: 0 bien, 1 reintentando, 2 falló el reintento
 function saveLast() { try { localStorage.setItem("mibus-last", JSON.stringify(data)); } catch (e) {} }
 try { const l = JSON.parse(localStorage.getItem("mibus-last")) || {}; for (const k in l) if (Date.now() - l[k].at < 15 * 60000) data[k] = { at: l[k].at, lineas: l[k].lineas }; } catch (e) {}
 async function loadStop(id) {
@@ -1269,10 +1273,9 @@ async function refresh() {
   // sin explicación y sin volver hasta el siguiente ciclo de 30 s). Mientras, se sigue mostrando el último dato.
   const oks = await Promise.all(ids.map((id) => loadStop(id).then((r) => { render(); return r; })));
   const fallo = oks.includes(false) || ids.some((id) => data[id] && data[id].prog);
-  clearTimeout(liveRetry);
-  if (!fallo) liveFail = 0;
-  else if (liveFail === 0) { liveFail = 1; liveRetry = setTimeout(refresh, 8000); }
-  else liveFail = 2;
+  if (!fallo) { liveFail = 0; clearTimeout(liveRetry); }
+  else if (liveFail === 0) { liveFail = 1; liveFailAt = Date.now(); liveRetry = setTimeout(refresh, 8000); }
+  else if (Date.now() - liveFailAt >= 7000) liveFail = 2; // falló también el reintento (no otra consulta lanzada a la vez)
   lastAt = Date.now();
   busy = false;
   saveLast();

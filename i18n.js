@@ -148,6 +148,7 @@
     [/^Mapa: parada (.+)$/, 'Map: stop $1'],
     [/^(\d+) resultados?$/, function (m, n) { return n + (n === '1' ? ' result' : ' results'); }],
     [/^Parada nº (\w+)$/, 'Stop $1'],
+    [/^· Parada nº (\w+)$/, '· Stop $1'],
     [/^Parada nº (\w+) · (\d+) línea(s?)$/, 'Stop $1 · $2 line$3'],
     [/^Parada nº (\w+) · ver buses$/, 'Stop $1 · see buses'],
     [/^Línea (\w+)$/, 'Line $1'],
