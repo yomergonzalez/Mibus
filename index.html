@@ -764,9 +764,11 @@ const ICON = {
 const ICON_CHEVR = '<svg class="sc" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
 // «📍 Ronda de Nelle 109 · 160 m · sentido El Corte Inglés · Ver parada ›» en la tarjeta grande: abre el mapa.
 function stopBtn(id) {
-  const q = posOf(id), me = cfg.temp && !cfg.origen.aqui && tab === 'ida' ? { p: cfg.origen.pos } : stHere();
+  const q = posOf(id), me = walkBase();
   const m = q && me ? Math.round(km(me.p, q) * 1000 * RODEO / 10) * 10 : null;
-  const sub = (m != null && m <= 2500 ? m + ' m · ' : '') + 'sentido ' + names(cfg).to;
+  // «sentido» con el sitio de verdad, no con tu etiqueta («sentido Clase» no decía nada).
+  const fin = tab === 'ida' ? cfg.destino : cfg.origen;
+  const sub = (m != null && m <= 2500 ? m + ' m · ' : '') + 'sentido ' + ((fin && fin.lugar) || names(cfg).to);
   return '<button class="stpb" data-map="' + id + '" aria-haspopup="dialog"><span class="pi">' + ICON.pin + '</span><span><b>' + esc(stopName(id)) + '</b><small>' + esc(sub) + '</small></span>' +
     '<span class="vp">Ver parada' + ICON_CHEVR.replace('class="sc"', '') + '</span></button>';
 }
@@ -790,19 +792,19 @@ function leaveBox(b) {
   }
   if (b.miss) return '<div class="leave bad">' + ICON.walk + '<span><b>No llegas andando</b><small>Es el próximo, pero no da tiempo</small></span></div>';
   if (b.walk === 0) return '<div class="leave ok">' + ICON.walk + '<span><b>Ya estás en la parada</b></span></div>';
-  const s = b.left - b.walk;
-  return '<div class="leave ' + (s < 5 ? 'bad' : s < 10 ? 'warn' : 'ok') + '">' + ICON.walk + '<span><b>' + (s <= 0 ? '¡Sal ya!' : 'Sal en ' + s + ' min') + '</b><small>' + leaveWhy(b.walk, b.left) + '</small></span>' +
+  const s = b.left - b.walk, base = walkBase(), desde = base && base.desde;
+  return '<div class="leave ' + (s < 5 ? 'bad' : s < 10 ? 'warn' : 'ok') + '">' + ICON.walk + '<span><b>' + (s <= 0 ? '¡Sal ya!' : 'Sal en ' + s + ' min') + '</b><small>' + leaveWhy(b.walk, b.left, desde) + '</small></span>' +
     '<button class="mgch" data-a="mg" aria-haspopup="dialog" aria-label="Cambiar cuánto antes llegar a la parada">Cambiar</button></div>';
 }
 // «4 min andando · llegas 3 min antes del bus»: walk ya lleva el margen dentro.
 // Si ya no da tiempo a salir con todo el margen («¡Sal ya!»), cuenta lo que de verdad te queda saliendo ahora.
-function leaveWhy(walk, left) {
+function leaveWhy(walk, left, desde) {
   const m = margen(), real = Math.max(0, walk - m), s = left - walk;
   const nw = (t) => '<span style="white-space:nowrap">' + t + '</span>'; // que corte por el «·», no a media frase
   const buf = left - real;
   const why = s > 0 ? (m ? 'llegas ' + m + ' min antes del bus' : 'llegas justo')
     : (buf > 0 ? 'si sales ya, llegas ' + buf + ' min antes' : 'si sales ya, llegas justo');
-  return nw(real + ' min andando ·') + ' ' + nw(why);
+  return (desde ? nw(real + ' min andando') + ' desde ' + esc(desde) + ' · ' : nw(real + ' min andando ·') + ' ') + nw(why);
 }
 // En la cabecera de cada parada, solo cuánto se tarda andando (dato neutro, en gris).
 // El «Sal en X min» va únicamente en la tarjeta grande: repetido en cada parada («¡sal ya!» en rojo) confundía (Yomer, 28 nov).
@@ -1016,15 +1018,26 @@ function centre(list) {
 }
 function km(a, b) { const dx = (a[1] - b[1]) * 111.32 * Math.cos(a[0] * Math.PI / 180), dy = (a[0] - b[0]) * 110.57; return Math.sqrt(dx * dx + dy * dy); }
 // Minutos desde donde estás hasta la parada, margen incluido; null si no hay ubicación fiable o estás lejos.
+// Desde dónde se cuenta lo que andas: { p, desde } (desde = nombre del punto si no es tu ubicación) o null.
+// - «Salgo de otro sitio» (destino temporal desde un punto elegido): desde ese punto.
+// - Con ubicación reciente y precisa: desde donde estás.
+// - Trayecto guardado sin ubicación: desde su punto de salida. Usabilidad (30 nov): al reabrir «Clase» sin GPS
+//   no había «Sal en» y la tarjeta grande era un bus que pasaba en 1 min, imposible a 3 min andando.
+function walkBase() {
+  if (cfg.temp && !cfg.origen.aqui && tab === 'ida') return { p: cfg.origen.pos, desde: cfg.origen.nombre };
+  if (here && Date.now() - here.t <= 5 * 60000 && here.acc <= 100) return { p: here.p, desde: null };
+  if (cfg.temp) return null;
+  const e = tab === 'ida' ? cfg.origen : cfg.destino; // solo con coordenadas guardadas, no el centro de las paradas
+  return e && e.pos ? { p: e.pos, desde: names(cfg).from } : null;
+}
 function walkTo(id) {
-  // Con «Salgo de otro sitio» (destino temporal desde un punto elegido) se anda desde ese punto, no desde donde estás.
-  const fijo = cfg.temp && !cfg.origen.aqui && tab === 'ida' ? cfg.origen.pos : null;
-  if (!fijo && (!here || Date.now() - here.t > 5 * 60000 || here.acc > 100)) return null;
+  const base = walkBase(); if (!base) return null;
   const q = posOf(id); if (!q) return null;
-  const m = km(fijo || here.p, q) * 1000;
+  const m = km(base.p, q) * 1000;
   if (m > 2000) return null;
-  if (m < Math.max(60, fijo ? 0 : here.acc)) return 0; // ya estás en la parada (dentro del error del GPS): sin margen
-  return Math.ceil(m * RODEO / ANDAR_M_MIN) + margen();
+  // «Ya estás en la parada» solo con GPS (dentro de su error): sin margen. Desde un punto escrito, al menos 1 min.
+  if (!base.desde && m < Math.max(60, here.acc)) return 0;
+  return Math.max(1, Math.ceil(m * RODEO / ANDAR_M_MIN)) + margen();
 }
 // Ubicación. Usabilidad (30 nov): una primera lectura de más de 100 m (normal con wifi o dentro de casa) se tiraba
 // y no se volvía a intentar, y «¿A dónde vas?» saltaba a «No vemos tu ubicación» mientras aún buscaba.
@@ -2195,7 +2208,7 @@ $('svok').onclick = () => {
   }
   const T = cfg; if (!T.temp) { closeSave(); return; }
   const o = T.origen;
-  const t = { id: 't' + Date.now().toString(36), origen: { nombre: o.nombre !== 'Aquí' ? o.nombre : (o.cerca || 'Mi ubicación'), pos: o.pos }, destino: { nombre: n, pos: T.destino.pos }, ida: T.ida, vuelta: T.vuelta };
+  const t = { id: 't' + Date.now().toString(36), origen: { nombre: o.nombre !== 'Aquí' ? o.nombre : (o.cerca || 'Mi ubicación'), pos: o.pos }, destino: Object.assign({ nombre: n, pos: T.destino.pos }, norm(n) !== norm(T.destino.nombre) ? { lugar: T.destino.nombre } : {}), ida: T.ida, vuelta: T.vuelta };
   if (T.pin) t.pin = T.pin;
   store.trips.push(t); SV = null; $('svsheet').hidden = true;
   setTrip(t.id, tab);
