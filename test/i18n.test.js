@@ -94,3 +94,13 @@ test('i18n: guardar la parada desde la ruta', () => {
   };
   for (const [es, en] of Object.entries(casos)) assert.equal(I.t(es), en, es);
 });
+
+// Compartir (1 dic): textos traducidos y el QR desde vendor/, sin servicios externos.
+test('compartir: textos en inglés y QR local', () => {
+  for (const x of ['Compartir Corunauta', 'Copiar enlace', 'Enviar el enlace', 'Enlace copiado', 'Tenlo como una app']) assert.notEqual(I.t(x), x, x);
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /loadScript\(PAGES \+ 'vendor\/qrcode\/qrcode\.js'\)/);
+  assert.ok(fs.existsSync(path.join(__dirname, '..', 'vendor', 'qrcode', 'qrcode.js')));
+  const q = require('../vendor/qrcode/qrcode.js')(0, 'M'); q.addData('https://corunauta.es/?lang=en&ref=qr'); q.make();
+  assert.ok(q.getModuleCount() >= 21);
+});

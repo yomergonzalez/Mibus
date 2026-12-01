@@ -32,6 +32,13 @@
     '¿A dónde vas?': 'Where are you going?', 'A dónde vas': 'Where are you going', 'Ver la vuelta': 'See the way back', 'Ver la ida': 'See the way there',
     'Tus destinos': 'Your destinations', 'Nuevo destino': 'New destination', 'Un destino más': 'One more destination', 'Sin trayectos': 'No trips',
     'Bus urbano de A Coruña en tiempo real': 'A Coruña city buses in real time',
+    // Compartir
+    'Compartir Corunauta': 'Share Corunauta', 'Que lo escanee con la cámara del móvil': 'Let them scan it with their phone camera',
+    'Código QR con el enlace a corunauta.es': 'QR code with the link to corunauta.es', 'Enviar el enlace': 'Send the link', 'Copiar enlace': 'Copy link',
+    'Enlace copiado': 'Link copied', 'Tenlo como una app': 'Keep it as an app', 'No se pudo cargar el QR. Copia el enlace.': 'Couldn’t load the QR code. Copy the link.',
+    'Al abrirlo, en el menú del navegador: «Añadir a pantalla de inicio». En iPhone, en Safari: botón Compartir → «Añadir a pantalla de inicio».': 'Once it’s open, in the browser menu: “Add to Home screen”. On iPhone, in Safari: Share button → “Add to Home Screen”.',
+    'Al abrirlo en Safari: botón Compartir → «Añadir a pantalla de inicio».': 'Once it’s open in Safari: Share button → “Add to Home Screen”.',
+    'Cuándo pasa tu bus en A Coruña y cuándo tienes que salir.': 'When your bus comes in A Coruña and when you need to leave.',
     'Dinos a dónde vas: te damos la parada buena, en el sentido correcto, y cuándo salir para no perder el bus. No hace falta saber tu parada.': 'Tell us where you are going: we give you the right stop, in the right direction, and when to leave so you don’t miss the bus. No need to know your stop.',
     'Tiempos en vivo de iTranvías (Compañía de Tranvías de A Coruña). Se actualiza cada 30 s. Visitas contadas de forma anónima, sin cookies.': 'Live times from iTranvías (Compañía de Tranvías de A Coruña). Updates every 30 s. Visits counted anonymously, no cookies.',
     // Planificador clásico
