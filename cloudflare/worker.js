@@ -43,6 +43,17 @@ async function handle(req, env, ctx) {
       }
     }
 
+    // Historial de consultas a iTranvías por día (UTC), últimos 60 días. Mismo secret que arriba.
+    // /debug/uso?dias=7 → [{ fecha, consultas, e429, sin_cupo }], hoy primero.
+    if (url.pathname === '/debug/uso') {
+      const key = req.headers.get('x-debug-key');
+      if (!env || !env.DEBUG_KEY || !key || !safeEqual(key, env.DEBUG_KEY)) return new Response('Not found', { status: 404 });
+      if (!env.DB) return json({ error: 'sin D1' }, 503);
+      const dias = Math.min(Math.max(parseInt(url.searchParams.get('dias'), 10) || 60, 1), 60);
+      const limites = Object.fromEntries(BUDGET.map(([k, , n]) => [k, n]));
+      return json({ zona: 'UTC', limites, dias: await usoHistorial(env, dias) });
+    }
+
     if (url.pathname === '/api/stop') {
       const id = parseInt(url.searchParams.get('id'), 10);
       if (!id || id < 1 || id > 99999) return json({ error: 'parada inválida' }, 400);
@@ -2118,18 +2129,57 @@ async function budgetTake() {
   try {
     const rows = (await ENV.DB.prepare("SELECT k, v FROM state WHERE k IN (?, ?, ?)").bind(...keys).all()).results || [];
     const used = Object.fromEntries(rows.map((r) => [r.k, Number(r.v) || 0]));
-    if (keys.some((k, i) => (used[k] || 0) >= BUDGET[i][2])) return false;
+    if (keys.some((k, i) => (used[k] || 0) >= BUDGET[i][2])) { await usoNota("sincupo"); return false; }
     const up = "INSERT INTO state (k, v) VALUES (?, '1') ON CONFLICT(k) DO UPDATE SET v = CAST(v AS INTEGER) + 1";
     const stmts = keys.map((k) => ENV.DB.prepare(up).bind(k));
     // Limpieza de contadores viejos de vez en cuando
     if (Math.random() < 0.05) {
       stmts.push(ENV.DB.prepare("DELETE FROM state WHERE k LIKE 'budget:m:%' AND k <> ?").bind(keys[0]));
       stmts.push(ENV.DB.prepare("DELETE FROM state WHERE k LIKE 'budget:h:%' AND k <> ?").bind(keys[1]));
-      stmts.push(ENV.DB.prepare("DELETE FROM state WHERE k LIKE 'budget:d:%' AND k <> ?").bind(keys[2]));
+      // budget:d:<día> se guarda USO_DIAS días: es el historial de consultas por día (/debug/uso).
+      const viejo = Math.floor(now / 86400e3) - USO_DIAS;
+      for (const pre of ["budget:d:", "u429:d:", "usincupo:d:"]) {
+        stmts.push(ENV.DB.prepare("DELETE FROM state WHERE k LIKE ? AND CAST(substr(k, ?) AS INTEGER) < ?").bind(pre + "%", pre.length + 1, viejo));
+      }
     }
     await ENV.DB.batch(stmts);
     return true;
   } catch (e) { return true; }
+}
+
+// Historial por día (UTC) de las consultas a iTranvías, para comparar días: budget:d:<día> =
+// consultas hechas, u429:d:<día> = respuestas 429, usincupo:d:<día> = veces que no se llamó por
+// presupuesto propio agotado. Se leen con /debug/uso (privado, x-debug-key).
+var USO_DIAS = 62;
+
+function usoNota(tipo) {
+  if (!ENV || !ENV.DB) return;
+  const k = (tipo === "429" ? "u429:d:" : "usincupo:d:") + Math.floor(Date.now() / 86400e3);
+  return ENV.DB.prepare("INSERT INTO state (k, v) VALUES (?, '1') ON CONFLICT(k) DO UPDATE SET v = CAST(v AS INTEGER) + 1")
+    .bind(k).run().catch(() => {});
+}
+
+async function usoHistorial(env, dias) {
+  const hoy = Math.floor(Date.now() / 86400e3);
+  const desde = hoy - dias + 1;
+  const rows = (await env.DB.prepare(
+    "SELECT k, v FROM state WHERE k LIKE 'budget:d:%' OR k LIKE 'u429:d:%' OR k LIKE 'usincupo:d:%'"
+  ).all()).results || [];
+  const por = {};
+  for (const r of rows) {
+    const m = /^(budget|u429|usincupo):d:(\d+)$/.exec(r.k);
+    if (!m) continue;
+    const d = Number(m[2]);
+    if (d < desde || d > hoy) continue;
+    (por[d] = por[d] || {})[m[1]] = Number(r.v) || 0;
+  }
+  const out = [];
+  for (let d = hoy; d >= desde; d--) {
+    const x = por[d] || {};
+    if (!x.budget && !x.u429 && !x.usincupo && d !== hoy) continue;
+    out.push({ fecha: new Date(d * 86400e3).toISOString().slice(0, 10), consultas: x.budget || 0, e429: x.u429 || 0, sin_cupo: x.usincupo || 0 });
+  }
+  return out;
 }
 
 // ---------- Horario programado (GTFS de Tranvías publicado en GitHub Pages) ----------
@@ -2277,6 +2327,7 @@ async function upstreamJSON(url, opts) {
   }
   if (r.status === 429) {
     noteUpstream(url, r, text, t0);
+    await usoNota("429");
     breaker.strikes = Math.min(breaker.strikes + 1, 6);
     breaker.until = Date.now() + Math.min(60e3 * 2 ** (breaker.strikes - 1), 30 * 60e3);
     await breakerSave();

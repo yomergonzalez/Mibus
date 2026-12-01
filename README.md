@@ -42,6 +42,8 @@ El Worker expone un servidor [MCP](https://modelcontextprotocol.io) en `POST /mc
 
 **Diagnóstico.** `/debug/upstream?id=40` muestra la respuesta cruda de iTranvías al Worker. Es privado: define el secret `DEBUG_KEY` y llama con `curl -H 'x-debug-key: <DEBUG_KEY>' https://mibus.ygmessiah.workers.dev/debug/upstream?id=40`. Sin el secret, o con otra clave, devuelve 404.
 
+**Uso de iTranvías por día.** `/debug/uso` (mismo secret) devuelve las consultas hechas a iTranvías cada día (UTC) de los últimos 60 días, con los 429 y las veces que no se llamó por quedarse sin presupuesto propio (límite 1.950/día): `curl -H 'x-debug-key: <DEBUG_KEY>' https://mibus.ygmessiah.workers.dev/debug/uso?dias=7`. El historial empieza a guardarse con este cambio.
+
 **Conectar a Alexa+** (MCP Toolkit, necesita macOS o Ubuntu, Node 24+ y cuenta de AWS):
 
 ```sh
