@@ -76,7 +76,7 @@ test('i18n: «Mi parada»', () => {
     'Mi parada': 'My stop',
     '¿Cuál es tu parada?': 'Which is your stop?',
     'Parada nº 50 · a 1,2 km': 'Stop 50 · 1.2 km away',
-    'Guardada con la línea 12. Aquí verás cuándo pasa': 'Saved with line 12. You’ll see here when it comes',
+    'Guardada con la línea 12. Tócala para ver cuándo pasa': 'Saved with line 12. Tap it to see when it comes',
     'Cómo llegar a Pza. de Ourense, 5': 'Directions to Pza. de Ourense, 5',
   };
   for (const [es, en] of Object.entries(casos)) assert.equal(I.t(es), en, es);

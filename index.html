@@ -1109,7 +1109,7 @@ function porQue(list, first) {
 }
 // La parada fijada de este trayecto y sentido: la primera de Mis paradas que sea una de sus paradas.
 // Yomer (1 dic): «fijar» y «Mi parada» eran dos cosas para lo mismo. Ahora solo hay guardar: la parada guardada
-// sale en el inicio con sus horas y va la primera en cualquier trayecto que pase por ella.
+// sale en el inicio (Mis paradas) y va la primera en cualquier trayecto que pase por ella.
 function pinDe(stops) {
   for (const x of store.paradas) if (stops.some((s) => Number(s.id) === Number(x.id))) return Number(x.id);
   return null;
@@ -1119,7 +1119,7 @@ const guardada = (id) => Array.isArray(store.paradas) && store.paradas.some((x) 
 function guardarBtn(id, linea) {
   const on = guardada(id), li = linea != null ? lineInfo(Number(linea)) : null;
   return '<button class="savb" data-save="' + esc(id) + '"' + (linea != null ? ' data-sl="' + esc(linea) + '"' : '') + ' aria-pressed="' + on + '">' + ICON.star +
-    '<span><b>' + (on ? 'Parada guardada' : 'Guardar esta parada') + '</b><small>' + (on ? 'Sale en el inicio con sus horas · toca para quitarla' : 'La verás en el inicio' + (li ? ' con el ' + esc(li.n) : '') + ' y la primera en tus trayectos') + '</small></span></button>';
+    '<span><b>' + (on ? 'Parada guardada' : 'Guardar esta parada') + '</b><small>' + (on ? 'Sale en el inicio · toca para quitarla' : 'La verás en el inicio' + (li ? ' con el ' + esc(li.n) : '') + ' y la primera en tus trayectos') + '</small></span></button>';
 }
 function toggleParada(id, linea) {
   id = String(id);
@@ -2151,12 +2151,12 @@ $('pbsave').onclick = () => {
     if (PB.linea == null && ls.length === 1) PB.linea = ls[0];
     store.paradas = [{ id: id, nombre: pbName(id), linea: PB.linea }].concat(store.paradas.filter((x) => String(x.id) !== id)).slice(0, 8);
   }
-  // Desde «Mi parada»: guardada, de vuelta al inicio, donde ya sale con sus horas.
+  // Desde «Mi parada»: guardada, de vuelta al inicio, donde sale arriba; tocándola ves sus horas.
   if (PB.mia && pbSaved(id)) {
     const lin = PB.linea; save(); mpNueva = id; closePanel();
     H.parada = false; H.q = ''; H.res = []; $('hq').value = ''; hRender(); $('home').scrollTop = 0; mpLoad();
     const n = $('hbody').querySelector('[data-pb="' + id + '"]'); if (n) n.focus({ preventScroll: true });
-    toast(lin != null ? 'Guardada con la línea ' + lineInfo(lin).n + '. Aquí verás cuándo pasa' : 'Guardada. Aquí verás cuándo pasa');
+    toast(lin != null ? 'Guardada con la línea ' + lineInfo(lin).n + '. Tócala para ver cuándo pasa' : 'Guardada. Tócala para ver cuándo pasa');
     return;
   }
   save(); pbRender();
@@ -2720,8 +2720,9 @@ function hRender() {
 // ---------- Mis paradas de un vistazo (ronda 2, n.º 12) ----------
 // «Si la tarjeta guardada dijera "5 · 7 min" en la pantalla de inicio, dejaría la app oficial.» Horas en la
 // fila para las MP_VIVAS primeras (las más cercanas si sabemos dónde estás); el resto, «toca para ver».
+// Yomer (1 dic): mejor todas en «toca para ver» (más limpio y sin gastar cupo al abrir): MP_VIVAS = 0.
 // Cupo de iTranvías: como mucho una consulta por parada cada MP_CADA, y el Worker además cachea 60 s.
-const MP_VIVAS = 2, MP_CADA = 60000;
+const MP_VIVAS = 0, MP_CADA = 60000;
 let mpEdit = false, mpUndo = null, mpNueva = null; // mpNueva: la que acabas de guardar con «Mi parada», arriba y con horas
 const mpAt = {};
 function mpOrden() {
