@@ -99,6 +99,11 @@ h1.brand svg{flex:none;margin:-2px 0 -4px -3px}
 .lnst{background:var(--bg)}.lst.lnst>.hrow>span.hi{width:14px;height:14px;border-radius:7px;background:var(--lc);margin:0 11px;flex:none}.lnst .near{background:var(--soft)}.lnst .near small{color:var(--redtx);font-weight:700}
 #stsheet{z-index:37}#pbsheet{z-index:37}#pbsheet .pane{gap:10px;padding-top:8px}
 #paysheet{z-index:39}#paysheet .pane{gap:10px;padding-top:8px}
+#shsheet{z-index:39}#shsheet .pane{gap:10px;padding-top:8px}
+.shqr{margin:4px auto 0;width:min(240px,62vw);box-sizing:border-box;aspect-ratio:1;background:#fff;border-radius:16px;padding:10px;display:grid;place-items:center;color:#0f2a44;font-size:14px}.shqr svg,.shqr img{display:block;width:100%;height:100%}
+.shurl{text-align:center;font:700 15px Figtree,system-ui,sans-serif;color:var(--ink);word-break:break-all;margin:0}
+.shtip{background:var(--bg);border-radius:14px;padding:12px 14px;font-size:14px;color:var(--mute)}.shtip b{display:block;font-size:15px;color:var(--ink);margin-bottom:2px}
+.paylink.sharelink{display:flex;align-items:center;justify-content:center;gap:8px}.sharelink svg{flex:none;margin-right:2px}.foot2{display:grid;gap:0}.foot2 .paylink{margin-top:0}
 .pay{list-style:none;margin:0;padding:0;display:grid;gap:8px}.pay li{background:var(--bg);border-radius:14px;padding:12px 14px}.pay b{display:block;font-size:16px}.pay span{display:block;font-size:14px;color:var(--mute);margin-top:2px}
 .paylink{display:block;margin:6px auto 0;min-height:44px;padding:0 12px;border:0;background:none;color:var(--redtx);font:700 14px Figtree,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}
 .a2hs{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:10px 10px 10px 14px}.a2hs>span{flex:1;min-width:0}.a2hs b{display:block;font-size:15px}.a2hs small{display:block;font-size:13px;color:var(--mute)}
@@ -577,6 +582,19 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
     <button class="hmipar" id="hmipar" data-h="parada"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22V10"/><rect x="6" y="2" width="12" height="9" rx="2"/></svg><span><b>Mi parada</b><small>Sin destino: tu parada y tu línea, con sus horas</small></span></button>
   </header>
   <div class="wb" id="hbody"></div>
+</div>
+<div class="sheet" id="shsheet" hidden>
+  <button class="scrim" id="shscrim" aria-label="Cerrar" aria-hidden="true" tabindex="-1"></button>
+  <div class="pane" role="dialog" aria-modal="true" aria-labelledby="sh-t">
+    <div class="grab"></div>
+    <div class="shd"><div><h2 id="sh-t">Compartir Corunauta</h2><p class="sub">Que lo escanee con la cámara del móvil</p></div>
+      <button class="sx" id="shx" aria-label="Cerrar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="shqr" id="shqr" role="img" aria-label="Código QR con el enlace a corunauta.es">Cargando…</div>
+    <p class="shurl" translate="no">corunauta.es</p>
+    <button class="bigbtn" id="shgo" hidden>Enviar el enlace</button>
+    <button class="ghost" id="shcopy">Copiar enlace</button>
+    <p class="shtip"><b>Tenlo como una app</b><span id="shhow">Al abrirlo, en el menú del navegador: «Añadir a pantalla de inicio». En iPhone, en Safari: botón Compartir → «Añadir a pantalla de inicio».</span></p>
+  </div>
 </div>
 <div class="sheet" id="svsheet" hidden>
   <button class="scrim" id="svscrim" aria-label="Cerrar" aria-hidden="true" tabindex="-1"></button>
@@ -1236,9 +1254,9 @@ function renderList(stops) {
     (cfg.temp && cfg.andar && tab === 'ida' ? '<p class="note">Andando tardarías ' + cfg.andar + ' min.</p>' : '');
   const empty = !all.length && !pending ? '<div class="card"><p class="sub">' + (errs.length === stops.length ? 'No se pudo conectar con iTranvías. Prueba a actualizar.' : 'Sin buses próximos ahora mismo.') + '</p></div>' : '';
   // Se repinta cada 15 s: sin esto, el lector de pantalla perdía el foco (se iba al principio de la página).
-  const fa = document.activeElement, fl = fa && $('list').contains(fa) ? (fa.matches('.hero .lbl') ? '.hero .lbl' : ['data-map', 'data-a', 'data-pay', 'data-baja', 'data-hz', 'data-via', 'data-pb'].filter((k) => fa.hasAttribute(k)).map((k) => '[' + k + '="' + fa.getAttribute(k) + '"]')[0]) : null;
+  const fa = document.activeElement, fl = fa && $('list').contains(fa) ? (fa.matches('.hero .lbl') ? '.hero .lbl' : ['data-map', 'data-a', 'data-pay', 'data-share', 'data-baja', 'data-hz', 'data-via', 'data-pb'].filter((k) => fa.hasAttribute(k)).map((k) => '[' + k + '="' + fa.getAttribute(k) + '"]')[0]) : null;
   $('list').innerHTML = hero + a2hsHtml() + note + empty + '<h2 class="gh">' + (stops.length > 1 ? 'Tus paradas' : 'Tu parada') + '</h2>' + groups.map(card).join('') + missHtml +
-    '<p class="legend" role="list" aria-label="Leyenda"><span class="t live" role="listitem">en vivo</span><span class="t old" role="listitem">bus sin señal</span><span class="t sched" role="listitem">horario programado</span></p><button class="paylink" data-pay="1">¿Cómo se paga el bus?</button>';
+    '<p class="legend" role="list" aria-label="Leyenda"><span class="t live" role="listitem">en vivo</span><span class="t old" role="listitem">bus sin señal</span><span class="t sched" role="listitem">horario programado</span></p><button class="paylink" data-pay="1">¿Cómo se paga el bus?</button>' + SHARE_BTN;
   if (fl) { const e = $('list').querySelector(fl); if (e) e.focus({ preventScroll: true }); }
   if (focoRes && Date.now() - focoRes < 15000) { const h = $('list').querySelector('.hero .lbl'); if (h) { focoRes = 0; h.focus({ preventScroll: true }); } }
   if (ST) stUpdate();
@@ -1948,6 +1966,36 @@ function closePay() { $('paysheet').hidden = true; if (payFrom && document.conta
 $('payx').onclick = closePay; $('payscrim').onclick = closePay;
 $('paysheet').addEventListener('keydown', (e) => { if (e.key === 'Escape') closePay(); });
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-pay]'); if (b) openPay(b); });
+// ---------- Compartir (Yomer, 1 dic): un QR para quien está a tu lado, el menú de compartir del móvil o copiar ----------
+// El enlace lleva ?ref=qr|share|link: GoatCounter lo muestra como referente, así se ven las visitas que llegan
+// por aquí. El QR se dibuja en el navegador (vendor/qrcode, MIT), sin servicios externos, y solo se carga al abrir.
+const SHARE_BTN = '<button class="paylink sharelink" data-share="1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>Compartir Corunauta</button>';
+function shareUrl(ref) { return 'https://corunauta.es/?' + (I18N.lang === 'en' ? 'lang=en&' : '') + 'ref=' + ref; }
+let shFrom = null;
+function openShare(from) {
+  shFrom = from || null; $('shsheet').hidden = false; $('shx').focus();
+  $('shgo').hidden = !navigator.share;
+  $('shcopy').className = navigator.share ? 'ghost' : 'bigbtn';
+  if (isIOS()) $('shhow').textContent = 'Al abrirlo en Safari: botón Compartir → «Añadir a pantalla de inicio».';
+  const box = $('shqr');
+  if (box.dataset.url === shareUrl('qr')) return;
+  (window.qrcode ? Promise.resolve() : conLimite(loadScript(PAGES + 'vendor/qrcode/qrcode.js'), 15000)).then(() => {
+    const u = shareUrl('qr'), q = window.qrcode(0, 'M'); q.addData(u); q.make();
+    box.innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); box.dataset.url = u;
+  }).catch(() => { box.textContent = 'No se pudo cargar el QR. Copia el enlace.'; });
+}
+function closeShare() { $('shsheet').hidden = true; if (shFrom && document.contains(shFrom)) shFrom.focus(); shFrom = null; }
+$('shx').onclick = closeShare; $('shscrim').onclick = closeShare;
+$('shsheet').addEventListener('keydown', (e) => { if (e.key === 'Escape') closeShare(); });
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-share]'); if (b) openShare(b); });
+$('shgo').onclick = () => {
+  navigator.share({ title: 'Corunauta', text: 'Cuándo pasa tu bus en A Coruña y cuándo tienes que salir.', url: shareUrl('share') }).catch(() => {});
+};
+$('shcopy').onclick = async () => {
+  const u = shareUrl('link');
+  try { await navigator.clipboard.writeText(u); toast('Enlace copiado'); }
+  catch (e) { toast(u); } // sin portapapeles (http, permisos): al menos se ve entero para copiarlo a mano
+};
 const PAGO_RE = /\b(billetes?|pagar|pago|precio|tarifas?|cuesta|millennium|bono|ticket|fare|pay)\b/;
 // ---------- Panel de parada: todos los buses de una parada, sin destino ----------
 // Usabilidad (30 nov): quien ya sabe «mi 5 en mi parada» no tenía por dónde entrar («me vuelvo a la app de
@@ -2883,7 +2931,7 @@ function hBody() {
   else if (!LIB) h += '<p class="note">Cargando sitios…</p>';
   // Las líneas, al final y en una sola fila que se desliza: en la cuadrícula empujaban los destinos fuera de la pantalla (Yomer, 30 nov).
   if (!H.pick) { const al = document.querySelector('.about .alines'); if (al) h += '<div class="lab" id="hl-t">¿Ya sabes tu línea?</div><div class="alines hlines" role="group" aria-labelledby="hl-t">' + al.innerHTML + '</div><p class="note">O busca tu parada arriba, por su nombre o su número.</p>'; }
-  if (!H.pick) h += '<button class="paylink" data-pay="1">¿Cómo se paga el bus?</button>';
+  if (!H.pick) h += '<div class="foot2"><button class="paylink" data-pay="1">¿Cómo se paga el bus?</button>' + SHARE_BTN + '</div>';
   box.innerHTML = h;
 }
 function hSearch() {
@@ -3079,6 +3127,7 @@ function empezarDeNuevo() {
   closePanel(); closeLine(); closeStop();
   if (!$('hzsheet').hidden) closeHz();
   if (!$('paysheet').hidden) closePay();
+  if (!$('shsheet').hidden) closeShare();
   if (!$('mgsheet').hidden) closeMg();
   if (!$('svsheet').hidden) closeSave();
   if (!$('sheet').hidden) closeSheet();
