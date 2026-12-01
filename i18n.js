@@ -39,6 +39,7 @@
     'Al abrirlo, en el menú del navegador: «Añadir a pantalla de inicio». En iPhone, en Safari: botón Compartir → «Añadir a pantalla de inicio».': 'Once it’s open, in the browser menu: “Add to Home screen”. On iPhone, in Safari: Share button → “Add to Home Screen”.',
     'Al abrirlo en Safari: botón Compartir → «Añadir a pantalla de inicio».': 'Once it’s open in Safari: Share button → “Add to Home Screen”.',
     'Cuándo pasa tu bus en A Coruña y cuándo tienes que salir.': 'When your bus comes in A Coruña and when you need to leave.',
+    'Compartir parada': 'Share stop', 'Tu línea': 'Your line', 'Otras líneas en esta parada': 'Other lines at this stop', 'Quitar de Mis paradas': 'Remove from My stops',
     'Dinos a dónde vas: te damos la parada buena, en el sentido correcto, y cuándo salir para no perder el bus. No hace falta saber tu parada.': 'Tell us where you are going: we give you the right stop, in the right direction, and when to leave so you don’t miss the bus. No need to know your stop.',
     'Tiempos en vivo de iTranvías (Compañía de Tranvías de A Coruña). Se actualiza cada 30 s. Visitas contadas de forma anónima, sin cookies.': 'Live times from iTranvías (Compañía de Tranvías de A Coruña). Updates every 30 s. Visits counted anonymously, no cookies.',
     // Planificador clásico
@@ -210,6 +211,8 @@
     [/^(\d+) que ya no alcanzas$/, function (_, n) { return n + (n === '1' ? ' you can’t catch any more' : ' you can’t catch any more'); }],
     [/^Bajas en (.+)$/, 'Get off at $1'],
     [/^(\d+) paradas$/, '$1 stops'],
+    [/^Cuándo pasa el bus por (.+)$/, 'When the bus comes at $1'],
+    [/^Parada nº (\w+) · (\d+) línea(s?) · a (.+)$/, function (m, n, k, pl, d) { return 'Stop ' + n + ' · ' + k + ' line' + pl + ' · ' + d.replace(/^(\d+),(\d) km$/, '$1.$2 km') + ' away'; }],
     [/^Parada nº (\w+) · a (.+)$/, function (m, n, d) { return 'Stop ' + n + ' · ' + d.replace(/^(\d+),(\d) km$/, '$1.$2 km') + ' away'; }],
     [/^Guardada con la línea (\w+)\. Tócala para ver cuándo pasa$/, 'Saved with line $1. Tap it to see when it comes'],
     [/^Cómo llegar a (.+)$/, 'Directions to $1'],
