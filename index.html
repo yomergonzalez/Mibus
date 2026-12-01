@@ -3033,12 +3033,48 @@ $('svok').onclick = () => {
   toast('Guardado en tus destinos');
 };
 
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { hiddenAt = Date.now(); return; }
-  if (hiddenAt && Date.now() - hiddenAt > 5 * 60000) { manual = false; manualFilt = false; homeCheck = true; }
+// Abrir la app por la mañana y ver aún la ruta de ayer (1 dic): el móvil deja la pestaña viva toda la noche y al
+// volver seguía el destino temporal, la parada o la línea abiertas y el sentido de anoche. Tras una hora fuera (o si
+// ya es otro día) se empieza de cero: se cierra todo lo de encima, el destino temporal da paso a «¿A dónde vas?»
+// (con Mis paradas) y el sentido vuelve a elegirse por la hora y por dónde estás. Tus trayectos guardados se quedan.
+const VIEJO_MS = 60 * 60000;
+function esViejo(prev, now) { return !!prev && (now - prev >= VIEJO_MS || new Date(prev).toDateString() !== new Date(now).toDateString()); }
+function empezarDeNuevo() {
+  closePanel(); closeLine(); closeStop();
+  if (!$('hzsheet').hidden) closeHz();
+  if (!$('paysheet').hidden) closePay();
+  if (!$('mgsheet').hidden) closeMg();
+  if (!$('svsheet').hidden) closeSave();
+  if (!$('sheet').hidden) closeSheet();
+  if (W) closeWizard();
+  if (document.body.classList.contains('editing')) $('editbtn').click();
+  $('pr').innerHTML = ''; // «¿Qué bus cojo?» de ayer
+  manual = false; manualFilt = false; filt = null; nearId = null; byLoc = false; homeCheck = true; store.manualAt = 0;
+  tab = new Date().getHours() < 15 ? 'ida' : 'vuelta';
+  const eraTemp = !!cfg.temp;
+  if (eraTemp) cfg = curTrip();
+  save(); render();
+  if (eraTemp || !store.trips.length || !$('home').hidden) openHome();
+}
+let vistoAt = Date.now(); // última vez que la app estuvo delante (para pestañas congeladas sin visibilitychange)
+function alVolver(prev) {
+  const now = Date.now(); vistoAt = now; hiddenAt = 0;
+  if (esViejo(prev, now)) empezarDeNuevo();
+  else if (prev && now - prev > 5 * 60000) { manual = false; manualFilt = false; homeCheck = true; }
   autoTab();
   refresh();
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = Date.now(); store.vistoAt = hiddenAt; save(); return; }
+  alVolver(hiddenAt || vistoAt);
 });
+// Volver desde la caché del navegador (atrás/adelante) también cuenta como volver.
+addEventListener('pageshow', (e) => { if (e.persisted && !document.hidden) alVolver(hiddenAt || vistoAt); });
+// Si el sistema congeló la pestaña sin avisar, el reloj de 1 s se nota parado: al despertar, lo mismo.
+setInterval(() => { if (document.hidden) return; const prev = vistoAt; if (esViejo(prev, Date.now())) alVolver(prev); else vistoAt = Date.now(); }, 1000);
+// Al abrir en frío: si la última vez fue ayer (o hace más de una hora), el sentido de entonces ya no vale.
+if (esViejo(store.vistoAt, Date.now())) { tab = new Date().getHours() < 15 ? 'ida' : 'vuelta'; manual = false; store.manualAt = 0; }
+store.vistoAt = Date.now(); save();
 
 render();
 if (!store.trips.length) openHome();
