@@ -118,3 +118,9 @@ test('parada: textos en inglés y enlace compartido', () => {
   assert.match(html, /get\('parada'\)[^\n]*openPanel\(pq\)/);
   assert.match(html, /'parada=' \+ p \+ '&'/);
 });
+
+// Compartir parada también desde la hoja del mapa (la del trayecto), con un icono en la cabecera.
+test('parada: icono de compartir en las dos hojas de parada', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  for (const id of ['stshare', 'pbshare']) assert.match(html, new RegExp('<button class="sx" id="' + id + '" aria-label="Compartir parada">'));
+});

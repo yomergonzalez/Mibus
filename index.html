@@ -109,7 +109,7 @@ h1.brand svg{flex:none;margin:-2px 0 -4px -3px}
 .a2hs{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:10px 10px 10px 14px}.a2hs>span{flex:1;min-width:0}.a2hs b{display:block;font-size:15px}.a2hs small{display:block;font-size:13px;color:var(--mute)}
 .a2hs button{flex:none;min-height:40px;padding:0 14px;border:0;border-radius:20px;background:var(--red);color:#fff;font:700 14px Figtree,system-ui,sans-serif}.a2hs button.x{background:transparent;color:var(--mute);padding:0 10px}
 .pbact{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}.pbact .pbgo{flex:1 1 auto;justify-content:center}
-.shd .pbstar{margin-right:-4px}.pbstar svg{width:24px;height:24px}.pbstar[aria-pressed=true]{color:#e0a100}.pbstar[aria-pressed=true] svg{fill:currentColor}
+.shd .sx+.sx{margin-left:-10px}.pbstar svg{width:24px;height:24px}.pbstar[aria-pressed=true]{color:#e0a100}.pbstar[aria-pressed=true] svg{fill:currentColor}
 .pbmine{background:var(--soft);border-radius:16px;padding:12px 14px 14px;display:grid;gap:10px}.pbmr{display:flex;align-items:center;justify-content:space-between;gap:12px}.pbmr .lab{margin:0}
 .pbmr .chip{flex:none;min-width:52px;height:40px;font-size:19px;border-radius:12px;border:0;font-family:inherit;cursor:pointer}
 .pbmt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pbmt .none{grid-column:1/-1}.pbmt .t{flex-direction:column;justify-content:center;gap:2px;padding:10px 4px;font-size:21px;background:var(--card)}.pbmt .t small{font-size:13px;margin:0}.pbmt .t{position:relative}.pbmt .t::before{position:absolute;top:9px;left:9px;margin:0}
@@ -509,6 +509,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
     <div class="smapw"><div class="smap" id="smap" role="img" aria-label="Mapa de la parada"></div><p class="smsg" id="smsg">Cargando el mapa…</p>
       <button class="srec" id="srec" aria-label="Centrar en ti y la parada"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button></div>
     <div class="shd"><div><h2 id="st-t"></h2><p class="sub" id="st-sub"></p></div>
+      <button class="sx" id="stshare" aria-label="Compartir parada"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
       <button class="sx" id="stx" aria-label="Cerrar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="schips" id="stchips"></div>
     <div id="stleave" aria-live="polite"></div>
@@ -566,9 +567,10 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
     <button class="pbback" id="pbback" hidden></button>
     <div class="shd"><div><h2 id="pb-t"></h2><p class="sub" id="pb-sub"></p></div>
       <button class="sx pbstar" id="pbsave" aria-pressed="false" aria-label="Guardar parada"></button>
+      <button class="sx" id="pbshare" aria-label="Compartir parada"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
       <button class="sx" id="pbx" aria-label="Cerrar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div id="pbbody" aria-live="polite"></div>
-    <div class="pbact"><button class="pbgo" id="pbmap">Ver en el mapa</button><a class="pbgo" id="pbgo" target="_blank" rel="noopener">Cómo llegar</a><button class="pbgo" id="pbshare">Compartir parada</button></div>
+    <div class="pbact"><button class="pbgo" id="pbmap">Ver en el mapa</button><a class="pbgo" id="pbgo" target="_blank" rel="noopener">Cómo llegar</a></div>
     <p class="legend" role="list" aria-label="Leyenda"><span class="t live" role="listitem">en vivo</span><span class="t old" role="listitem">bus sin señal</span><span class="t sched" role="listitem">horario programado</span></p>
   </div>
 </div>
@@ -1997,7 +1999,9 @@ function closeShare() { $('shsheet').hidden = true; if (shFrom && document.conta
 $('shx').onclick = closeShare; $('shscrim').onclick = closeShare;
 $('shsheet').addEventListener('keydown', (e) => { if (e.key === 'Escape') closeShare(); });
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-share]'); if (b) openShare(b); });
+// Compartir una parada: icono en la cabecera, junto a ✕, en el panel y en la hoja del mapa (Yomer, 1 dic: sin otro botón ancho).
 $('pbshare').onclick = () => { if (PB) openShare($('pbshare'), { parada: PB.id, nombre: pbName(PB.id) }); };
+$('stshare').onclick = () => { if (ST) openShare($('stshare'), { parada: String(ST.id), nombre: pbName(ST.id) }); };
 $('shgo').onclick = () => {
   navigator.share({ title: SH ? SH.nombre : 'Corunauta', text: I18N.t(SH ? 'Cuándo pasa el bus por ' + SH.nombre : 'Cuándo pasa tu bus en A Coruña y cuándo tienes que salir.'), url: shareUrl('share') }).catch(() => {});
 };
