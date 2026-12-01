@@ -104,3 +104,17 @@ test('compartir: textos en inglés y QR local', () => {
   const q = require('../vendor/qrcode/qrcode.js')(0, 'M'); q.addData('https://corunauta.es/?lang=en&ref=qr'); q.make();
   assert.ok(q.getModuleCount() >= 21);
 });
+
+// Vista de parada y compartirla (1 dic): textos y el enlace ?parada= que la abre.
+test('parada: textos en inglés y enlace compartido', () => {
+  const casos = {
+    'Compartir parada': 'Share stop', 'Tu línea': 'Your line', 'Otras líneas en esta parada': 'Other lines at this stop',
+    'Parada nº 27 · 10 líneas · a 250 m': 'Stop 27 · 10 lines · 250 m away',
+    'Parada nº 27 · 1 línea · a 1,2 km': 'Stop 27 · 1 line · 1.2 km away',
+    'Cuándo pasa el bus por Obelisco': 'When the bus comes at Obelisco',
+  };
+  for (const [es, en] of Object.entries(casos)) assert.equal(I.t(es), en, es);
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.match(html, /get\('parada'\)[^\n]*openPanel\(pq\)/);
+  assert.match(html, /'parada=' \+ p \+ '&'/);
+});

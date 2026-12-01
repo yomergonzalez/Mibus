@@ -101,15 +101,21 @@ h1.brand svg{flex:none;margin:-2px 0 -4px -3px}
 #paysheet{z-index:39}#paysheet .pane{gap:10px;padding-top:8px}
 #shsheet{z-index:39}#shsheet .pane{gap:10px;padding-top:8px}
 .shqr{margin:4px auto 0;width:min(240px,62vw);box-sizing:border-box;aspect-ratio:1;background:#fff;border-radius:16px;padding:10px;display:grid;place-items:center;color:#0f2a44;font-size:14px}.shqr svg,.shqr img{display:block;width:100%;height:100%}
-.shurl{text-align:center;font:700 15px Figtree,system-ui,sans-serif;color:var(--ink);word-break:break-all;margin:0}
+.shurl{text-align:center;font:700 15px Figtree,system-ui,sans-serif;color:var(--ink);overflow-wrap:anywhere;margin:0}.shurl small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
 .shtip{background:var(--bg);border-radius:14px;padding:12px 14px;font-size:14px;color:var(--mute)}.shtip b{display:block;font-size:15px;color:var(--ink);margin-bottom:2px}
 .paylink.sharelink{display:flex;align-items:center;justify-content:center;gap:8px}.sharelink svg{flex:none;margin-right:2px}.foot2{display:grid;gap:0}.foot2 .paylink{margin-top:0}
 .pay{list-style:none;margin:0;padding:0;display:grid;gap:8px}.pay li{background:var(--bg);border-radius:14px;padding:12px 14px}.pay b{display:block;font-size:16px}.pay span{display:block;font-size:14px;color:var(--mute);margin-top:2px}
 .paylink{display:block;margin:6px auto 0;min-height:44px;padding:0 12px;border:0;background:none;color:var(--redtx);font:700 14px Figtree,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}
 .a2hs{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:10px 10px 10px 14px}.a2hs>span{flex:1;min-width:0}.a2hs b{display:block;font-size:15px}.a2hs small{display:block;font-size:13px;color:var(--mute)}
 .a2hs button{flex:none;min-height:40px;padding:0 14px;border:0;border-radius:20px;background:var(--red);color:#fff;font:700 14px Figtree,system-ui,sans-serif}.a2hs button.x{background:transparent;color:var(--mute);padding:0 10px}
-.pbact{display:flex;gap:8px;flex-wrap:wrap}
-.pbtodas{margin-top:8px}.pbhint{margin:0 0 8px}
+.pbact{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}.pbact .pbgo{flex:1 1 auto;justify-content:center}
+.shd .pbstar{margin-right:-4px}.pbstar svg{width:24px;height:24px}.pbstar[aria-pressed=true]{color:#e0a100}.pbstar[aria-pressed=true] svg{fill:currentColor}
+.pbmine{background:var(--soft);border-radius:16px;padding:12px 14px 14px;display:grid;gap:10px}.pbmr{display:flex;align-items:center;justify-content:space-between;gap:12px}.pbmr .lab{margin:0}
+.pbmr .chip{flex:none;min-width:52px;height:40px;font-size:19px;border-radius:12px;border:0;font-family:inherit;cursor:pointer}
+.pbmt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pbmt .none{grid-column:1/-1}.pbmt .t{flex-direction:column;justify-content:center;gap:2px;padding:10px 4px;font-size:21px;background:var(--card)}.pbmt .t small{font-size:13px;margin:0}.pbmt .t{position:relative}.pbmt .t::before{position:absolute;top:9px;left:9px;margin:0}
+#pbbody .lab.pbol{display:block;margin:16px 2px 8px}
+.shd .pbstar[aria-pressed=true]{color:#e0a100}
+.pbhint{margin:0 0 8px}
 .pbback{align-self:flex-start;justify-self:start;border:0;background:none;color:var(--redtx);font:700 15px Figtree,system-ui,sans-serif;padding:6px 0;margin:-4px 0 -6px}
 .toast.top{width:max-content;bottom:auto;top:max(14px,env(safe-area-inset-top))}
 .pbl .chip{border:0;font:inherit;cursor:pointer}.pbl .ln.hl .chip{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
@@ -118,7 +124,6 @@ h1.brand svg{flex:none;margin:-2px 0 -4px -3px}
 .mprow{gap:6px}.mpb{flex:none;width:40px;height:40px;border:0;border-radius:12px;background:var(--bg);color:var(--ink);font:700 17px Figtree,system-ui,sans-serif}.mpb:disabled{opacity:.3}.mpb.del{color:var(--redtx)}
 .mpn{font:800 14px Figtree,system-ui,sans-serif}.mpt{color:var(--ink);font-weight:600}
 .pbsave,.pbgo{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:20px;border:0;background:var(--bg);color:var(--ink);font:700 14px Figtree,system-ui,sans-serif;text-decoration:none}
-.pbsave[aria-pressed=true]{background:var(--soft);color:var(--redtx)}
 .pbl{background:var(--bg);border-radius:14px;overflow:hidden}.pbl .ln:first-child{border-top:0}.pbl .ln.hl{background:var(--soft)}
 .pbl .none{border-top:0;padding:6px 0;font-size:13px}
 .lst>.hrow2{padding:0;gap:0;align-items:stretch}.hrow2>.hrow{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:12px 14px;border:0;background:none;color:var(--ink);font:inherit;text-align:left}.hrow2>.hrow>.ht{flex:1;min-width:0}
@@ -560,9 +565,10 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
     <div class="grab"></div>
     <button class="pbback" id="pbback" hidden></button>
     <div class="shd"><div><h2 id="pb-t"></h2><p class="sub" id="pb-sub"></p></div>
+      <button class="sx pbstar" id="pbsave" aria-pressed="false" aria-label="Guardar parada"></button>
       <button class="sx" id="pbx" aria-label="Cerrar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-    <div class="pbact"><button class="pbsave" id="pbsave" aria-pressed="false"></button><button class="pbgo" id="pbmap">Ver en el mapa</button><a class="pbgo" id="pbgo" target="_blank" rel="noopener">Cómo llegar</a></div>
     <div id="pbbody" aria-live="polite"></div>
+    <div class="pbact"><button class="pbgo" id="pbmap">Ver en el mapa</button><a class="pbgo" id="pbgo" target="_blank" rel="noopener">Cómo llegar</a><button class="pbgo" id="pbshare">Compartir parada</button></div>
     <p class="legend" role="list" aria-label="Leyenda"><span class="t live" role="listitem">en vivo</span><span class="t old" role="listitem">bus sin señal</span><span class="t sched" role="listitem">horario programado</span></p>
   </div>
 </div>
@@ -590,7 +596,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
     <div class="shd"><div><h2 id="sh-t">Compartir Corunauta</h2><p class="sub">Que lo escanee con la cámara del móvil</p></div>
       <button class="sx" id="shx" aria-label="Cerrar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="shqr" id="shqr" role="img" aria-label="Código QR con el enlace a corunauta.es">Cargando…</div>
-    <p class="shurl" translate="no">corunauta.es</p>
+    <p class="shurl" id="shurl"><span translate="no">corunauta.es</span></p>
     <button class="bigbtn" id="shgo" hidden>Enviar el enlace</button>
     <button class="ghost" id="shcopy">Copiar enlace</button>
     <p class="shtip"><b>Tenlo como una app</b><span id="shhow">Al abrirlo, en el menú del navegador: «Añadir a pantalla de inicio». En iPhone, en Safari: botón Compartir → «Añadir a pantalla de inicio».</span></p>
@@ -1970,10 +1976,13 @@ document.addEventListener('click', (e) => { const b = e.target.closest('[data-pa
 // El enlace lleva ?ref=qr|share|link: GoatCounter lo muestra como referente, así se ven las visitas que llegan
 // por aquí. El QR se dibuja en el navegador (vendor/qrcode, MIT), sin servicios externos, y solo se carga al abrir.
 const SHARE_BTN = '<button class="paylink sharelink" data-share="1"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>Compartir Corunauta</button>';
-function shareUrl(ref) { return 'https://corunauta.es/?' + (I18N.lang === 'en' ? 'lang=en&' : '') + 'ref=' + ref; }
-let shFrom = null;
-function openShare(from) {
-  shFrom = from || null; $('shsheet').hidden = false; $('shx').focus();
+// Una parada (SH = { parada, nombre }): ?parada=109 abre su panel, también a quien no tiene nada guardado.
+let shFrom = null, SH = null;
+function shareUrl(ref) { const p = SH && SH.parada; return 'https://corunauta.es/?' + (p ? 'parada=' + p + '&' : '') + (I18N.lang === 'en' ? 'lang=en&' : '') + 'ref=' + (p ? 'parada-' : '') + ref; }
+function openShare(from, o) {
+  shFrom = from || null; SH = o || null;
+  $('sh-t').textContent = SH ? 'Compartir parada' : 'Compartir Corunauta';
+  $('shurl').innerHTML = SH ? '<span translate="no">' + esc(SH.nombre) + '</span><small>Parada nº ' + esc(SH.parada) + '</small>' : '<span translate="no">corunauta.es</span>'; $('shsheet').hidden = false; $('shx').focus();
   $('shgo').hidden = !navigator.share;
   $('shcopy').className = navigator.share ? 'ghost' : 'bigbtn';
   if (isIOS()) $('shhow').textContent = 'Al abrirlo en Safari: botón Compartir → «Añadir a pantalla de inicio».';
@@ -1988,8 +1997,9 @@ function closeShare() { $('shsheet').hidden = true; if (shFrom && document.conta
 $('shx').onclick = closeShare; $('shscrim').onclick = closeShare;
 $('shsheet').addEventListener('keydown', (e) => { if (e.key === 'Escape') closeShare(); });
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-share]'); if (b) openShare(b); });
+$('pbshare').onclick = () => { if (PB) openShare($('pbshare'), { parada: PB.id, nombre: pbName(PB.id) }); };
 $('shgo').onclick = () => {
-  navigator.share({ title: 'Corunauta', text: 'Cuándo pasa tu bus en A Coruña y cuándo tienes que salir.', url: shareUrl('share') }).catch(() => {});
+  navigator.share({ title: SH ? SH.nombre : 'Corunauta', text: I18N.t(SH ? 'Cuándo pasa el bus por ' + SH.nombre : 'Cuándo pasa tu bus en A Coruña y cuándo tienes que salir.'), url: shareUrl('share') }).catch(() => {});
 };
 $('shcopy').onclick = async () => {
   const u = shareUrl('link');
@@ -2073,11 +2083,13 @@ function pbRender() {
   for (const b of bs) { const l = Number(b.linea); if (!by.has(l)) by.set(l, []); by.get(l).push(b); }
   const ls = [...by.keys()].sort((a, b) => ((b === PB.linea) - (a === PB.linea)) || ((by.get(a)[0] || { at: Infinity }).at - (by.get(b)[0] || { at: Infinity }).at) || a - b);
   // El número de líneas, solo con el dato cargado: antes salía «12 líneas» y luego «13» (ronda 2).
-  $('pb-sub').textContent = 'Parada nº ' + id + (d && ls.length ? ' · ' + ls.length + (ls.length > 1 ? ' líneas' : ' línea') : '');
+  // A cuánto estás, si sabemos dónde (y estás en la ciudad).
+  const yo = stHere() || hereAprox(), dk = yo && q ? km(yo.p, q) : null;
+  $('pb-sub').textContent = 'Parada nº ' + id + (d && ls.length ? ' · ' + ls.length + (ls.length > 1 ? ' líneas' : ' línea') : '') + (dk != null && dk < 5 ? ' · a ' + distTxt(dk * 1000) : '');
   const on = pbSaved(id);
   $('pbsave').setAttribute('aria-pressed', on);
-  const ln = PB.linea != null ? ' · línea ' + lineInfo(PB.linea).n : '';
-  $('pbsave').innerHTML = IC_STAR + (on ? 'Guardada' + (ln || ' en Mis paradas') : 'Guardar parada' + ln);
+  $('pbsave').setAttribute('aria-label', on ? 'Quitar de Mis paradas' : 'Guardar parada');
+  if (!$('pbsave').firstChild) $('pbsave').innerHTML = IC_STAR;
   $('pbgo').hidden = !q; if (q) $('pbgo').href = mapsLink(q);
   $('pbmap').hidden = !q;
   let h;
@@ -2085,17 +2097,19 @@ function pbRender() {
   else if (d.err && !(d.lineas || []).length) h = '<div class="none err">Sin datos de iTranvías ahora mismo. Lo volvemos a intentar en 30 s.</div>';
   else if (!ls.length) h = '<div class="none">Sin buses próximos ahora mismo.</div>';
   else {
-  // Con tu línea elegida, solo la tuya (con más horas) y las demás a un toque (Yomer, 30 nov: «queda a medias»).
-  const solo = PB.linea != null && !PB.todas && by.has(PB.linea) && ls.length > 1;
-  const vis = solo ? [PB.linea] : ls;
-  h = (PB.linea == null && ls.length > 1 ? '<p class="note pbhint">¿Cuál es tu línea? Toca su número y la guardamos con la parada.</p>' : '') +
-    '<div class="pbl">' + vis.map((l) => {
-    const li = lineInfo(l), list = by.get(l).slice(0, solo ? 4 : 3);
-    // Tocar la línea la marca como la tuya: sale primero y, si guardas la parada, se guarda con ella.
-    return '<div class="ln' + (l === PB.linea ? ' hl' : '') + '"><button class="chip" data-mia="' + l + '" style="background:' + li.c + '" aria-pressed="' + (l === PB.linea) + '" aria-label="Línea ' + esc(li.n) + (l === PB.linea ? ', tu línea' : ', marcar como tu línea') + '">' + esc(li.n) + '</button><div class="ts">' +
-      (list.length ? list.map(tchip).join('') : '<span class="none">' + (li.n === 'BUH' ? buhAqui(id, l) : 'Sin buses próximos') + '</span>') + '</div></div>';
-  }).join('') + '</div>' +
-    (solo ? '<button class="ghost pbtodas" data-todas="1">Ver las otras ' + (ls.length - 1) + (ls.length - 1 > 1 ? ' líneas' : ' línea') + '</button>' : PB.todas && PB.linea != null ? '<button class="ghost pbtodas" data-todas="0">Solo la ' + esc(lineInfo(PB.linea).n) + '</button>' : '');
+  // Vista completa (Yomer, 1 dic): tu línea arriba en grande con sus 3 próximos; debajo, las demás con su próximo.
+  // Tocar el número de una línea la marca como la tuya (y si la parada está guardada, se guarda con ella).
+  const mine = PB.linea != null && by.has(PB.linea) ? PB.linea : null, otras = ls.filter((l) => l !== mine);
+  const horas = (l, n) => { const list = by.get(l).slice(0, n); return list.length ? list.map(tchip).join('') : '<span class="none">' + (lineInfo(l).n === 'BUH' ? buhAqui(id, l) : 'Sin buses próximos') + '</span>'; };
+  h = '';
+  if (mine != null) {
+    const li = lineInfo(mine);
+    h += '<div class="pbmine"><div class="pbmr"><span class="lab">Tu línea</span><button class="chip" data-mia="' + mine + '" style="background:' + li.c + '" aria-pressed="true" aria-label="Línea ' + esc(li.n) + ', tu línea">' + esc(li.n) + '</button></div><div class="pbmt">' + horas(mine, 3) + '</div></div>';
+  } else if (PB.linea == null && ls.length > 1) h += '<p class="note pbhint">¿Cuál es tu línea? Toca su número y la guardamos con la parada.</p>';
+  if (otras.length) h += (mine != null ? '<div class="lab pbol">Otras líneas en esta parada</div>' : '') + '<div class="pbl">' + otras.map((l) => {
+    const li = lineInfo(l);
+    return '<div class="ln"><button class="chip" data-mia="' + l + '" style="background:' + li.c + '" aria-pressed="false" aria-label="Línea ' + esc(li.n) + ', marcar como tu línea">' + esc(li.n) + '</button><div class="ts">' + horas(l, mine != null ? 1 : 2) + '</div></div>';
+  }).join('') + '</div>';
   }
   $('pbbody').innerHTML = h;
 }
@@ -2177,11 +2191,9 @@ $('pbback').onclick = () => {
 $('pbx').onclick = closePanel;
 $('pbmap').onclick = () => { if (!PB) return; const id = PB.id, f = PB.from, l = PB.linea; closePanel(); openStop(id, f, { libre: true, linea: l }); };
 $('pbbody').onclick = (e) => {
-  const t = e.target.closest('[data-todas]');
-  if (t && PB) { PB.todas = t.dataset.todas === '1'; pbRender(); const n = $('pbbody').querySelector('[data-todas]') || $('pbbody').querySelector('[data-mia]'); if (n) n.focus(); return; }
   const b = e.target.closest('[data-mia]'); if (!b || !PB) return;
   const l = Number(b.dataset.mia);
-  PB.linea = PB.linea === l ? null : l; PB.todas = true; // acabas de elegir: sigues viendo todas
+  PB.linea = PB.linea === l ? null : l;
   const x = store.paradas.find((y) => String(y.id) === PB.id);
   if (x) { x.linea = PB.linea; save(); if (!$('home').hidden) hBody(); }
   pbRender();
@@ -3163,6 +3175,8 @@ store.vistoAt = Date.now(); save();
 
 render();
 if (!store.trips.length) openHome();
+// Enlace compartido de una parada (?parada=109): su panel directamente, también sin nada guardado.
+{ let pq = null; try { pq = new URLSearchParams(location.search).get('parada'); } catch (e) {} if (pq && /^\d{1,5}$/.test(pq)) openPanel(pq); }
 if (cfg[tab].every((x) => data[x.id])) window.splashDone(); // con datos guardados (< 15 min), no esperar a la red
 autoTab();
 refresh().then(() => { window.splashDone(); return getMeta(); }).then((m) => { meta = m || meta; render(); }).catch(() => {});
