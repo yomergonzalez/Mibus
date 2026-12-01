@@ -124,3 +124,11 @@ test('parada: icono de compartir en las dos hojas de parada', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   for (const id of ['stshare', 'pbshare']) assert.match(html, new RegExp('<button class="sx" id="' + id + '" aria-label="Compartir parada">'));
 });
+
+// Un solo buscador (1 dic): sin el botón «Mi parada»; «Paradas cerca de ti» y las paradas de cerca de un barrio.
+test('inicio: un solo buscador', () => {
+  for (const [es, en] of Object.entries({ 'Paradas cerca de ti': 'Stops near you', 'Paradas cerca de Grela': 'Stops near Grela', 'Parada Obelisco: ver buses': 'Stop Obelisco: see buses' })) assert.equal(I.t(es), en, es);
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  assert.doesNotMatch(html, /<b>Mi parada<\/b>/);
+  assert.match(html, /function hCercaDe\(\)/);
+});

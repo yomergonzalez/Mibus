@@ -60,9 +60,8 @@ h1.brand svg{flex:none;margin:-2px 0 -4px -3px}
 .home .srch{max-width:640px;margin:0 auto;border:0;color:var(--ink)}.home .srch svg{flex:none;color:var(--mute)}
 .drow[hidden]{display:none}
 .home .wb{gap:18px;padding-top:16px}
-.hmipar{display:flex;align-items:center;gap:10px;width:100%;max-width:640px;margin:10px auto 0;min-height:48px;padding:6px 14px;border-radius:14px;border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;font:inherit;text-align:left;cursor:pointer}
-.hmipar svg{flex:none;color:#2bd47d}.hmipar span{display:grid}.hmipar b{font:700 16px Figtree,system-ui,sans-serif}.hmipar small{font-size:13px;opacity:.8}
-.hmipar[hidden]{display:none}
+.hcerca{display:flex;align-items:center;gap:6px;margin:10px auto 0;min-height:44px;padding:0 4px;border:0;background:none;color:#fff;font:700 15px Figtree,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.hcerca svg{flex:none;color:#2bd47d}.hcerca[hidden]{display:none}
+.lst>.hrow>span.hi.stop,.hi.stop{background:light-dark(#e6f7ee,#173a28);color:light-dark(#11804a,#2bd47d)}
 .hrow{min-height:60px}.hrow>.ht{flex:1;min-width:0}.hrow>svg{flex:none;color:var(--mute)}
 .lst>.hrow>span.hi,.hi{flex:none;width:36px;height:36px;border-radius:18px;display:grid;place-items:center;background:var(--bg);color:var(--mute)}.hi.home{background:var(--soft);color:var(--redtx)}
 .hadd{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:0 14px;border:1.5px dashed light-dark(#c9c9d1,#44444c);border-radius:16px;background:transparent;color:var(--ink);font:inherit;text-align:left}
@@ -587,7 +586,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
     <p class="hwhere" id="hwhere" aria-live="polite"></p>
     <h1 class="hq" id="hq-t" tabindex="-1">¿A dónde vas?</h1>
     <label class="srch"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="hq" type="search" autocomplete="off" enterkeyhint="search" aria-label="A dónde vas" placeholder="Calle, sitio, parada o línea…"></label><p id="hcount" class="vh" aria-live="polite"></p>
-    <button class="hmipar" id="hmipar" data-h="parada"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22V10"/><rect x="6" y="2" width="12" height="9" rx="2"/></svg><span><b>Mi parada</b><small>Sin destino: tu parada y tu línea, con sus horas</small></span></button>
+    <button class="hcerca" id="hmipar" data-h="parada"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22V10"/><rect x="6" y="2" width="12" height="9" rx="2"/></svg><span>Paradas cerca de ti</span></button>
   </header>
   <div class="wb" id="hbody"></div>
 </div>
@@ -2777,7 +2776,6 @@ function hRender() {
   const q = $('hq');
   q.placeholder = H.parada ? 'Número, nombre, calle o barrio…' : H.casa ? 'Calle y número…' : H.pick ? 'Tu calle, una parada…' : 'Calle, sitio, parada o línea…';
   q.setAttribute('aria-label', H.parada ? 'Tu parada: número, nombre, calle o barrio' : H.casa ? 'Dirección del sitio' : H.pick ? 'Desde dónde sales' : 'A dónde vas');
-  $('hmipar').hidden = H.parada || H.pick || H.casa;
   $('hclose').hidden = !(cfg.temp || store.trips.length);
   hBody();
 }
@@ -2887,10 +2885,19 @@ function hParadaHtml() {
   $('hcount').textContent = seen.size ? seen.size + (seen.size === 1 ? ' parada' : ' paradas') : '';
   return h;
 }
+// «Grela», «Ronda de Outeiro»: si ninguna parada se llama así, las de cerca del primer sitio, para ir directo a sus buses.
+function hCercaDe() {
+  if (H.pick || H.res.some((r) => r.tipo === 'parada')) return '';
+  const r = H.res.find((x) => x.pos && x.tipo !== 'parada'); if (!r) return '';
+  const ps = LIB.P.paradasCerca(r.pos, 500).slice(0, 3); if (!ps.length) return '';
+  return '<div class="lab">Paradas cerca de ' + esc(r.nombre) + '</div><div class="lst">' + ps.map((p) => hParadaRow(Object.assign({}, p, { metros: null }), null).replace('<span class="ht">', '<span class="hi stop"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22V10"/><rect x="6" y="2" width="12" height="9" rx="2"/></svg></span><span class="ht">')).join('') + '</div>';
+}
 function hBody() {
   const box = $('hbody'), o = origin();
   if (H.wait && H.pend) { box.innerHTML = '<div class="here">' + ICON_PIN + '<span><b>Buscando tu ubicación para ir a ' + esc(H.pend.nombre) + '…</b><small>En cuanto te encontremos, seguimos solos</small></span></div><button class="bigbtn" data-h="otro">Salgo de otro sitio</button>'; return; }
   if (H.busy) { box.innerHTML = '<div class="here">' + ICON_PIN + '<span><b>Buscando cómo llegar a ' + esc(H.busy) + '…</b><small>Paradas y buses desde ' + esc(o && o.nombre !== 'Aquí' ? o.nombre : 'donde estás') + '</small></span></div>'; return; }
+  // Un solo buscador (Yomer, 1 dic): sin «Mi parada» aparte. Si no tienes paradas guardadas, «Paradas cerca de ti».
+  $('hmipar').hidden = H.parada || H.pick || H.casa || !!store.paradas.length || !!H.q.trim();
   if (H.parada) { box.innerHTML = hParadaHtml(); return; }
   let h = '';
   if (H.msg) h += '<div class="wcard"><b>' + esc(H.msg.t) + '</b>' + (H.msg.s ? '<p class="note">' + esc(H.msg.s) + '</p>' : '') + (H.msg.anyway ? '<button class="bigbtn" data-h="anyway">Ver los buses igualmente</button>' : '') + '</div>';
@@ -2911,9 +2918,9 @@ function hBody() {
       // Una parada: tocarla abre sus buses (ronda 3, P5: tocar el nombre llevaba a «Aquí → la parada», y Xosé
       // ya estaba en ella); «Cómo llegar» es ir hasta ella.
       if (r.tipo !== 'parada' || r.id == null || H.pick) return row;
-      return '<div class="hrow2"><button class="hrow" data-pb="' + esc(r.id) + '" aria-label="Ver buses de ' + esc(r.nombre) + '"><span class="ht"><b>' + esc(r.nombre) + '</b><small>' + esc(tipoTxt(r)) + ' · ver buses</small></span></button>' +
+      return '<div class="hrow2"><button class="hrow" data-pb="' + esc(r.id) + '" aria-label="Parada ' + esc(r.nombre) + ': ver buses"><span class="hi stop"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22V10"/><rect x="6" y="2" width="12" height="9" rx="2"/></svg></span><span class="ht"><b>' + esc(r.nombre) + '</b><small>' + esc(tipoTxt(r)) + '</small></span>' + chipsOf(LIB.P.lineasDe(String(r.id))) + '</button>' +
         '<button class="pbb" data-k="' + i + '" aria-label="Cómo llegar a ' + esc(r.nombre) + '">Cómo llegar</button></div>';
-    }).join('') + '</div>' + (H.searching ? '<p class="note">Buscando más…</p>' : '');
+    }).join('') + '</div>' + hCercaDe() + (H.searching ? '<p class="note">Buscando más…</p>' : '');
     else if (H.searching || (!ls.length && !paga)) h += '<p class="note">' + (H.searching ? 'Buscando…' : 'Sin resultados. Prueba con el nombre de la calle o de un sitio conocido.') + '</p>';
     const n = (LIB ? H.res.length : 0) + ls.length + (paga ? 1 : 0);
     if (!H.searching && LIB) $('hcount').textContent = n ? n + (n === 1 ? ' resultado' : ' resultados') : 'Sin resultados';
