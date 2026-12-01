@@ -644,7 +644,9 @@ async function tryFetch(url, ms) {
   finally { clearTimeout(t); }
 }
 async function getJSON(direct, viaProxy) {
-  if (PROXY && viaProxy) { try { return await tryFetch(PROXY.replace(/\/$/, "") + viaProxy, 6000); } catch (e) {} }
+  // 10 s: el Worker espera 1,1 s entre consultas a iTranvías y su proxy puede tardar hasta 8 s; con 6 s se cortaba
+  // una respuesta buena y se caía a los proxies públicos, que iTranvías suele bloquear («Sin datos de iTranvías»).
+  if (PROXY && viaProxy) { try { return await tryFetch(PROXY.replace(/\/$/, "") + viaProxy, 10000); } catch (e) {} }
   const known = ROUTES.find((r) => r.k === best);
   if (known) { try { return await tryFetch(known.f(direct), 5000); } catch (e) {} }
   const others = ROUTES.filter((r) => r !== known);
@@ -1411,7 +1413,16 @@ async function loadStop(id) {
   try { data[id] = await getStop(id); return true; }
   catch (e) { data[id] = Object.assign({ at: Date.now(), lineas: [] }, data[id], { err: true }); return false; }
 }
+// Tapada la lista (Mis paradas, el panel de una parada o «¿A dónde vas?»), no se piden sus paradas:
+// iTranvías admite 4 consultas/min por IP y el panel se quedaba sin cupo (1 dic, tablet: «Sin datos de
+// iTranvías» y luego horario programado en amarillo). Al destaparla se pide lo que esté viejo.
+const tapada = () => { try { return !$('home').hidden || !!PB || !!W; } catch (e) { return false; } }; // PB/W se declaran más abajo
+function refreshSiViejo() {
+  if (busy || tapada()) return;
+  if (cfg[tab].some((x) => !data[x.id] || Date.now() - data[x.id].at > 25000)) refresh();
+}
 async function refresh() {
+  if (tapada()) return;
   if (busy) { again = true; return; }
   busy = true;
   const ids = [];
@@ -2181,6 +2192,7 @@ $('lnlist').onclick = (e) => { const b = e.target.closest('[data-lp]'); if (!b |
 function closePanel() {
   if (!PB) return;
   const f = PB.from, back = PB.back; clearInterval(PB.timer); PB = null; $('pbsheet').hidden = true;
+  refreshSiViejo();
   if (back && LN) LN = null; // la línea quedó escondida debajo: se cierra con ella
   if (f && document.contains(f)) f.focus();
 }
@@ -2305,7 +2317,7 @@ function wLoadLibs() {
   ensureLibs().then((l) => { if (W !== w) return; W.lib = l; if (W.libErr) W.err = ''; W.libErr = false; if (W.step === 3) wCompute(); wRender(); })
     .catch(() => { if (W !== w) return; W.libErr = true; W.err = 'No se pudieron cargar las paradas. Comprueba la conexión y vuelve a intentarlo.'; wRender(); });
 }
-function closeWizard() { if (W && W.map) W.map.destruir(); W = null; $('wiz').hidden = true; document.body.style.overflow = ''; }
+function closeWizard() { if (W && W.map) W.map.destruir(); W = null; $('wiz').hidden = true; document.body.style.overflow = ''; refreshSiViejo(); }
 function toast(t, act) {
   // Ronda 3 (P10, a11y): el aviso no se anunciaba porque se escribía y se mostraba a la vez estando «hidden».
   // Ahora #toast siempre está en el árbol de accesibilidad (oculto con .off) y el texto llega en el tick siguiente.
@@ -2759,6 +2771,7 @@ function closeHome() {
   $('home').hidden = true; document.body.style.overflow = ''; FONDO().forEach((e) => { e.inert = false; });
   // Ronda 3 (P10): con Escape o «Cerrar», el foco se perdía; vuelve a lo que abrió el diálogo («Otro destino…»).
   const f = H.from; H.from = null;
+  if (was) setTimeout(refreshSiViejo, 0);
   if (was && f && document.contains(f) && !focoRes) setTimeout(() => { if ($('home').hidden && (document.activeElement === document.body || !document.activeElement)) f.focus({ preventScroll: true }); }, 0);
 }
 function hRender() {
