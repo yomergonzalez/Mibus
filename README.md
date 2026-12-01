@@ -1,11 +1,31 @@
-# Mi bus · A Coruña
+# Mi bus · A Coruña (corunauta)
 
-Web-app ligera para ver en tiempo real cuándo llegan los buses urbanos de A Coruña a tus paradas, con dos trayectos (ir al trabajo / volver a casa). Datos en vivo de iTranvías (Compañía de Tranvías de A Coruña).
+Web-app ligera para ver en tiempo real cuándo llegan los buses urbanos de A Coruña. Dices a dónde vas y te da la parada, el bus, cuándo salir y dónde bajarte. Datos en vivo de iTranvías (Compañía de Tranvías de A Coruña) y horario programado del GTFS cuando no hay tiempo real.
 
-- `index.html`: la app (GitHub Pages). Consulta iTranvías directamente desde el navegador.
-- `cloudflare/worker.js`: alternativa con proxy en Cloudflare Workers, por si iTranvías bloquea las peticiones del navegador (CORS). Pon su URL en `const PROXY` dentro de `index.html`.
+- `index.html`: la app (GitHub Pages, sin build). `planner.js`, `buscador.js`, `mapa.js` e `i18n.js` se cargan desde ella.
+- `cloudflare/worker.js`: proxy a iTranvías (CORS y caché), servidor MCP y skill de Alexa. Su URL va en `const PROXY` de `index.html`; si falla, la app prueba proxies públicos.
+- `gtfs/`: horario programado por parada, generado por `tools/gtfs_build.py`.
 
-Las paradas se editan desde la propia app (se guardan en el navegador).
+Todo lo del usuario se guarda en su navegador (`localStorage`, clave `mibus-trips-v1`); no hay cuentas ni servidor con datos personales.
+
+## Cómo funciona la app
+
+- **Inicio («¿A dónde vas?»).** Buscador de calles, sitios, paradas y líneas; destinos guardados (Casa, Trabajo…), sugeridos y recientes. Desde dónde sales: tu ubicación o un sitio elegido (se recuerda 30 min).
+- **Resultado de una ruta.** Tarjeta grande con el próximo bus al que llegas, «Sal en X min», dónde bajas, los siguientes y, debajo, las paradas cercanas con sus líneas. Con transbordo, las dos opciones (bus + bus o andando + bus). «¿Otro día u hora?» planifica con el GTFS.
+- **Guardar una parada (Mis paradas).** Una sola acción: «Guardar esta parada» en la tarjeta grande (o la estrella de cada parada) la guarda con su línea. También desde «Mi parada» en el inicio, sin destino: buscas la parada, eliges la línea y guardas. Una parada guardada:
+  - sale en el inicio, en Mis paradas, como «toca para ver» (sus horas se ven al tocarla, en el panel de la parada; al abrir el inicio no se consulta iTranvías);
+  - va la primera («Próximo en tu parada guardada») en cualquier trayecto que pase por ella.
+  Antes existía «fijar parada» aparte; lo fijado (`store.fijas`, `trip.pin`) se pasa a Mis paradas una vez al abrir la app.
+- **Volver a la app más tarde.** Si pasó más de 1 h o es otro día, empieza de cero en «¿A dónde vas?» (no se queda la ruta de ayer). Lo guardado no se toca.
+- **Búho (BUH).** Solo de madrugada en sábados, domingos y festivos; la hoja de la línea, el panel de la parada y el planificador lo avisan. Un test comprueba que el GTFS lo sigue diciendo.
+- **Idiomas.** Español e inglés (`i18n.js` traduce lo pintado; botón ES · EN). Cada texto nuevo en español necesita su entrada en `i18n.js`. Los nombres de paradas y calles no se traducen.
+
+## Tests
+
+```
+node --test test/*.test.js
+python3 -m unittest discover -s test -p 'test_*.py'
+```
 
 ## Estadísticas de uso
 
@@ -19,13 +39,24 @@ Las paradas se editan desde la propia app (se guardan en el navegador).
 - responder "según horario" cuando iTranvías no responde y no hay un dato reciente;
 - tener un catálogo de líneas y paradas de respaldo.
 
-Los IDs de parada y línea son los mismos que en iTranvías. El GTFS actual llega hasta el 31/12/2026. Para actualizarlo, descarga el zip nuevo y ejecuta:
+Los IDs de parada y línea son los mismos que en iTranvías. El GTFS actual llega hasta el 31/12/2026.
+
+**Se actualiza solo.** El workflow `.github/workflows/gtfs.yml` corre cada lunes (y a mano desde Actions → «Generar datos GTFS» → Run workflow): descarga el GTFS, regenera `gtfs/`, pasa los tests y hace commit. Si los datos caducan en menos de 21 días, el run falla para que llegue el aviso.
+
+- Fuente: el NAP (`nap.transportes.gob.es`, fichero 1574) si existe el secret de GitHub `NAP_API_KEY` (la API key de tu cuenta del NAP, en Settings → Secrets and variables → Actions). Sin él, o si falla, usa la copia de Mobility Database.
+
+A mano:
 
 ```
 python3 tools/gtfs_build.py RUTA/AL/GTFS.zip
 ```
 
 Haz commit de `gtfs/` y súbelo a `main`.
+
+## Despliegue
+
+- **App:** GitHub Pages desde `main` (dominio en `CNAME`).
+- **Worker:** `.github/workflows/deploy-worker.yml` lo despliega al hacer push a `main` con cambios en `cloudflare/`. Necesita los secrets de GitHub `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID`.
 
 ## Servidor MCP (Alexa+ y otros asistentes)
 
