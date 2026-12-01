@@ -299,6 +299,9 @@ main{max-width:640px;margin:0 auto;padding:10px 10px 14px;display:grid;gap:10px}
 :root{--clk:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E");--pin:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2'%3E%3Cpath d='M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0'/%3E%3Ccircle cx='12' cy='10' r='3'/%3E%3C/svg%3E")}
 .pinb{flex:none;width:44px;height:44px;margin:-10px -10px -10px -2px;border:0;border-radius:12px;background:transparent;color:var(--mute);display:grid;place-items:center}
 .pinb[aria-pressed=true]{color:var(--redtx)}.pinb[aria-pressed=true] svg{fill:currentColor}
+.savb{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 12px;border:1.5px solid var(--line);border-radius:14px;background:transparent;color:var(--ink);font:inherit;text-align:left;width:100%;cursor:pointer}
+.savb svg{flex:none;width:22px;height:22px;color:var(--redtx)}.savb[aria-pressed=true]{background:var(--soft);border-color:transparent}.savb[aria-pressed=true] svg{fill:currentColor}
+.savb b{display:block;font-size:15px;font-weight:800}.savb small{display:block;font-size:13px;color:var(--mute)}
 .stop.pinned{box-shadow:0 0 0 2px var(--red)}
 /* «Ver parada»: la parada se toca (tarjeta grande y cabecera de cada parada) y abre la hoja con el mapa */
 .stpb{display:flex;align-items:center;gap:10px;min-height:48px;margin:-4px -6px;padding:4px 6px;border:0;border-radius:12px;background:transparent;color:var(--ink);font:inherit;text-align:left;width:calc(100% + 12px)}
@@ -894,7 +897,7 @@ const ICON = {
   pin: '<svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>',
   walk: '<svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4" r="2"/><path d="m9 20 3-6 3 3v4"/><path d="m6 12 3-4 4 1 3 3h3"/></svg>',
   nav: '<svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>',
-  pinb: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>',
+  star: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="m12 2.8 2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z"/></svg>',
   arrow: '<svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
   go: '<svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-8-8 18-2-8z"/></svg>',
   flag: '<svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 22V4M5 4h11l-2 4 2 4H5"/></svg>',
@@ -1104,13 +1107,32 @@ function porQue(list, first) {
   const n1 = lineInfo(first.linea).n, n2 = lineInfo(alt.linea).n;
   return '<p class="porque">Elegimos el ' + esc(n1) + ': llegas antes (' + hhmm(t1) + '). El ' + esc(n2) + ' llegaría a las ' + hhmm(ta) + '.</p>';
 }
-// La parada fijada de este trayecto y sentido: la que fijaste aquí (o quitaste: null), si no la que fijaste
-// en otro trayecto (store.fijas) o tienes en Mis paradas. Solo si es una de sus paradas.
+// La parada fijada de este trayecto y sentido: la primera de Mis paradas que sea una de sus paradas.
+// Yomer (1 dic): «fijar» y «Mi parada» eran dos cosas para lo mismo. Ahora solo hay guardar: la parada guardada
+// sale en el inicio (Mis paradas) y va la primera en cualquier trayecto que pase por ella.
 function pinDe(stops) {
-  const has = (id) => id != null && stops.some((s) => Number(s.id) === Number(id));
-  if (cfg.pin && tab in cfg.pin) return has(cfg.pin[tab]) ? Number(cfg.pin[tab]) : null;
-  for (const id of (store.fijas || []).concat(store.paradas.map((x) => x.id))) if (has(id)) return Number(id);
+  for (const x of store.paradas) if (stops.some((s) => Number(s.id) === Number(x.id))) return Number(x.id);
   return null;
+}
+// Guardar o quitar una parada desde los resultados (tarjeta grande o cabecera de parada), con su línea.
+const guardada = (id) => Array.isArray(store.paradas) && store.paradas.some((x) => String(x.id) === String(id));
+function guardarBtn(id, linea) {
+  const on = guardada(id), li = linea != null ? lineInfo(Number(linea)) : null;
+  return '<button class="savb" data-save="' + esc(id) + '"' + (linea != null ? ' data-sl="' + esc(linea) + '"' : '') + ' aria-pressed="' + on + '">' + ICON.star +
+    '<span><b>' + (on ? 'Parada guardada' : 'Guardar esta parada') + '</b><small>' + (on ? 'Sale en el inicio · toca para quitarla' : 'La verás en el inicio' + (li ? ' con el ' + esc(li.n) : '') + ' y la primera en tus trayectos') + '</small></span></button>';
+}
+function toggleParada(id, linea) {
+  id = String(id);
+  const i = store.paradas.findIndex((x) => String(x.id) === id);
+  if (i >= 0) {
+    const x = store.paradas.splice(i, 1)[0]; save();
+    toast('Quitada de Mis paradas', { label: 'Deshacer', fn: () => { if (!guardada(id)) store.paradas.splice(Math.min(i, store.paradas.length), 0, x); save(); render(); } });
+    return;
+  }
+  const l = linea != null && linea !== '' ? Number(linea) : null;
+  store.paradas = [{ id: id, nombre: stopName(id), linea: l }].concat(store.paradas).slice(0, 8);
+  save();
+  toast(l != null ? 'Guardada con la línea ' + lineInfo(l).n + '. La verás en el inicio' : 'Guardada. La verás en el inicio');
 }
 function renderList(stops) {
   const viaS = stops.find((s) => s.via);
@@ -1163,11 +1185,11 @@ function renderList(stops) {
   let hero = viaS ? viaHero(viaS) : '';
   if (first && !hero) {
     const li = lineInfo(first.linea);
-    hero = '<section class="hero"><div class="htop"><h2 class="lbl" tabindex="-1">' + (fromPin ? 'Próximo en tu parada fijada' : hereOn && !first.miss ? 'Próximo al que llegas' : 'Próximo bus') + '</h2>' + badge(first) + '</div>' +
+    hero = '<section class="hero"><div class="htop"><h2 class="lbl" tabindex="-1">' + (fromPin ? 'Próximo en tu parada guardada' : hereOn && !first.miss ? 'Próximo al que llegas' : 'Próximo bus') + '</h2>' + badge(first) + '</div>' +
       '<div class="hm"><div class="chip" style="background:' + li.c + '">' + esc(li.n) + '</div>' +
       '<div class="when"><small>Pasa a las</small><b class="big">' + hhmm(first.at) + '</b></div>' +
       (first.left <= 1 && !first.prog ? '<span class="in now">Llegando</span>' : '<span class="in">en ' + first.left + ' min</span>') + '</div>' +
-      stopBtn(first.stop) + rideRow(first) + (atPin[0] ? '' : porQue(favs.filter((b) => !b.miss), first)) +
+      stopBtn(first.stop) + rideRow(first) + guardarBtn(first.stop, fromPin && lPin != null ? lPin : first.linea) + (atPin[0] ? '' : porQue(favs.filter((b) => !b.miss), first)) +
       (gone ? '<div class="then"><span>' + (gone.left <= 3 ? 'Está llegando, no te da tiempo:' : 'Antes pasa uno, no te da tiempo:') + '</span>' + tchip(gone) + '</div>' : '') +
       (then.length ? '<div class="then"><span>Luego</span>' + then.map(tchip).join('') + '</div>' : '') +
       (sigVivo ? '<div class="vnote">Según horario, sin confirmar. El siguiente en vivo: ' + hhmm(sigVivo.at) + '</div>' : '') + leaveBox(first) +
@@ -1199,7 +1221,7 @@ function renderList(stops) {
     }).join('');
     const on = g.s.id === pinned;
     return '<section class="stop' + (on ? ' pinned' : '') + '"><h3><button class="stopb" data-map="' + g.s.id + '" aria-haspopup="dialog" aria-label="Ver ' + esc(stopName(g.s.id)) + ' en el mapa">' + ICON.pin + '<span class="nm">' + esc(shortName(g.s.id)) + '</span>' + ICON_CHEVR + '</button>' + goShort(g.lead && g.lead.fav ? g.lead : null) +
-      (stops.length > 1 ? '<button class="pinb" data-pin="' + g.s.id + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Dejar de fijar ' : 'Fijar arriba ') + esc(stopName(g.s.id)) + '">' + ICON.pinb + '</button>' : '') + '</h3>' + body + '</section>';
+      (stops.length > 1 ? '<button class="pinb" data-save="' + g.s.id + '"' + (g.lead ? ' data-sl="' + esc(g.lead.linea) + '"' : '') + ' aria-pressed="' + guardada(g.s.id) + '" aria-label="' + (guardada(g.s.id) ? 'Quitar de Mis paradas ' : 'Guardar en Mis paradas ') + esc(stopName(g.s.id)) + '">' + ICON.star + '</button>' : '') + '</h3>' + body + '</section>';
   };
   const missed = favs.filter((b) => b.miss && !shown.has(b));
   let missHtml = '';
@@ -1472,16 +1494,10 @@ $('list').onclick = (e) => {
   }
   if (b.dataset.a === 'mg') { openMg(b); return; }
   if (b.dataset.via) { viaPick[cfg.id + tab] = { v: b.dataset.via, t: Date.now() }; render(); const again = $('list').querySelector('[data-via="' + b.dataset.via + '"]'); if (again) again.focus(); return; }
-  if (b.dataset.pin) {
-    const id = Number(b.dataset.pin), era = pinDe(cfg[tab]) === id;
-    cfg.pin = cfg.pin || {};
-    cfg.pin[tab] = era ? null : id;
-    // Se recuerda para los demás trayectos y las búsquedas nuevas (no solo este destino).
-    store.fijas = (store.fijas || []).filter((x) => x !== id);
-    if (!era) store.fijas.unshift(id);
-    store.fijas = store.fijas.slice(0, 6);
-    save(); render();
-    const again = $('list').querySelector('[data-pin="' + id + '"]'); if (again) again.focus();
+  if (b.dataset.save) {
+    const id = b.dataset.save, hero = b.classList.contains('savb');
+    toggleParada(id, b.dataset.sl); render();
+    const again = $('list').querySelector((hero ? '.savb' : '.pinb') + '[data-save="' + id + '"]'); if (again) again.focus();
     return;
   }
   if (b.dataset.f != null) { filt = b.dataset.f ? Number(b.dataset.f) : null; manualFilt = true; render(); return; }
@@ -1939,6 +1955,26 @@ const PAGO_RE = /\b(billetes?|pagar|pago|precio|tarifas?|cuesta|millennium|bono|
 // «Ver parada». Una consulta a iTranvías cada 30 s mientras está abierto, como la pantalla principal.
 let PB = null;
 if (!Array.isArray(store.paradas)) store.paradas = [];
+// Antes (#92) se podía «fijar» una parada aparte de guardarla: lo fijado pasa a Mis paradas, con su línea si el
+// trayecto solo usaba una allí. Una sola vez; después ya no existen store.fijas ni trip.pin.
+(function migrarFijas() {
+  const ids = [], lin = {};
+  for (const t of store.trips) {
+    for (const d of ['ida', 'vuelta']) {
+      const id = t.pin && t.pin[d];
+      if (id == null) continue;
+      ids.push(String(id));
+      const s = (t[d] || []).find((x) => String(x.id) === String(id));
+      if (s && s.lines && s.lines.length === 1 && lin[id] == null) lin[id] = Number(s.lines[0]);
+    }
+  }
+  for (const id of store.fijas || []) ids.push(String(id));
+  if (!ids.length && !store.fijas && !store.trips.some((t) => t.pin)) return;
+  for (const id of ids) if (!store.paradas.some((x) => String(x.id) === id)) store.paradas.push({ id: id, nombre: stopName(id), linea: lin[id] != null ? lin[id] : null });
+  store.paradas = store.paradas.slice(0, 8);
+  delete store.fijas; for (const t of store.trips) delete t.pin;
+  save();
+})();
 const pbName = (id) => (LIB && LIB.meta.stops[id]) || stopName(id);
 const pbSaved = (id) => store.paradas.some((x) => String(x.id) === String(id));
 function openPanel(id, o) {
@@ -2115,17 +2151,17 @@ $('pbsave').onclick = () => {
     if (PB.linea == null && ls.length === 1) PB.linea = ls[0];
     store.paradas = [{ id: id, nombre: pbName(id), linea: PB.linea }].concat(store.paradas.filter((x) => String(x.id) !== id)).slice(0, 8);
   }
-  // Desde «Mi parada»: guardada, de vuelta al inicio, donde ya sale con sus horas.
+  // Desde «Mi parada»: guardada, de vuelta al inicio, donde sale arriba; tocándola ves sus horas.
   if (PB.mia && pbSaved(id)) {
     const lin = PB.linea; save(); mpNueva = id; closePanel();
     H.parada = false; H.q = ''; H.res = []; $('hq').value = ''; hRender(); $('home').scrollTop = 0; mpLoad();
     const n = $('hbody').querySelector('[data-pb="' + id + '"]'); if (n) n.focus({ preventScroll: true });
-    toast(lin != null ? 'Guardada con la línea ' + lineInfo(lin).n + '. Aquí verás cuándo pasa' : 'Guardada. Aquí verás cuándo pasa');
+    toast(lin != null ? 'Guardada con la línea ' + lineInfo(lin).n + '. Tócala para ver cuándo pasa' : 'Guardada. Tócala para ver cuándo pasa');
     return;
   }
   save(); pbRender();
   if (!$('home').hidden) hBody();
-  toast(pbSaved(id) ? (PB.linea != null ? 'Guardada con la línea ' + lineInfo(PB.linea).n + ', fijada en tus trayectos' : 'Guardada en Mis paradas. Toca el número de tu línea para guardarla también') : 'Quitada de Mis paradas');
+  toast(pbSaved(id) ? (PB.linea != null ? 'Guardada con la línea ' + lineInfo(PB.linea).n + ', la primera en tus trayectos' : 'Guardada en Mis paradas. Toca el número de tu línea para guardarla también') : 'Quitada de Mis paradas');
 };
 $('stall').onclick = () => { const id = ST && ST.id; if (id == null) return; closeStop(); openPanel(id); };
 function planLabel() { margenLabel(); $('pl').textContent = tab === 'ida' ? 'Quiero llegar a las' : 'Quiero salir a las'; try { const v = localStorage.getItem('mibus-plan-' + tab); $('pt').value = v || (tab === 'ida' ? '10:00' : '22:00'); } catch (e) {} $('pr').innerHTML = ''; }
@@ -2684,8 +2720,9 @@ function hRender() {
 // ---------- Mis paradas de un vistazo (ronda 2, n.º 12) ----------
 // «Si la tarjeta guardada dijera "5 · 7 min" en la pantalla de inicio, dejaría la app oficial.» Horas en la
 // fila para las MP_VIVAS primeras (las más cercanas si sabemos dónde estás); el resto, «toca para ver».
+// Yomer (1 dic): mejor todas en «toca para ver» (más limpio y sin gastar cupo al abrir): MP_VIVAS = 0.
 // Cupo de iTranvías: como mucho una consulta por parada cada MP_CADA, y el Worker además cachea 60 s.
-const MP_VIVAS = 2, MP_CADA = 60000;
+const MP_VIVAS = 0, MP_CADA = 60000;
 let mpEdit = false, mpUndo = null, mpNueva = null; // mpNueva: la que acabas de guardar con «Mi parada», arriba y con horas
 const mpAt = {};
 function mpOrden() {
@@ -3027,7 +3064,6 @@ $('svok').onclick = () => {
   const T = cfg; if (!T.temp) { closeSave(); return; }
   const o = T.origen;
   const t = { id: 't' + Date.now().toString(36), origen: { nombre: o.nombre !== 'Aquí' ? o.nombre : (o.cerca || 'Mi ubicación'), pos: o.pos }, destino: Object.assign({ nombre: n, pos: T.destino.pos }, norm(n) !== norm(T.destino.nombre) ? { lugar: T.destino.nombre } : {}), ida: T.ida, vuelta: T.vuelta };
-  if (T.pin) t.pin = T.pin;
   store.trips.push(t); SV = null; $('svsheet').hidden = true;
   setTrip(t.id, tab);
   toast('Guardado en tus destinos');
