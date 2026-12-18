@@ -59,7 +59,11 @@ test('lejos del final del feed no se inventa horario', async () => {
 // Ronda 3 (P1): el GTFS trae en las cabeceras la llegada y la salida a 1 min (UDC en Pza. de Pontevedra,
 // 18:15 y 18:16). Es un solo bus: el horario no debe dar dos.
 test('sin parejas de horario a 1–2 min de la misma línea', async () => {
-  now = RD.UTC(2026, 10, 30, 17, 0); // lunes 30 nov, 18:00 en Madrid
+  // Primer lunes desde el inicio del feed («desde»), 18:00 en Madrid: así el test sigue valiendo
+  // cuando el workflow regenera gtfs/ con un feed nuevo.
+  let d = RD.UTC(+IDX.desde.slice(0, 4), +IDX.desde.slice(4, 6) - 1, +IDX.desde.slice(6, 8));
+  while (new RD(d).getUTCDay() !== 1) d += 864e5;
+  now = d + 17 * 36e5;
   const w = (await import(path.join(REPO, 'cloudflare/worker.js') + '?v=' + n++)).default;
   const j = await (await w.fetch(new Request('https://x/api/stop?id=398'), {}, { waitUntil() {} })).json();
   const udc = j.lineas.find((l) => l.linea === 2450);
