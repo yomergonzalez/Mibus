@@ -54,6 +54,24 @@ async function handle(req, env, ctx) {
       return json({ zona: 'UTC', limites, dias: await usoHistorial(env, dias) });
     }
 
+    // Toques anónimos de la web (uso.js): { evento: veces }. Se suman a un total por día y nada más.
+    if (url.pathname === '/api/uso') {
+      if (req.method !== 'POST') return new Response('Not found', { status: 404 });
+      const n = usoWeb(await req.text().catch(() => ''), req.headers.get('origin'));
+      if (n && env && env.DB && ctx) ctx.waitUntil(usoSuma(env, n));
+      return new Response(null, { status: 204, headers: { 'access-control-allow-origin': '*' } });
+    }
+
+    // Lo mismo, para leerlo (privado): /debug/clics?dias=30 → { total: { evento: n }, dias: [{ fecha, evento: n }] }.
+    // El total trae todos los eventos, también los que están a 0: es la lista de lo que nadie pulsa.
+    if (url.pathname === '/debug/clics') {
+      const key = req.headers.get('x-debug-key');
+      if (!env || !env.DEBUG_KEY || !key || !safeEqual(key, env.DEBUG_KEY)) return new Response('Not found', { status: 404 });
+      if (!env.DB) return json({ error: 'sin D1' }, 503);
+      const dias = Math.min(Math.max(parseInt(url.searchParams.get('dias'), 10) || 30, 1), 400);
+      return json({ zona: 'Europe/Madrid', ...(await usoClics(env, dias)) });
+    }
+
     if (url.pathname === '/api/stop') {
       const id = parseInt(url.searchParams.get('id'), 10);
       if (!id || id < 1 || id > 99999) return json({ error: 'parada inválida' }, 400);
@@ -162,7 +180,7 @@ async function handle(req, env, ctx) {
 
     // Archivos de la web (asistente, «Añadir parada», «Editar paradas»): el Worker los sirve
     // desde GitHub Pages en su propio dominio, para que la web los pida siempre a su mismo origen.
-    if (/^\/(planner\.js|buscador\.js|mapa\.js|vendor\/leaflet\/leaflet\.(?:js|css)|vendor\/maplibre\/(?:maplibre-gl\.(?:js|css)|leaflet-maplibre-gl\.js)|gtfs\/[a-z0-9_-]+(\/[a-z0-9_-]+)?\.json)$/i.test(url.pathname)) return serveStatic(url.pathname.slice(1));
+    if (/^\/(planner\.js|buscador\.js|mapa\.js|i18n\.js|uso\.js|vendor\/leaflet\/leaflet\.(?:js|css)|vendor\/maplibre\/(?:maplibre-gl\.(?:js|css)|leaflet-maplibre-gl\.js)|gtfs\/[a-z0-9_-]+(\/[a-z0-9_-]+)?\.json)$/i.test(url.pathname)) return serveStatic(url.pathname.slice(1));
     // Logo: iconos de la app y la imagen para compartir (og.png).
     if (/^\/(og|favicon-32|apple-touch-icon|icon-192|icon-512|icon-maskable-512)\.png$/.test(url.pathname)) return serveStatic(url.pathname.slice(1));
 
@@ -2180,6 +2198,64 @@ async function usoHistorial(env, dias) {
     out.push({ fecha: new Date(d * 86400e3).toISOString().slice(0, 10), consultas: x.budget || 0, e429: x.u429 || 0, sin_cupo: x.usincupo || 0 });
   }
   return out;
+}
+
+// ---------- Qué botones se usan (uso.js) ----------
+// Tabla uso_web: un total por día y evento. Sin IP, navegador, hora, parada ni identificador: con pocos usuarios,
+// una hora o una parada ya contaría la rutina de alguien. Solo entran los eventos de esta lista (la misma que
+// uso.js), así que nadie puede meter texto propio, y cada total tiene tope para no gastar escrituras de D1.
+var USO_EVENTOS = [
+  'abre_web', 'abre_app', 'abre_enlace_parada', 'busca', 'busca_sin_resultado', 'ruta_ok', 'ruta_mejor_andando',
+  'ruta_sin_bus', 'ruta_sin_origen', 'cabecera_inicio', 'cabecera_idioma', 'cabecera_actualizar', 'compartir_abrir',
+  'compartir_parada', 'compartir_enviar', 'compartir_copiar', 'pago_ver', 'otro_dia_abrir', 'otro_dia_elegir',
+  'otro_dia_modo', 'inicio_cerca', 'inicio_otro_origen', 'inicio_ubicacion', 'inicio_ir_igualmente',
+  'inicio_guardar_sitio', 'inicio_cancelar', 'inicio_cerrar', 'inicio_resultado', 'inicio_guardado',
+  'inicio_reciente', 'inicio_ultimo_origen', 'inicio_sugerido', 'inicio_linea', 'misparadas_editar',
+  'misparadas_o_parada_abrir', 'trayecto_nuevo', 'trayecto_cambiar', 'trayecto_lista', 'trayecto_borrar',
+  'trayecto_ida_vuelta', 'trayecto_guardar_destino', 'trayecto_ubicacion', 'trayecto_margen',
+  'trayecto_margen_elegir', 'trayecto_bajas_en', 'trayecto_ver_parada', 'trayecto_guardar_parada',
+  'trayecto_bus_o_andando', 'trayecto_que_bus_cojo', 'trayecto_instalar',
+  'trayecto_instalar_no', 'editar_abrir', 'editar_recalcular', 'editar_linea', 'editar_quitar', 'editar_anadir',
+  'asistente_guardar', 'parada_guardar', 'parada_mi_linea', 'parada_mapa', 'parada_como_llegar', 'mapa_como_llegar',
+  'mapa_todos_los_buses', 'mapa_centrar', 'linea_abrir', 'linea_sentido', 'linea_parada', 'guardar_confirmar',
+  'guardar_ahora_no'
+];
+var USO_ORIGEN = /^https:\/\/((www\.)?corunauta\.es|yomergonzalez\.github\.io|mibus\.ygmessiah\.workers\.dev)$/;
+var USO_POR_ENVIO = 50, USO_TOPE_DIA = 20000;
+
+function usoWeb(texto, origen) {
+  if (!USO_ORIGEN.test(origen || '') || texto.length > 4000) return null;
+  let d; try { d = JSON.parse(texto); } catch (e) { return null; }
+  if (!d || typeof d !== 'object') return null;
+  const out = USO_EVENTOS.filter((k) => Object.hasOwn(d, k) && Number.isInteger(d[k]) && d[k] > 0)
+    .map((k) => [k, Math.min(d[k], USO_POR_ENVIO)]);
+  return out.length ? out : null;
+}
+
+function usoTabla(env) {
+  return env.DB.prepare('CREATE TABLE IF NOT EXISTS uso_web (dia TEXT NOT NULL, evento TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (dia, evento))');
+}
+
+async function usoSuma(env, eventos) {
+  const dia = madridNow().date;
+  try {
+    await env.DB.batch([usoTabla(env)].concat(eventos.map(([k, n]) => env.DB.prepare(
+      'INSERT INTO uso_web (dia, evento, n) VALUES (?1, ?2, ?3) ON CONFLICT(dia, evento) DO UPDATE SET n = n + excluded.n WHERE n < ?4'
+    ).bind(dia, k, n, USO_TOPE_DIA))));
+  } catch (e) {}
+}
+
+async function usoClics(env, dias) {
+  const desde = new Date(Date.parse(madridNow().date) - (dias - 1) * 86400e3).toISOString().slice(0, 10);
+  const r = await env.DB.batch([usoTabla(env),
+    env.DB.prepare('SELECT dia, evento, n FROM uso_web WHERE dia >= ? ORDER BY dia DESC, n DESC').bind(desde)]);
+  const total = Object.fromEntries(USO_EVENTOS.map((k) => [k, 0])), por = new Map();
+  for (const x of r[1].results || []) {
+    total[x.evento] = (total[x.evento] || 0) + x.n;
+    if (!por.has(x.dia)) por.set(x.dia, { fecha: x.dia });
+    por.get(x.dia)[x.evento] = x.n;
+  }
+  return { total: Object.fromEntries(Object.entries(total).sort((a, b) => b[1] - a[1])), dias: [...por.values()] };
 }
 
 // ---------- Horario programado (GTFS de Tranvías publicado en GitHub Pages) ----------
