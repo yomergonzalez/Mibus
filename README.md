@@ -31,6 +31,12 @@ python3 -m unittest discover -s test -p 'test_*.py'
 
 `index.html` carga [GoatCounter](https://www.goatcounter.com/) (`corunauta.goatcounter.com`): cuenta visitas sin cookies ni datos personales, así que no hace falta banner. No cuenta visitas desde `localhost`. Panel: https://corunauta.goatcounter.com
 
+`uso.js` cuenta además qué botones se pulsan. Al Worker (`POST /api/uso`) solo le llega el nombre del botón y cuántas veces; lo suma en la tabla `uso_web` de D1 (`dia`, `evento`, `n`). No guarda parada, línea, destino, búsqueda, hora, IP ni identificador, así que da totales, no personas ni quién vuelve. «No contar mi uso», en el pie, lo apaga en ese navegador junto con GoatCounter.
+
+- Leerlo: `curl -H 'x-debug-key: <DEBUG_KEY>' 'https://mibus.ygmessiah.workers.dev/debug/clics?dias=30'`. `total` incluye los botones a 0, los que nadie pulsa.
+- O en D1 (`mibus-logs`): `SELECT evento, SUM(n) AS n FROM uso_web GROUP BY evento ORDER BY n DESC`.
+- Un botón nuevo se añade a `EV` en `uso.js` y a `USO_EVENTOS` en `cloudflare/worker.js`.
+
 ## Horario programado (GTFS)
 
 `gtfs/` tiene el horario programado de todas las paradas, sacado del GTFS de Tranvías ("Autobús urbano de la Coruña" en [nap.transportes.gob.es](https://nap.transportes.gob.es)). Se publica con GitHub Pages y no gasta cupo de iTranvías. El Worker lo usa para:

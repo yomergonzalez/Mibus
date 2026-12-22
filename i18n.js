@@ -41,7 +41,7 @@
     'Cuándo pasa tu bus en A Coruña y cuándo tienes que salir.': 'When your bus comes in A Coruña and when you need to leave.',
     'Paradas cerca de ti': 'Stops near you', 'Compartir parada': 'Share stop', 'Tu línea': 'Your line', 'Otras líneas en esta parada': 'Other lines at this stop', 'Quitar de Mis paradas': 'Remove from My stops',
     'Dinos a dónde vas: te damos la parada buena, en el sentido correcto, y cuándo salir para no perder el bus. No hace falta saber tu parada.': 'Tell us where you are going: we give you the right stop, in the right direction, and when to leave so you don’t miss the bus. No need to know your stop.',
-    'Tiempos en vivo de iTranvías (Compañía de Tranvías de A Coruña). Se actualiza cada 30 s. Visitas contadas de forma anónima, sin cookies.': 'Live times from iTranvías (Compañía de Tranvías de A Coruña). Updates every 30 s. Visits counted anonymously, no cookies.',
+    'Tiempos en vivo de iTranvías (Compañía de Tranvías de A Coruña). Se actualiza cada 30 s. Visitas y botones pulsados contados de forma anónima, sin cookies.': 'Live times from iTranvías (Compañía de Tranvías de A Coruña). Updates every 30 s. Visits and button taps are counted anonymously, without cookies.', 'No contar mi uso': 'Don’t count my use', 'Volver a contar mi uso': 'Count my use again',
     // Planificador clásico
     '¿Qué bus cojo?': 'Which bus do I take?', 'Llegar a las': 'Arrive by', 'Salir a las': 'Leave at', 'Quiero llegar a las': 'I want to arrive by', 'Quiero salir a las': 'I want to leave at',
     'Día': 'Day', 'Hoy': 'Today', 'Mañana': 'Tomorrow', 'Pasado': 'Day after', 'Calcular': 'Calculate', 'Cambiar': 'Change', 'Calculando…': 'Calculating…',

@@ -9,6 +9,7 @@
 <link rel="alternate" hreflang="en" href="https://corunauta.es/?lang=en">
 <link rel="alternate" hreflang="x-default" href="https://corunauta.es/">
 <script src="i18n.js"></script>
+<script src="uso.js"></script>
 <meta name="theme-color" content="#0f2a44">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Corunauta">
@@ -400,6 +401,7 @@ body.editing .add{display:grid}
 #hq-t:focus,.hero .lbl:focus{outline:none} /* títulos que reciben el foco por código, no por teclado */
 .hlines{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 4px;scroll-padding-inline:16px;overscroll-behavior-x:contain}.hlines::-webkit-scrollbar{display:none}.hlines .chip{flex:none;min-width:44px;height:36px;font-size:15px;padding:0 8px;border:0;cursor:pointer;font-family:inherit}.about .chip{min-width:44px;height:36px;font-size:14px;padding:0 8px;border:0;cursor:pointer;font-family:inherit}
 footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
+#usono{background:none;border:0;padding:12px 6px;margin:-12px 0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
 :focus-visible{outline:3px solid #ffb400;outline-offset:2px}
 @media (prefers-reduced-motion:no-preference){.min.now{animation:p 1.4s ease-in-out infinite}@keyframes p{50%{opacity:.45}}}
 #splash{position:fixed;inset:0;z-index:9999;background:#0f2a44;overflow:hidden;transition:opacity .35s ease,visibility .35s}
@@ -622,7 +624,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
   <p class="sub">Dinos a dónde vas: te damos la parada buena, en el sentido correcto, y cuándo salir para no perder el bus. No hace falta saber tu parada.</p>
   <h3 class="lab" id="alines-t">Líneas</h3><div class="alines" role="group" aria-labelledby="alines-t"><button type="button" class="chip" data-linea="1" style="background:#982135" aria-label="Línea 1">1</button><button type="button" class="chip" data-linea="1A" style="background:#E46078" aria-label="Línea 1A">1A</button><button type="button" class="chip" data-linea="2" style="background:#FDB515" aria-label="Línea 2">2</button><button type="button" class="chip" data-linea="2A" style="background:#FDCB5A" aria-label="Línea 2A">2A</button><button type="button" class="chip" data-linea="3" style="background:#C0910F" aria-label="Línea 3">3</button><button type="button" class="chip" data-linea="3A" style="background:#D3B255" aria-label="Línea 3A">3A</button><button type="button" class="chip" data-linea="4" style="background:#00B17A" aria-label="Línea 4">4</button><button type="button" class="chip" data-linea="5" style="background:#6792BC" aria-label="Línea 5">5</button><button type="button" class="chip" data-linea="6" style="background:#F96B09" aria-label="Línea 6">6</button><button type="button" class="chip" data-linea="6A" style="background:#FC9751" aria-label="Línea 6A">6A</button><button type="button" class="chip" data-linea="7" style="background:#019FA2" aria-label="Línea 7">7</button><button type="button" class="chip" data-linea="11" style="background:#F94F8E" aria-label="Línea 11">11</button><button type="button" class="chip" data-linea="12" style="background:#019F02" aria-label="Línea 12">12</button><button type="button" class="chip" data-linea="12A" style="background:#4DB94C" aria-label="Línea 12A">12A</button><button type="button" class="chip" data-linea="14" style="background:#025BBF" aria-label="Línea 14">14</button><button type="button" class="chip" data-linea="17" style="background:#A15011" aria-label="Línea 17">17</button><button type="button" class="chip" data-linea="20" style="background:#982135" aria-label="Línea 20">20</button><button type="button" class="chip" data-linea="21" style="background:#355787" aria-label="Línea 21">21</button><button type="button" class="chip" data-linea="22" style="background:#934165" aria-label="Línea 22">22</button><button type="button" class="chip" data-linea="23" style="background:#8E47AD" aria-label="Línea 23">23</button><button type="button" class="chip" data-linea="23A" style="background:#AE7FC5" aria-label="Línea 23A">23A</button><button type="button" class="chip" data-linea="24" style="background:#056E74" aria-label="Línea 24">24</button><button type="button" class="chip" data-linea="BUH" style="background:#35264F" aria-label="Línea BUH">BUH</button><button type="button" class="chip" data-linea="UDC" style="background:#D61D3F" aria-label="Línea UDC">UDC</button></div>
 </section>
-<footer>Tiempos en vivo de iTranvías (Compañía de Tranvías de A Coruña). Se actualiza cada 30 s. Visitas contadas de forma anónima, sin cookies.</footer>
+<footer>Tiempos en vivo de iTranvías (Compañía de Tranvías de A Coruña). Se actualiza cada 30 s. Visitas y botones pulsados contados de forma anónima, sin cookies. <button type="button" id="usono">No contar mi uso</button></footer>
 <script>
 {
 
@@ -636,6 +638,8 @@ const ROUTES = [
   { k: "corsproxy", f: (u) => "https://corsproxy.io/?url=" + encodeURIComponent(u) },
   { k: "direct", f: (u) => u }
 ];
+// Cuenta de uso anónima (uso.js). Si no cargó, no pasa nada.
+function uso(ev) { if (window.USO) window.USO.n(ev); }
 let best = null;
 try { best = localStorage.getItem("mibus-route"); } catch (e) {}
 async function tryFetch(url, ms) {
@@ -2664,7 +2668,7 @@ $('wiz').addEventListener('keydown', (e) => { if (e.key === 'Escape') closeWizar
 // Eliges destino → la app calcula las paradas desde tu ubicación (como el paso 3 del asistente, ya marcadas)
 // y lo abre como destino temporal (cfg.temp, id 'aqui', sin guardar). «Guardar destino» lo pasa a tus destinos.
 // Si eliges un destino guardado y estás en su origen (o en su destino, para la vuelta), se abre ese, con tus paradas.
-let homeCheck = true, hTimer = 0, SV = null;
+let homeCheck = true, hTimer = 0, hSinRes = 0, SV = null;
 const CERCA_INICIO_KM = 0.5; // más lejos que esto de los dos extremos del destino abierto → «¿A dónde vas?» al abrir
 const H = { q: '', res: [], searching: false, origen: null, pick: false, parada: false, pres: [], pend: null, wait: false, casa: false, msg: null, busy: '', rows: [], rec: [], ors: [], pop: [] };
 if (!Array.isArray(store.recent)) store.recent = [];
@@ -2754,7 +2758,7 @@ function addRecent(d) {
 
 function openHome() {
   const fa = document.activeElement; H.from = fa && fa !== document.body && !$('home').contains(fa) ? fa : null; // al cerrar, el foco vuelve aquí
-  H.q = ''; H.msg = null; H.pick = false; H.parada = false; H.pend = null; H.wait = false; H.casa = false; H.busy = ''; H.origen = origenGuardado(); $('hq').value = '';
+  H.q = ''; H.contada = false; H.msg = null; H.pick = false; H.parada = false; H.pend = null; H.wait = false; H.casa = false; H.busy = ''; H.origen = origenGuardado(); $('hq').value = '';
   $('home').hidden = false; document.body.style.overflow = 'hidden'; $('home').scrollTop = 0;
   FONDO().forEach((e) => { e.inert = true; });
   mpEdit = false;
@@ -2983,12 +2987,15 @@ function hSearch() {
     const rem = await LIB.B.remoto(q, { base: PROXY, cerca: (o && o.pos) || null });
     if (H.q !== q) return;
     H.searching = false; H.res = LIB.B.mezclar(q, rem, LIB.meta); hBody();
+    // Una vez por búsqueda, no por letra; nunca lo escrito.
+    if (!H.contada) { H.contada = true; uso('busca'); }
+    clearTimeout(hSinRes); if (!H.res.length) hSinRes = setTimeout(() => { if (H.q === q) uso('busca_sin_resultado'); }, 2000);
   }, 350);
 }
 function hPick(r) {
   if (!r) return;
   const d = { nombre: r.nombre, pos: r.pos, detalle: r.detalle || '', tipo: r.tipo || '' };
-  H.q = ''; $('hq').value = '';
+  H.q = ''; $('hq').value = ''; H.contada = false;
   if (H.casa) { H.casa = false; H.pick = false; hRender(); openSave('lugar', null, { nombre: d.nombre, pos: d.pos }); return; }
   if (H.pick) { fijarOrigen({ nombre: d.nombre, pos: d.pos }); H.pick = false; H.msg = null; const p = H.pend; H.pend = null; hRender(); if (p) goTo(p); return; }
   goTo(d);
@@ -3018,13 +3025,13 @@ function tempSel(d) {
 async function goTo(d, anyway) {
   const o = origin();
   if (!o && locBusy) { H.pend = d; H.wait = true; H.msg = null; hBody(); return; } // aún buscando: esperar y seguir solo
-  if (!o) { H.pend = d; H.pick = true; H.msg = { t: 'Primero, ¿desde dónde sales?', s: 'No vemos tu ubicación. Escribe tu calle o elige un sitio y te decimos cómo llegar a ' + d.nombre + '.' }; hRender(); return; }
+  if (!o) { uso('ruta_sin_origen'); H.pend = d; H.pick = true; H.msg = { t: 'Primero, ¿desde dónde sales?', s: 'No vemos tu ubicación. Escribe tu calle o elige un sitio y te decimos cómo llegar a ' + d.nombre + '.' }; hRender(); return; }
   // Un destino guardado que sale de aquí (o la vuelta, si estás en su destino) se abre tal cual, con tus paradas.
   for (const t of store.trips) {
     const a = endPos(t, 'origen'), b = endPos(t, 'destino'); if (!a || !b) continue;
     const ida = km(o.pos, a) <= CERCA_INICIO_KM && km(d.pos, b) <= CERCA_DESTINO_KM;
     const vta = km(o.pos, b) <= CERCA_INICIO_KM && km(d.pos, a) <= CERCA_DESTINO_KM;
-    if (ida || vta) { addRecent(d); closeHome(); focoRes = Date.now(); setTrip(t.id, ida ? 'ida' : 'vuelta'); window.scrollTo(0, 0); return; }
+    if (ida || vta) { uso('ruta_ok'); addRecent(d); closeHome(); focoRes = Date.now(); setTrip(t.id, ida ? 'ida' : 'vuelta'); window.scrollTo(0, 0); return; }
   }
   if (km(o.pos, d.pos) <= 0.06) { H.msg = { t: 'Ya estás en ' + d.nombre }; hBody(); return; }
   H.busy = d.nombre; H.msg = null; hBody();
@@ -3034,11 +3041,12 @@ async function goTo(d, anyway) {
   const pl = planear(o.pos, d.pos, null, null, anyway);
   addRecent(d);
   const ida = chosenStops(tempSel(pl.ida));
-  if (!ida.length) { H.msg = sinBus(pl, d); hBody(); $('home').scrollTop = 0; return; }
+  if (!ida.length) { uso(pl.slower || pl.walkMin <= 15 ? 'ruta_mejor_andando' : 'ruta_sin_bus'); H.msg = sinBus(pl, d); hBody(); $('home').scrollTop = 0; return; }
   // Las opciones con cambio no miran si andando llegas antes (p. ej. casa → Praza das Conchiñas, a una calle).
   const best = Math.min.apply(null, pl.opts.map((x) => x.best.total));
   // «Mejor andando» solo si es un paseo (≤ 20 min); más lejos, los buses con una nota (ronda 2: «Mejor andando» 39 min hasta el hospital).
-  if (!anyway && pl.walkMin <= best && pl.walkMin <= ANDAR_MAX) { H.msg = { t: 'Mejor andando', s: 'Está a ' + wDist(pl.walkM) + ', unos ' + pl.walkMin + ' min a pie. En bus tardarías lo mismo o más.', anyway: d }; hBody(); $('home').scrollTop = 0; return; }
+  if (!anyway && pl.walkMin <= best && pl.walkMin <= ANDAR_MAX) { uso('ruta_mejor_andando'); H.msg = { t: 'Mejor andando', s: 'Está a ' + wDist(pl.walkM) + ', unos ' + pl.walkMin + ' min a pie. En bus tardarías lo mismo o más.', anyway: d }; hBody(); $('home').scrollTop = 0; return; }
+  uso('ruta_ok');
   cfg = { id: 'aqui', temp: true, andar: pl.walkMin <= best ? pl.walkMin : 0, origen: { nombre: o.nombre, pos: o.pos, aqui: !!o.aqui, cerca: o.cerca || '' }, destino: d, ida, vuelta: chosenStops(tempSel(pl.vta)) };
   tab = 'ida'; manual = true; byLoc = false; filt = null; manualFilt = false; nearId = null;
   if (H.origen) fijarOrigen(H.origen); // cuenta otra vez los 30 min desde la última búsqueda
