@@ -1,0 +1,10 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.yomergonzalez/bus-coruna",
+  "title": "Bus A Coruña (Corunauta)",
+  "description": "Live arrivals, stops and timetables for the city buses of A Coruña, Spain. No login.",
+  "version": "1.0.0",
+  "websiteUrl": "https://corunauta.es/asistentes-ia/",
+  "repository": { "url": "https://github.com/yomergonzalez/mibus", "source": "github" },
+  "remotes": [{ "type": "streamable-http", "url": "https://mibus.ygmessiah.workers.dev/mcp/public" }]
+}

@@ -25,6 +25,12 @@ Todo lo del usuario se guarda en su navegador (`localStorage`, clave `mibus-trip
 - **Lector de pantalla.** Lo que se repinta solo pasa por `pinta()`, que cambia lo que ha cambiado y conserva el resto; con `innerHTML` VoiceOver y TalkBack pierden el sitio. Las hojas se abren y cierran con `capa()`, que deja inerte lo de detrás.
 - **Idiomas.** Español e inglés (`i18n.js` traduce lo pintado; botón ES · EN). Cada texto nuevo en español necesita su entrada en `i18n.js`. Los nombres de paradas y calles no se traducen.
 
+## Que se encuentre (Google y asistentes de IA)
+
+- `bus-personas-ciegas/` y `asistentes-ia/`: páginas de texto, sin JavaScript, con `paginas.css`. Están en `sitemap.xml` y enlazadas al pie de la app. Si cambia «¿Qué bus viene?» o las herramientas de `/mcp/public`, hay que actualizarlas.
+- `llms.txt`: resumen para agentes. Google no lo usa; es para los que sí lo leen.
+- `server.json`: ficha del MCP público para el [registro oficial](https://registry.modelcontextprotocol.io). Se publica a mano: Actions → «Publicar en el registro de MCP». Para cambiarla, sube antes `version`.
+
 ## Tests
 
 ```
