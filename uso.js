@@ -33,6 +33,7 @@
     ['voz_otra_parada', '#vzbody [data-vzp]'],
     ['voz_buscar', '#vzbuscar'],
     ['voz_apagar', '#vzvoz'],
+    ['voz_lector', '#vzquien [data-vq]'],
     // Inicio: «¿A dónde vas?»
     ['inicio_cerca', '#home [data-h="parada"]'],
     ['inicio_otro_origen', '#home [data-h="otro"]'],

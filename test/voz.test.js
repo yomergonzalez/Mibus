@@ -68,6 +68,29 @@ test('aviso: a los 2 minutos, ni antes ni para otro bus', () => {
   assert.equal(V.toca(a, T + 3 * M), 'avisar');
 });
 
+test('aviso: después del de 2 minutos queda otro, cuando está llegando', () => {
+  const a = { linea: 500, at: T + 5 * M, faltas: 0, avisado: true };
+  assert.equal(V.toca(a, T + 3 * M), null, 'el de 2 minutos no se repite');
+  assert.equal(V.toca(a, a.at - 31000), null);
+  assert.equal(V.toca(a, a.at - 30000), 'llega');
+  assert.equal(V.toca(Object.assign({}, a, { avisado: false }), a.at - 10000), 'llega', 'si ya está ahí, solo uno');
+  const F = V.frases('es');
+  assert.match(F.llega('Línea 5', true), /está llegando/);
+  assert.doesNotMatch(F.llega('Línea 5', false), /está llegando/, 'sin dato en vivo no se asegura');
+});
+
+test('voz: de la parada de enfrente se dice hacia dónde va, con una línea de las dos', () => {
+  const q = V.haciaDuda(plan, { lineas: [1200] }, { id: '80', lineas: [500, 1200] });
+  assert.equal(q.linea, '1200');
+  assert.deepEqual(q.hacia, V.destinos(plan, 1200, '80'));
+  assert.equal(V.haciaDuda(plan, { lineas: [1200] }, { id: '80', lineas: [] }), null);
+  const s = { id: '50', nombre: 'X', metros: 5, enElla: true, duda: { id: '80', nombre: 'Rda. Y', n: '12', hacia: ['Pza. Z'] } };
+  assert.match(V.frases('es').resumen(s, [], T), /otra, Ronda Y, parada número 80\. Allí, la línea 12 va hacia Plaza Z\. Si estás/);
+  assert.match(V.frases('en').resumen(s, [], T), /There, line 12 goes towards Plaza Z\./);
+  s.duda.hacia = [];
+  assert.match(V.frases('es').resumen(s, [], T), /parada número 80\. Si estás/);
+});
+
 test('aviso: sigue al mismo bus si se retrasa o se adelanta, no salta al siguiente ni a otra línea', () => {
   let a = { linea: 500, at: T + 10 * M, faltas: 0 };
   a = V.seguir(a, [{ linea: 1100, at: T + 10 * M }, { linea: 500, at: T + 12 * M, prog: true }, { linea: 500, at: T + 30 * M }]);

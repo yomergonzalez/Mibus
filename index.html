@@ -416,7 +416,8 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
 #vzsheet{z-index:39}#vzsheet .pane{gap:14px;padding-top:16px;max-height:94vh;max-height:94dvh}
 .vztxt{margin:0;font-size:18px;line-height:1.45}.vztxt:empty{display:none}#vzbody{display:grid;gap:14px}#vzbody:empty{display:none}#vzbody ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}#vzbody h3{margin:0;font-size:16px}
 .vzl{display:grid;gap:10px;background:var(--bg);border-radius:14px;padding:12px 14px}.vzl p{margin:0;display:grid;gap:2px}.vzl b{font-size:20px;line-height:1.25}.vzl span{font-size:16px}
-.vzl button,.vzp{min-height:52px;border-radius:12px;border:2px solid var(--ink);background:var(--card);color:var(--ink);font:700 17px/1.25 Figtree,system-ui,sans-serif;padding:8px 14px;width:100%}.vzl button[aria-pressed=true]{background:var(--ink);color:var(--card)}.vzp{text-align:left}
+.vzl button,.vzp{min-height:52px;border-radius:12px;border:2px solid var(--ink);background:var(--card);color:var(--ink);font:700 17px/1.25 Figtree,system-ui,sans-serif;padding:8px 14px;width:100%}.vzl button.on{background:var(--ink);color:var(--card)}.vzp{text-align:left}
+#vzquien{display:grid;gap:10px}#vzquien[hidden]{display:none}#vzquien h3{margin:0;font-size:20px;line-height:1.3}#vzquien h3:focus{outline:none}#vzsheet .pane.pregunta>:not(.shd):not(#vzquien){display:none}
 #vzbuscar{justify-content:center;min-height:52px;font-size:17px}.vzsw{display:flex;gap:12px;align-items:flex-start;min-height:44px}.vzsw input{flex:none;width:26px;height:26px;margin:0;accent-color:var(--red)}.vzsw small{display:block;font-size:14px;color:var(--mute)}
 /* Efecto cristal, solo en lo que no es el dato: botones de la cabecera, paneles que suben y avisos. La tarjeta del bus
    sigue con fondo liso, para leer la hora al sol y con baja visión. En la cabecera es solo color (detrás no se mueve
@@ -694,6 +695,11 @@ header{background:#0f2a44}.pane{background:var(--card);-webkit-backdrop-filter:n
   <div class="pane" role="dialog" aria-modal="true" aria-labelledby="vz-t">
     <div class="shd"><div><h2 id="vz-t" tabindex="-1">Buses en tu parada</h2></div>
       <button class="sx" id="vzx" aria-label="Cerrar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div id="vzquien" hidden>
+      <h3 id="vzq-t" tabindex="-1">¿Usas VoiceOver, TalkBack u otro lector de pantalla?</h3>
+      <button class="vzp" data-vq="no">Sí, que lo lea mi lector</button>
+      <button class="vzp" data-vq="si">No, que hable la app</button>
+    </div>
     <button class="vozb grande" id="vzgo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-voz"/></svg><span><b>¿Qué bus viene?</b></span></button>
     <p class="vztxt" id="vztxt" translate="no"></p>
     <div id="vzbody"></div>
@@ -2289,7 +2295,12 @@ function pbRender() {
 // VZ: { id, sitio, cerca, fija, from, aviso, timer, turno, texto, bloqueo }
 let VZ = null, vzAudio = null, vzDicho = null;
 const VF = MiBusVoz.frases(I18N.lang);
-const vzConVoz = () => { try { return localStorage.getItem('mibus-voz') !== 'no'; } catch (e) { return true; } };
+// Una web no puede saber si hay un lector de pantalla puesto: se pregunta la primera vez, antes de decir nada.
+let vzVozSes = null; // por si el navegador no deja guardar
+const vzPref = () => { try { return localStorage.getItem('mibus-voz') || vzVozSes; } catch (e) { return vzVozSes; } };
+const vzConVoz = () => vzPref() !== 'no';
+function vzGuardaVoz(on) { vzVozSes = on ? 'si' : 'no'; try { localStorage.setItem('mibus-voz', vzVozSes); } catch (e) {} }
+function vzQuien(ver) { $('vzquien').hidden = !ver; document.querySelector('#vzsheet .pane').classList.toggle('pregunta', ver); }
 // La voz de la app o el lector de pantalla, nunca los dos: hablarían a la vez. Si la voz no arranca (sin voces
 // instaladas, o el navegador no la deja), lo dice el lector.
 function vzLector(t) { $('vzlive').textContent = ''; setTimeout(() => { if (VZ) $('vzlive').textContent = t; }, 80); }
@@ -2353,6 +2364,11 @@ function vzUbica() {
 }
 const vzBuses = () => busesOf(Number(VZ.id), null).map((b) => Object.assign(b, { n: lineInfo(Number(b.linea)).n, hacia: LIB ? MiBusVoz.destinos(LIB.P, b.linea, VZ.id) : [] }));
 const vzNombre = (b) => VF.bus(b);
+function vzDuda(mia, otra) {
+  if (!otra) return null;
+  const q = MiBusVoz.haciaDuda(LIB.P, mia, otra);
+  return { id: otra.id, nombre: otra.nombre, n: q ? lineInfo(Number(q.linea)).n : '', hacia: q ? q.hacia : [] };
+}
 function openVoz(o) {
   if (VZ) return;
   VZ = { id: o.id != null ? String(o.id) : null, sitio: null, cerca: [], fija: o.id != null, from: o.from || null, aviso: null, timer: 0, turno: 0, texto: '', bloqueo: null, pedidoAt: 0 };
@@ -2360,8 +2376,11 @@ function openVoz(o) {
   $('vzvoz').checked = vzConVoz();
   $('vznota').textContent = isIOS() ? 'El aviso suena con esta pantalla abierta y el móvil desbloqueado. En iPhone suena pero no vibra: las webs no pueden.' : 'El aviso suena con esta pantalla abierta y el móvil desbloqueado. También vibra, si tu móvil lo permite.';
   capa('vzsheet', true); document.querySelector('#vzsheet .pane').scrollTop = 0;
-  $('vzgo').focus({ preventScroll: true });
+  const preg = !vzPref();
+  vzQuien(preg);
+  $(preg ? 'vzq-t' : 'vzgo').focus({ preventScroll: true });
   VZ.timer = setInterval(vzTick, 1000);
+  if (preg) return;
   if (!o.espera) vzPregunta();
 }
 function closeVoz() {
@@ -2392,7 +2411,7 @@ async function vzPregunta() {
     const s = MiBusVoz.elegirParada(z.cerca, yo.acc, store.paradas.map((x) => x.id));
     if (!s) { z.id = null; z.sitio = null; vzPinta(); vzTexto(VF.lejos); return; }
     z.id = String(s.parada.id);
-    z.sitio = { id: z.id, nombre: s.parada.nombre, metros: s.parada.metros, enElla: s.enElla, duda: s.duda };
+    z.sitio = { id: z.id, nombre: s.parada.nombre, metros: s.parada.metros, enElla: s.enElla, duda: vzDuda(s.parada, s.duda) };
   } else if (!z.sitio || z.fija) {
     z.sitio = { id: z.id, nombre: pbName(z.id), elegida: true };
     const q = LIB.meta.pos[z.id];
@@ -2420,7 +2439,7 @@ function vzPinta() {
   if (ls.length) h += '<h3>Próximos buses</h3><ul>' + ls.map((b) => {
     const on = !!VZ.aviso && Number(VZ.aviso.linea) === Number(b.linea), n = vzNombre(b);
     return '<li class="vzl" data-l="' + esc(b.linea) + '"><p translate="no"><b>' + esc(VF.linea(b.n) + ', ' + VF.cuando(on ? VZ.aviso : b, now)) + '</b> <span>' + esc(n.replace(/^[^,]*, /, '')) + '</span></p>' +
-      '<button data-avisa="' + esc(b.linea) + '" aria-pressed="' + on + '">' + (on ? 'Quitar aviso' : 'Avísame a 2 minutos') + '<span class="vh" translate="no">: ' + esc(n) + '</span></button></li>';
+      '<button data-avisa="' + esc(b.linea) + '"' + (on ? ' class="on"' : '') + '>' + (on ? 'Quitar aviso' : 'Avísame a 2 minutos') + '<span class="vh" translate="no">: ' + esc(n) + '</span></button></li>';
   }).join('') + '</ul>';
   // Otras paradas: con su número, lo lejos que están y hacia dónde van sus buses (es lo que distingue una acera de la otra).
   const otras = VZ.aviso ? [] : VZ.cerca.filter((p) => String(p.id) !== VZ.id).slice(0, 4);
@@ -2440,8 +2459,10 @@ async function vzTick() {
   const now = Date.now(), a = z.aviso, q = a && MiBusVoz.toca(a, now);
   if (q) {
     const n = vzNombre(a);
-    z.aviso = null; vzSuelta(); vzPinta(); vzPita();
-    vzTexto(q === 'avisar' ? VF.avisar(n, VF.cuando(a, now)) : VF.perdido(VF.la(a.n)));
+    // El de 2 minutos no cierra el aviso: queda el de «está llegando».
+    if (q === 'avisar') z.aviso = Object.assign({}, a, { avisado: true }); else { z.aviso = null; vzSuelta(); }
+    vzPinta(); vzPita();
+    vzTexto(q === 'avisar' ? VF.avisar(n, VF.cuando(a, now)) : q === 'llega' ? VF.llega(n, !a.prog && !a.old && !a.faltas) : VF.perdido(VF.la(a.n)));
     return;
   }
   if (now - z.pedidoAt >= MiBusVoz.cadaMs(a, now) && (!document.hidden || a)) vzCarga(20000).then(vzPinta);
@@ -2452,9 +2473,11 @@ function vzAvisa(linea) {
   if (VZ.aviso && Number(VZ.aviso.linea) === linea) { VZ.aviso = null; vzSuelta(); vzPinta(); vzTexto(VF.avisoOff); return; }
   const b = MiBusVoz.porLinea(vzBuses()).find((x) => Number(x.linea) === linea); if (!b) return;
   const now = Date.now(), n = vzNombre(b);
-  if (b.at - now <= MiBusVoz.AVISO_MS) { vzTexto(VF.avisoYa(n, VF.cuando(b, now))); return; }
-  VZ.aviso = { linea: b.linea, n: b.n, hacia: b.hacia, at: b.at, prog: b.prog, old: b.old, faltas: 0 };
+  if (b.at - now <= MiBusVoz.LLEGA_MS) { vzTexto(VF.avisoYa(n, VF.cuando(b, now))); return; }
+  const cerca = b.at - now <= MiBusVoz.AVISO_MS; // ya solo queda avisar de que llega
+  VZ.aviso = { linea: b.linea, n: b.n, hacia: b.hacia, at: b.at, prog: b.prog, old: b.old, faltas: 0, avisado: cerca };
   vzDespierta(); vzPinta();
+  if (cerca) { vzTexto(VF.avisoCerca(n, VF.cuando(b, now))); return; }
   vzTexto(VF.avisoOn(VF.la(b.n) + n.slice(VF.linea(b.n).length), VF.en(MiBusVoz.minutos(b.at, now), b.prog).replace(/^(en|in) /, '')));
 }
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-voz]'); if (b) openVoz({ from: b }); });
@@ -2462,9 +2485,15 @@ $('pbvoz').onclick = () => { if (PB) openVoz({ id: PB.id, from: $('pbvoz') }); }
 $('vzgo').onclick = vzPregunta;
 $('vzx').onclick = closeVoz; $('vzscrim').onclick = closeVoz;
 $('vzsheet').addEventListener('keydown', (e) => { if (e.key === 'Escape') closeVoz(); });
+// La respuesta es un toque: desde ella el iPhone ya deja hablar, así que se busca la parada directamente.
+$('vzquien').onclick = (e) => {
+  const b = e.target.closest('[data-vq]'); if (!b || !VZ) return;
+  vzGuardaVoz(b.dataset.vq === 'si'); $('vzvoz').checked = vzConVoz();
+  vzQuien(false); $('vzgo').focus({ preventScroll: true }); vzPregunta();
+};
 $('vzvoz').onchange = () => {
   const on = $('vzvoz').checked;
-  try { localStorage.setItem('mibus-voz', on ? 'si' : 'no'); } catch (e) {}
+  vzGuardaVoz(on);
   vzCalla(); if (on && VZ.texto) vzDi(VZ.texto);
 };
 $('vzbuscar').onclick = () => {
