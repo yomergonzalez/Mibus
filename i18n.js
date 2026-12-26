@@ -278,6 +278,7 @@
     [/^Ver paradas del (\w+)$/, 'See line $1 stops'],
     [/^Ver más paradas de (.+)$/, 'More stops at $1'],
     [/^Vuelta a (.+)$/, function (_, x) { return 'Back to ' + P(x); }],
+    [/^desde (.+[^·])$/, function (_, x) { return 'from ' + P(x); }],
     [/^desde (.+) ·$/, function (_, x) { return 'from ' + P(x) + ' ·'; }],
     [/^en (\d+) min$/, 'in $1 min'],
     [/^llegas (\d+) min antes del bus$/, 'you reach it $1 min before the bus'],

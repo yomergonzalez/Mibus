@@ -271,7 +271,7 @@ main{max-width:640px;margin:0 auto;padding:10px 10px 14px;display:grid;gap:10px}
 .st.old::before{background:#d38b00;animation:none}
 .st.sched::before{content:"";width:13px;height:13px;background:currentColor;-webkit-mask:var(--clk) center/contain no-repeat;mask:var(--clk) center/contain no-repeat}
 @media (prefers-reduced-motion:reduce){.st.live::before{animation:none}}
-.hm{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.hm{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
 .hero .chip{min-width:56px;height:46px;font-size:21px;border-radius:12px}
 .when{flex:1;display:grid;min-width:max-content}.when small{font-size:13px;color:var(--mute);font-weight:500}.when>span{font-size:12px;color:var(--mute)}
 .hero .big{font-size:42px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap}
@@ -412,6 +412,22 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
 .vzl{display:grid;gap:10px;background:var(--bg);border-radius:14px;padding:12px 14px}.vzl p{margin:0;display:grid;gap:2px}.vzl b{font-size:20px;line-height:1.25}.vzl span{font-size:16px}
 .vzl button,.vzp{min-height:52px;border-radius:12px;border:2px solid var(--ink);background:var(--card);color:var(--ink);font:700 17px/1.25 Figtree,system-ui,sans-serif;padding:8px 14px;width:100%}.vzl button[aria-pressed=true]{background:var(--ink);color:var(--card)}.vzp{text-align:left}
 #vzbuscar{justify-content:center;min-height:52px;font-size:17px}.vzsw{display:flex;gap:12px;align-items:flex-start;min-height:44px}.vzsw input{flex:none;width:26px;height:26px;margin:0;accent-color:var(--red)}.vzsw small{display:block;font-size:14px;color:var(--mute)}
+/* Efecto cristal, solo en lo que no es el dato: botones de la cabecera, paneles que suben y avisos. La tarjeta del bus
+   sigue con fondo liso, para leer la hora al sol y con baja visión. En la cabecera es solo color (detrás no se mueve
+   nada): el desenfoque, que es lo que gasta en móviles lentos, se queda en los paneles y avisos, y solo mientras están abiertos. */
+header{background:radial-gradient(120% 90% at 100% 0,rgba(43,212,125,.20),transparent 60%),radial-gradient(90% 100% at 0 100%,rgba(74,140,220,.30),transparent 65%),#0f2a44}
+.godest,.trip .swap,.dc:not(.new):not([aria-pressed=true]),.lang,.live button.lang{background:linear-gradient(rgba(255,255,255,.20),rgba(255,255,255,.09));box-shadow:inset 0 1px 0 rgba(255,255,255,.32),inset 0 0 0 1px rgba(255,255,255,.12)}
+.lang,.live button.lang{border-color:transparent}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+.pane,#sheet .pane{background:color-mix(in srgb,var(--glass) 93%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);box-shadow:inset 0 1px 0 light-dark(rgba(255,255,255,.9),rgba(255,255,255,.16))}
+.pane{--glass:var(--card)}#sheet .pane{--glass:var(--bg)}
+#vzsheet .pane{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none} /* «¿Qué bus viene?» es para baja visión: liso */
+.toast:not(.off){background:rgba(17,17,20,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
+header{background:#0f2a44}.pane{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}#sheet .pane{background:var(--bg)}.toast:not(.off){background:#111114;-webkit-backdrop-filter:none;backdrop-filter:none}
+.godest,.trip .swap,.dc:not(.new):not([aria-pressed=true]),.lang,.live button.lang{background:#2f4660;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}
+}
 :focus-visible{outline:3px solid #ffb400;outline-offset:2px}
 @media (prefers-reduced-motion:no-preference){.min.now{animation:p 1.4s ease-in-out infinite}@keyframes p{50%{opacity:.45}}}
 #splash{position:fixed;inset:0;z-index:9999;background:#0f2a44;overflow:hidden;transition:opacity .35s ease,visibility .35s}
