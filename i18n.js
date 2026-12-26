@@ -32,6 +32,7 @@
     '¿A dónde vas?': 'Where are you going?', 'A dónde vas': 'Where are you going', 'Ver la vuelta': 'See the way back', 'Ver la ida': 'See the way there',
     'Tus destinos': 'Your destinations', 'Nuevo destino': 'New destination', 'Un destino más': 'One more destination', 'Sin trayectos': 'No trips',
     'Bus urbano de A Coruña en tiempo real': 'A Coruña city buses in real time',
+    'Bus en voz alta para personas ciegas o con baja visión': 'Buses out loud for blind and low-vision people (in Spanish)', 'Usarlo desde Claude o ChatGPT': 'Use it from Claude or ChatGPT (in Spanish)',
     // Compartir
     'Compartir Corunauta': 'Share Corunauta', 'Que lo escanee con la cámara del móvil': 'Let them scan it with their phone camera',
     'Código QR con el enlace a corunauta.es': 'QR code with the link to corunauta.es', 'Enviar el enlace': 'Send the link', 'Copiar enlace': 'Copy link',

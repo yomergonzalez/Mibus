@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buses de A Coruña en Claude, ChatGPT y otros asistentes · Corunauta</title>
+<meta name="description" content="Conecta tu asistente de IA a los buses urbanos de A Coruña: paradas, llegadas en vivo y horarios. Servidor MCP público, gratis y sin contraseña.">
+<link rel="canonical" href="https://corunauta.es/asistentes-ia/">
+<meta name="theme-color" content="#0f2a44">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Corunauta">
+<meta property="og:title" content="Buses de A Coruña en Claude, ChatGPT y otros asistentes · Corunauta">
+<meta property="og:description" content="Conecta tu asistente de IA a los buses urbanos de A Coruña: paradas, llegadas en vivo y horarios. Servidor MCP público, gratis y sin contraseña.">
+<meta property="og:url" content="https://corunauta.es/asistentes-ia/">
+<meta property="og:image" content="https://corunauta.es/og.png">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../paginas.css">
+</head><body>
+<header><a href="../">Corunauta, ir a la app</a></header>
+<main>
+<h1>Pregunta por los buses de A Coruña a tu asistente de IA</h1>
+<p>Corunauta tiene un servidor MCP público. MCP es la forma en que asistentes como Claude o ChatGPT usan servicios externos. Con él, tu asistente puede consultar las paradas, las llegadas en vivo y los horarios de los autobuses urbanos de A Coruña. Es gratis y no pide cuenta ni contraseña.</p>
+
+<h2>Cómo conectarlo</h2>
+<ol>
+<li>En los ajustes de tu asistente, busca los conectores y añade uno personalizado. Según el asistente, puede hacer falta un plan de pago.</li>
+<li>Pega esta dirección: <code>https://mibus.ygmessiah.workers.dev/mcp/public</code></li>
+<li>Si te pregunta por la autenticación, elige «ninguna».</li>
+</ol>
+
+<h2>Qué le puedes preguntar</h2>
+<ul>
+<li>«¿Qué buses vienen a la parada 398?»</li>
+<li>«¿Cuándo pasa el próximo 14 por Ronda de Outeiro?»</li>
+<li>«¿A qué hora sale mañana el primer bus de la línea 5?»</li>
+<li>«¿Qué paradas hay cerca de Cuatro Caminos?»</li>
+</ul>
+
+<h2>Herramientas del servidor</h2>
+<ul>
+<li><code>buscar_parada</code>: paradas por calle, lugar o número.</li>
+<li><code>paradas_cercanas</code>: paradas cerca de unas coordenadas.</li>
+<li><code>proximos_buses</code>: llegadas en vivo a una parada.</li>
+<li><code>horario_parada</code>: horario previsto en una parada, para otro día u hora.</li>
+<li><code>horario_linea</code>: salidas de una línea desde sus cabeceras.</li>
+</ul>
+<p>El transporte es Streamable HTTP y todas las herramientas son de solo lectura. Hay un resumen para agentes en <a href="../llms.txt">llms.txt</a> y el código está en <a href="https://github.com/yomergonzalez/mibus">GitHub</a>.</p>
+
+<h2>Límites</h2>
+<p>Los datos en vivo salen de iTranvías, que admite pocas consultas por minuto. Una respuesta puede tener hasta un minuto o, si iTranvías no contesta, ser el horario previsto. El servidor lo indica.</p>
+
+<h2>Sin asistente</h2>
+<p>También puedes <a href="../">abrir Corunauta</a> en el navegador o <a href="../bus-personas-ciegas/">escuchar en voz alta qué bus viene a tu parada</a>.</p>
+</main>
+<footer>
+<p>Corunauta es un proyecto independiente de Yomer González. No es la web oficial de la Compañía de Tranvías ni del Ayuntamiento de A Coruña. Los tiempos en vivo son de iTranvías y pueden fallar.</p>
+</footer>
+<script data-goatcounter="https://corunauta.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

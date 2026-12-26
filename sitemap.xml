@@ -2,14 +2,22 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://corunauta.es/</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="es" href="https://corunauta.es/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://corunauta.es/?lang=en"/>
   </url>
   <url>
     <loc>https://corunauta.es/?lang=en</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <xhtml:link rel="alternate" hreflang="es" href="https://corunauta.es/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://corunauta.es/?lang=en"/>
+  </url>
+  <url>
+    <loc>https://corunauta.es/bus-personas-ciegas/</loc>
+    <lastmod>2026-12-26</lastmod>
+  </url>
+  <url>
+    <loc>https://corunauta.es/asistentes-ia/</loc>
+    <lastmod>2026-12-26</lastmod>
   </url>
 </urlset>
