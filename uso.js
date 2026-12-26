@@ -52,7 +52,7 @@
     // Trayecto (pantalla principal)
     ['trayecto_nuevo', '[data-new], #newtrip, #godest, #list [data-a="wizard"]'],
     ['trayecto_cambiar', '#drow [data-dest], #triplist [data-trip]'],
-    ['trayecto_lista', '#drow [data-more]'],
+    ['trayecto_lista', '#drow [data-more], #route [data-more]'],
     ['trayecto_borrar', '#triplist .armed[data-del]'],
     ['trayecto_ida_vuelta', '#swap'],
     ['trayecto_guardar_destino', '[data-a="savetemp"]'],
