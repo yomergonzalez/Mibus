@@ -66,7 +66,7 @@
     'Por si el bus se adelanta o tardas en salir. Lo sumamos a lo que tardas andando.': 'In case the bus is early or you’re slow to leave. We add it to your walking time.',
     'Justo': 'Just in time', 'Nada a tiempo': 'Nothing in time',
     // Lista principal
-    'Próximo bus': 'Next bus', 'Próximo al que llegas': 'Next one you can catch', 'Próximo en tu parada guardada': 'Next at your saved stop', 'Pasa a las': 'Comes at',
+    'Próximo bus': 'Next bus', 'Próximo al que llegas': 'Next one you can catch', 'Próximo en tu parada guardada': 'Next at your saved stop', 'Pasa a las': 'Comes at', 'Línea': 'Line', 'margen': 'margin', 'Ya está aquí': 'It’s here', 'Sin datos ahora mismo': 'No data right now',
     'Llegando': 'Arriving', 'Luego': 'Then', 'Está llegando, no te da tiempo:': 'Arriving now, you won’t make it:', 'Antes pasa uno, no te da tiempo:': 'One comes earlier, you won’t make it:',
     '¿Otro día u hora?': 'Another day or time?', 'Ver parada': 'See stop', 'Tu parada': 'Your stop', 'Tus paradas': 'Your stops',
     'en vivo': 'live', '(en vivo)': '(live)', '(bus sin señal)': '(bus without signal)', 'Sin resultados': 'No results', 'Mapa de la parada': 'Stop map', 'En vivo': 'Live', 'bus sin señal': 'bus without signal', 'Bus sin señal': 'Bus without signal', 'horario programado': 'timetable', 'Horario programado': 'Timetable', 'llegando': 'arriving',
@@ -89,7 +89,7 @@
     'Cargando el mapa…': 'Loading the map…', 'Centrar en ti y la parada': 'Centre on you and the stop', 'Cerrar': 'Close', 'Todos los buses de esta parada': 'All buses at this stop',
     'Se abre en tu app de mapas': 'Opens in your maps app', 'Cómo llegar': 'Directions', 'Cómo llegar andando': 'Walking directions', 'Toca para mover el mapa': 'Tap to move the map',
     'No se pudo cargar el mapa. Con «Cómo llegar» lo ves en tu app de mapas.': 'Couldn’t load the map. “Directions” shows it in your maps app.', 'Aquí': 'Here', 'Ruta:': 'Route:',
-    'Guardar parada': 'Save stop', 'Guardada en Mis paradas': 'Saved in My stops', 'Quitada de Mis paradas': 'Removed from My stops', 'Mis paradas': 'My stops', 'Otro destino…': 'Another destination…', 'corunauta: ir al inicio': 'corunauta: go to start', 'Guardada': 'Saved', '¿Cuál es tu línea? Toca su número y la guardamos con la parada.': 'Which is your line? Tap its number and we’ll save it with the stop.', 'Guardada en Mis paradas. Toca el número de tu línea para guardarla también': 'Saved in My stops. Tap your line’s number to save it too', 'Este trayecto no tiene buses que calcular.': 'This trip has no buses to work out.', 'Cómo llegar desde la parada': 'Directions from the stop', 'Ver buses': 'See buses',
+    'Guardar parada': 'Save stop', 'Guardada en Mis paradas': 'Saved in My stops', 'Quitada de Mis paradas': 'Removed from My stops', 'Mis paradas': 'My stops', 'Otro destino…': 'New trip…', 'corunauta: ir al inicio': 'corunauta: go to start', 'Guardada': 'Saved', '¿Cuál es tu línea? Toca su número y la guardamos con la parada.': 'Which is your line? Tap its number and we’ll save it with the stop.', 'Guardada en Mis paradas. Toca el número de tu línea para guardarla también': 'Saved in My stops. Tap your line’s number to save it too', 'Este trayecto no tiene buses que calcular.': 'This trip has no buses to work out.', 'Cómo llegar desde la parada': 'Directions from the stop', 'Ver buses': 'See buses',
     'Sin datos de iTranvías ahora mismo. Lo volvemos a intentar en 30 s.': 'No data from iTranvías right now. We’ll try again in 30 s.',
     // Otro día u hora
     'Cómo': 'How', 'Hora': 'Time', 'Otro día': 'Another day', 'Tengo que estar allí a las': 'I need to be there by', 'Salgo a las': 'I leave at',
@@ -212,7 +212,7 @@
     [/^Línea (\w+)$/, 'Line $1'],
     [/^(\d+) min andando( ·)?$/, '$1 min walk$2'],
     [/^(\d+) min a pie$/, '$1 min walk'],
-    [/^(\d+) min en bus \+ (\d+) min andando · llegas ≈ (\d\d:\d\d)$/, '$1 min by bus + $2 min walk · you arrive ≈ $3'],
+    [/^(\d+) min en bus \+ (\d+) andando · llegas ≈ (\d\d:\d\d)$/, '$1 min bus + $2 walk · arrive ≈ $3'],
     [/^(\d+) min en bus · llegas ≈ (\d\d:\d\d)$/, '$1 min by bus · you arrive ≈ $2'],
     [/^Andando tardarías (\d+) min\.$/, 'Walking would take $1 min.'],
     [/^El (\w+) no pasa cerca de (.+) \(su parada más cercana está a (.+)\)\.$/, function (m, l, x, d) { return 'Line ' + l + ' doesn’t run near ' + (x === 'ti' ? 'you' : x) + ' (its nearest stop is ' + d.replace(',', '.') + ' away).'; }],
@@ -399,8 +399,8 @@
   function botones(root) {
     var bs = (root || document).querySelectorAll ? (root || document).querySelectorAll('[data-lang]') : [];
     for (var i = 0; i < bs.length; i++) {
-      bs[i].textContent = lang === 'en' ? 'ES' : 'EN';
-      bs[i].setAttribute('aria-label', lang === 'en' ? 'ES, cambiar a español' : 'EN, switch to English');
+      bs[i].innerHTML = '<span>ES</span><span>EN</span>'; bs[i].children[lang === 'en' ? 1 : 0].className = 'on'; // subrayado, el que está puesto
+      bs[i].setAttribute('aria-label', lang === 'en' ? 'ES EN, cambiar a español' : 'ES EN, switch to English');
       bs[i].setAttribute('lang', lang === 'en' ? 'es' : 'en');
     }
   }
