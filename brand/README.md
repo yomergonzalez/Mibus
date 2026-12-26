@@ -27,3 +27,17 @@ google-chrome --headless=new --hide-scrollbars --window-size=1200,630 --screensh
 ```
 
 Para `og.png` hace falta la fuente DM Sans instalada.
+
+## Letras
+
+Se sirven desde `../fonts/` (licencia OFL); la app no pide nada a Google Fonts.
+
+- **Bricolage Grotesque** 800: lo que se lee de un vistazo (hora, línea, destino, títulos, botones grandes).
+- **Figtree**: todo lo demás.
+- **DM Sans** 700: solo la palabra «corunauta» del logo; el archivo no trae más letras que esas.
+
+Salen de los paquetes `@fontsource-variable/*` 6.0.0. Bricolage va recortada a los pesos 600–800 con `fonttools varLib.instancer`.
+
+## Iconos
+
+Dibujados para la app, en una rejilla de 24 × 24 con trazo redondo. El rasgo común es el punto verde del logo (`class="pto"`); en botones de color toma el color del texto. Están al principio del `<body>` de `index.html` como `<symbol id="i-…">` y se usan con `<use href="#i-…"/>`. Los sitios con dibujo propio (Torre de Hércules, Playa de Riazor…) se eligen por el nombre en `SITIO_ICO`. Aspas, flechas y «+» son las de siempre.
