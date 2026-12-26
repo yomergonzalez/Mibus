@@ -2,7 +2,7 @@
 
 Web-app ligera para ver en tiempo real cuándo llegan los buses urbanos de A Coruña. Dices a dónde vas y te da la parada, el bus, cuándo salir y dónde bajarte. Datos en vivo de iTranvías (Compañía de Tranvías de A Coruña) y horario programado del GTFS cuando no hay tiempo real.
 
-- `index.html`: la app (GitHub Pages, sin build). `planner.js`, `buscador.js`, `mapa.js` e `i18n.js` se cargan desde ella.
+- `index.html`: la app (GitHub Pages, sin build). `planner.js`, `buscador.js`, `mapa.js`, `voz.js` e `i18n.js` se cargan desde ella.
 - `cloudflare/worker.js`: proxy a iTranvías (CORS y caché), servidor MCP y skill de Alexa. Su URL va en `const PROXY` de `index.html`; si falla, la app prueba proxies públicos.
 - `gtfs/`: horario programado por parada, generado por `tools/gtfs_build.py`.
 
@@ -18,6 +18,11 @@ Todo lo del usuario se guarda en su navegador (`localStorage`, clave `mibus-trip
   Antes existía «fijar parada» aparte; lo fijado (`store.fijas`, `trip.pin`) se pasa a Mis paradas una vez al abrir la app.
 - **Volver a la app más tarde.** Si pasó más de 1 h o es otro día, empieza de cero en «¿A dónde vas?» (no se queda la ruta de ayer). Lo guardado no se toca.
 - **Búho (BUH).** Solo de madrugada en sábados, domingos y festivos; la hoja de la línea, el panel de la parada y el planificador lo avisan. Un test comprueba que el GTFS lo sigue diciendo.
+- **«¿Qué bus viene?» (en voz alta).** Pensado para personas ciegas o con baja visión. Un botón busca la parada en la que estás y dice sus próximos buses; «Avísame a 2 minutos» sigue a un bus y avisa con pitido, voz y vibración. Qué se dice y cuándo se avisa: `voz.js`. Se abre directo con `?voz=1`.
+  - Límites del navegador: con el móvil bloqueado o la app en segundo plano no hay aviso (mientras hay uno puesto, la pantalla no se apaga sola), y en iPhone una web no puede vibrar.
+  - Habla la app o el lector de pantalla, nunca los dos: «Voz de la app» lo elige.
+  - Consulta una sola parada: cada 60 s, o cada 30 s si al bus le quedan 6 minutos o menos.
+- **Lector de pantalla.** Lo que se repinta solo pasa por `pinta()`, que cambia lo que ha cambiado y conserva el resto; con `innerHTML` VoiceOver y TalkBack pierden el sitio. Las hojas se abren y cierran con `capa()`, que deja inerte lo de detrás.
 - **Idiomas.** Español e inglés (`i18n.js` traduce lo pintado; botón ES · EN). Cada texto nuevo en español necesita su entrada en `i18n.js`. Los nombres de paradas y calles no se traducen.
 
 ## Tests

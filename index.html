@@ -10,6 +10,7 @@
 <link rel="alternate" hreflang="x-default" href="https://corunauta.es/">
 <script src="i18n.js"></script>
 <script src="uso.js"></script>
+<script src="voz.js"></script>
 <meta name="theme-color" content="#0f2a44">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Corunauta">
@@ -402,6 +403,13 @@ body.editing .add{display:grid}
 .hlines{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 4px;scroll-padding-inline:16px;overscroll-behavior-x:contain}.hlines::-webkit-scrollbar{display:none}.hlines .chip{flex:none;min-width:44px;height:36px;font-size:15px;padding:0 8px;border:0;cursor:pointer;font-family:inherit}.about .chip{min-width:44px;height:36px;font-size:14px;padding:0 8px;border:0;cursor:pointer;font-family:inherit}
 footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
 #usono{background:none;border:0;padding:12px 6px;margin:-12px 0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
+.vozb{display:flex;align-items:center;gap:14px;width:100%;max-width:640px;margin:12px auto 0;min-height:64px;padding:8px 18px;border:0;border-radius:16px;background:#fff;color:#0f2a44;font-family:Figtree,system-ui,sans-serif;text-align:left;cursor:pointer}.vozb svg{flex:none}.vozb span{display:grid}.vozb b{font-size:19px;line-height:1.2}.vozb small{font-size:14px}
+.vozb.grande{margin:0;min-height:96px;background:var(--red);color:#fff;justify-content:center}.vozb.grande b{font-size:25px}.vozb.grande svg{width:34px;height:34px}
+#vzsheet{z-index:39}#vzsheet .pane{gap:14px;padding-top:16px;max-height:94vh;max-height:94dvh}
+.vztxt{margin:0;font-size:18px;line-height:1.45}.vztxt:empty{display:none}#vzbody{display:grid;gap:14px}#vzbody:empty{display:none}#vzbody ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}#vzbody h3{margin:0;font-size:16px}
+.vzl{display:grid;gap:10px;background:var(--bg);border-radius:14px;padding:12px 14px}.vzl p{margin:0;display:grid;gap:2px}.vzl b{font-size:20px;line-height:1.25}.vzl span{font-size:16px}
+.vzl button,.vzp{min-height:52px;border-radius:12px;border:2px solid var(--ink);background:var(--card);color:var(--ink);font:700 17px/1.25 Figtree,system-ui,sans-serif;padding:8px 14px;width:100%}.vzl button[aria-pressed=true]{background:var(--ink);color:var(--card)}.vzp{text-align:left}
+#vzbuscar{justify-content:center;min-height:52px;font-size:17px}.vzsw{display:flex;gap:12px;align-items:flex-start;min-height:44px}.vzsw input{flex:none;width:26px;height:26px;margin:0;accent-color:var(--red)}.vzsw small{display:block;font-size:14px;color:var(--mute)}
 :focus-visible{outline:3px solid #ffb400;outline-offset:2px}
 @media (prefers-reduced-motion:no-preference){.min.now{animation:p 1.4s ease-in-out infinite}@keyframes p{50%{opacity:.45}}}
 #splash{position:fixed;inset:0;z-index:9999;background:#0f2a44;overflow:hidden;transition:opacity .35s ease,visibility .35s}
@@ -454,6 +462,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
 <header>
   <div class="top"><h1 class="brand"><button class="brandb" data-inicio aria-label="corunauta: ir al inicio"><svg width="30" height="30" viewBox="10 10 80 80" aria-hidden="true"><rect x="45.5" y="60" width="9" height="24" rx="4.5" fill="#fff"/><circle cx="50" cy="40" r="22" fill="none" stroke="#fff" stroke-width="9"/><circle cx="50" cy="40" r="12.5" fill="none" stroke="#2bd47d" stroke-width="2.5" opacity=".45"/><circle cx="50" cy="40" r="7" fill="#2bd47d"/></svg>corunauta</button></h1><div class="live"><button class="lang" data-lang translate="no">EN</button><button id="upd" class="upd" disabled>Cargando…</button><button id="refresh" aria-label="Actualizar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button></div></div>
   <button class="godest" id="godest"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>¿A dónde vas?</span></button>
+  <button class="vozb" data-voz="1" aria-haspopup="dialog"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg><span><b>¿Qué bus viene?</b><small>Te lo decimos en voz alta</small></span></button>
   <div class="trip">
     <div class="route" id="route"></div>
     <button class="swap" id="swap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg><span id="swaplbl">Ver la vuelta</span></button>
@@ -570,8 +579,8 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
       <button class="sx pbstar" id="pbsave" aria-pressed="false" aria-label="Guardar parada"></button>
       <button class="sx" id="pbshare" aria-label="Compartir parada"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
       <button class="sx" id="pbx" aria-label="Cerrar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-    <div id="pbbody" aria-live="polite"></div>
-    <div class="pbact"><button class="pbgo" id="pbmap">Ver en el mapa</button><a class="pbgo" id="pbgo" target="_blank" rel="noopener">Cómo llegar</a></div>
+    <div id="pbbody"></div><p id="pbvivo" class="vh" aria-live="polite"></p>
+    <div class="pbact"><button class="pbgo" id="pbmap">Ver en el mapa</button><a class="pbgo" id="pbgo" target="_blank" rel="noopener">Cómo llegar</a><button class="pbgo" id="pbvoz" aria-haspopup="dialog">Escuchar y avisarme</button></div>
     <p class="legend" role="list" aria-label="Leyenda"><span class="t live" role="listitem">en vivo</span><span class="t old" role="listitem">bus sin señal</span><span class="t sched" role="listitem">horario programado</span></p>
   </div>
 </div>
@@ -588,6 +597,7 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
     <p class="hwhere" id="hwhere" aria-live="polite"></p>
     <h1 class="hq" id="hq-t" tabindex="-1">¿A dónde vas?</h1>
     <label class="srch"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="hq" type="search" autocomplete="off" enterkeyhint="search" aria-label="A dónde vas" placeholder="Calle, sitio, parada o línea…"></label><p id="hcount" class="vh" aria-live="polite"></p>
+    <button class="vozb" data-voz="1" aria-haspopup="dialog"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg><span><b>¿Qué bus viene?</b><small>Te lo decimos en voz alta</small></span></button>
     <button class="hcerca" id="hmipar" data-h="parada"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22V10"/><rect x="6" y="2" width="12" height="9" rx="2"/></svg><span>Paradas cerca de ti</span></button>
   </header>
   <div class="wb" id="hbody"></div>
@@ -616,6 +626,20 @@ footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
     <div class="svq" id="svq"></div>
     <button class="bigbtn" id="svok">Guardar</button>
     <button class="ghost" id="svno">Ahora no</button>
+  </div>
+</div>
+<div class="sheet" id="vzsheet" hidden>
+  <button class="scrim" id="vzscrim" aria-label="Cerrar" aria-hidden="true" tabindex="-1"></button>
+  <div class="pane" role="dialog" aria-modal="true" aria-labelledby="vz-t">
+    <div class="shd"><div><h2 id="vz-t" tabindex="-1">Buses en tu parada</h2></div>
+      <button class="sx" id="vzx" aria-label="Cerrar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <button class="vozb grande" id="vzgo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg><span><b>¿Qué bus viene?</b></span></button>
+    <p class="vztxt" id="vztxt" translate="no"></p>
+    <div id="vzbody"></div>
+    <button class="pbgo" id="vzbuscar">Buscar mi parada</button>
+    <label class="vzsw"><input type="checkbox" role="switch" id="vzvoz"><span><b>Voz de la app</b><small>Si usas VoiceOver o TalkBack y prefieres que lo lea él, apágala.</small></span></label>
+    <p class="note" id="vznota"></p>
+    <div class="vh" id="vzlive" aria-live="assertive" translate="no"></div>
   </div>
 </div>
 <div class="toast off" id="toast" role="status" aria-live="polite"></div>
@@ -727,6 +751,54 @@ let lastAt = 0;
 const $ = (s) => document.getElementById(s);
 const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+// Abre o cierra una hoja y deja inerte todo lo que no sea la de encima: con el lector de pantalla se podía deslizar
+// el dedo a lo de detrás (aria-modal solo no basta en TalkBack). Va en la misma llamada, no en un observador:
+// al cerrar, el foco vuelve enseguida al botón que la abrió y un elemento inerte no lo admite.
+function capa(id, ver) {
+  $(id).hidden = !ver;
+  const capas = [...document.querySelectorAll('.sheet, .wiz')], z = (e) => Number(getComputedStyle(e).zIndex) || 0;
+  let top = null;
+  for (const e of capas) if (!e.hidden && (!top || z(e) >= z(top))) top = e;
+  for (const e of document.querySelectorAll('body > header, #list, body > .tools, body > .about, body > footer, .sheet, .wiz')) e.inert = !!top && e !== top;
+}
+// Cambia solo lo que ha cambiado, en vez de rehacer el HTML entero: al repintar cada pocos segundos, VoiceOver y
+// TalkBack perdían el sitio por el que iban leyendo. Un nodo se conserva si es el mismo tipo con los mismos data-*
+// (así un botón nunca pasa a ser otro con el foco puesto).
+const POR_INDICE = ['k', 'g', 'r', 'o', 'p', 'i']; // data-* que son posición en una lista, no identidad
+function mismo(x, y) {
+  if (x.nodeType !== y.nodeType || x.nodeName !== y.nodeName) return false;
+  if (x.nodeType !== 1 || !x.dataset) return true;
+  const a = x.dataset, b = y.dataset, ks = Object.keys(b);
+  if (Object.keys(a).length !== ks.length || ks.some((k) => a[k] !== b[k])) return false;
+  return !ks.some((k) => POR_INDICE.includes(k)) || x.textContent === y.textContent;
+}
+function casa(a, b) {
+  let x = a.firstChild, y = b.firstChild;
+  while (y) {
+    const sy = y.nextSibling, sx = x && x.nextSibling;
+    if (!x) a.appendChild(y);
+    else if (!mismo(x, y)) a.replaceChild(y, x);
+    else if (x.nodeType !== 1) { if (x.data !== y.data) x.data = y.data; }
+    else {
+      for (const t of [...x.attributes]) if (!y.hasAttribute(t.name)) x.removeAttribute(t.name);
+      for (const t of y.attributes) if (x.getAttribute(t.name) !== t.value) x.setAttribute(t.name, t.value);
+      casa(x, y);
+    }
+    x = sx; y = sy;
+  }
+  while (x) { const sx = x.nextSibling; x.remove(); x = sx; }
+}
+function pinta(el, html) {
+  const t = document.createElement('template'), f = document.activeElement, dentro = f && f !== el && el.contains(f);
+  t.innerHTML = html;
+  if (I18N.arbol && !el.closest('[translate=no]')) I18N.arbol(t.content); // en inglés se compara ya traducido
+  const ks = dentro ? Object.keys(f.dataset).filter((k) => !POR_INDICE.includes(k)) : [];
+  casa(el, t.content);
+  if (dentro && !el.contains(f) && ks.length) {
+    const n = [...el.querySelectorAll(f.nodeName)].find((e) => ks.every((k) => e.dataset[k] === f.dataset[k]));
+    if (n) n.focus({ preventScroll: true });
+  }
+}
 const LOC = I18N.lang === 'en' ? 'en-GB' : 'es-ES';
 const hhmm = (t) => new Date(t).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' });
 
@@ -767,7 +839,7 @@ function renderTrip() {
     $('swaplbl').textContent = 'Ver la vuelta'; $('plan').hidden = true; return;
   }
   const n = names(cfg), home = cfg.temp ? (store.trips[0] && store.trips[0].origen.nombre) : cfg.origen.nombre;
-  $('route').innerHTML = '<span class="from">' + esc(n.from) + '</span>' + RARROW + '<span class="to">' + esc(n.to) + '</span>';
+  pinta($('route'), '<span class="from">' + esc(n.from) + '</span>' + RARROW + '<span class="to">' + esc(n.to) + '</span>');
   $('route').setAttribute('aria-label', 'De ' + n.from + ' a ' + n.to);
   const key = store.trips.map((t) => t.id + t.origen.nombre + t.destino.nombre).join('|') + cfg.id;
   if ($('drow').dataset.k !== key) {
@@ -837,7 +909,7 @@ function render() {
   if (!store.trips.length && !cfg.temp) { $('list').innerHTML = '<section class="card" style="padding-bottom:14px"><h2>¿A dónde vas?</h2><p class="sub">Dinos a dónde vas y te damos la parada y el bus.</p><button class="bigbtn" data-a="wizard">Buscar destino</button></section>'; return; }
   const stops = cfg[tab];
   if (!stops.length) { $('list').innerHTML = '<div class="card"><p class="sub">' + (cfg.temp ? 'No hay bus de vuelta desde ' + esc(cfg.destino.nombre) + '.' : document.body.classList.contains('editing') ? 'No hay paradas. Añade una abajo.' : 'No hay paradas. Pulsa «Editar paradas» para añadir una.') + '</p></div>'; if (document.body.classList.contains('editing') && AD.key !== tab + cfg.id) renderAdd(); return; }
-  if (!document.body.classList.contains('editing')) { renderList(stops); if (cfg.temp) saveBtn(); return; }
+  if (!document.body.classList.contains('editing')) { renderList(stops); return; }
   if (AD.key !== tab + cfg.id + stops.map((s) => s.id).join(',')) renderAdd();
   renderEdit(stops);
 }
@@ -992,8 +1064,9 @@ function goShort(b) {
 }
 function tchip(b) {
   const why = (b.miss ? '<span class="vh"> (pasa antes del que te da tiempo)</span>' : '') + (b.prog ? '<span class="vh"> (horario programado)</span>' : b.ghost || b.old ? '<span class="vh"> (bus sin señal)</span>' : '<span class="vh"> (en vivo)</span>');
-  return '<span class="t ' + src(b) + (b.miss ? ' gone' : '') + '">' + (b.left <= 1 && !b.prog ? '<span class="now">Llegando</span>' : hhmm(b.at) + '<small>' + b.left + ' min</small>') + why + '</span>';
+  return '<span class="t ' + src(b) + (b.miss ? ' gone' : '') + '">' + (b.left <= 1 && !b.prog ? '<span class="now">Llegando</span>' : hhmm(b.at) + '<small> ' + b.left + ' min</small>') + why + '</span>';
 }
+const tli = (b) => tchip(b).replace('<span class="t ', '<span role="listitem" class="t '); // dentro de una lista
 // ---------- Trayecto con un cambio (p. ej. 14 → 11) ----------
 // La entrada de la parada lleva `via`: { id: parada del 2.º bus, lines, baja, bus, pie, bus2, fin }.
 // El que manda es el segundo bus (suele pasar menos): la tarjeta dice cómo llegar a tiempo a él,
@@ -1248,7 +1321,7 @@ function renderList(stops) {
     else body = g.lines.map((x) => {
       const li = lineInfo(x.l);
       // Cada línea, una lista con su nombre (ronda 3, P10: el lector leía todas las horas seguidas).
-      return '<div class="ln' + (x.fav ? '' : ' other') + '"><div class="chip" style="background:' + li.c + '" aria-hidden="true">' + esc(li.n) + '</div><div class="ts" role="list" aria-label="Línea ' + esc(li.n) + '">' + x.list.map((b) => tchip(b).replace('<span class="t ', '<span role="listitem" class="t ')).join('') + '</div></div>';
+      return '<div class="ln' + (x.fav ? '' : ' other') + '"><div class="chip" style="background:' + li.c + '" aria-hidden="true">' + esc(li.n) + '</div><div class="ts" role="list" aria-label="Línea ' + esc(li.n) + '">' + x.list.map(tli).join('') + '</div></div>';
     }).join('');
     const on = g.s.id === pinned;
     return '<section class="stop' + (on ? ' pinned' : '') + '"><h3><button class="stopb" data-map="' + g.s.id + '" aria-haspopup="dialog" aria-label="Ver ' + esc(stopName(g.s.id)) + ' en el mapa">' + ICON.pin + '<span class="nm">' + esc(shortName(g.s.id)) + '</span>' + ICON_CHEVR + '</button>' + goShort(g.lead && g.lead.fav ? g.lead : null) +
@@ -1268,8 +1341,8 @@ function renderList(stops) {
   const empty = !all.length && !pending ? '<div class="card"><p class="sub">' + (errs.length === stops.length ? 'No se pudo conectar con iTranvías. Prueba a actualizar.' : 'Sin buses próximos ahora mismo.') + '</p></div>' : '';
   // Se repinta cada 15 s: sin esto, el lector de pantalla perdía el foco (se iba al principio de la página).
   const fa = document.activeElement, fl = fa && $('list').contains(fa) ? (fa.matches('.hero .lbl') ? '.hero .lbl' : ['data-map', 'data-a', 'data-pay', 'data-share', 'data-baja', 'data-hz', 'data-via', 'data-pb'].filter((k) => fa.hasAttribute(k)).map((k) => '[' + k + '="' + fa.getAttribute(k) + '"]')[0]) : null;
-  $('list').innerHTML = hero + a2hsHtml() + note + empty + '<h2 class="gh">' + (stops.length > 1 ? 'Tus paradas' : 'Tu parada') + '</h2>' + groups.map(card).join('') + missHtml +
-    '<p class="legend" role="list" aria-label="Leyenda"><span class="t live" role="listitem">en vivo</span><span class="t old" role="listitem">bus sin señal</span><span class="t sched" role="listitem">horario programado</span></p><button class="paylink" data-pay="1">¿Cómo se paga el bus?</button>' + SHARE_BTN;
+  pinta($('list'), hero + (cfg.temp ? SAVE_BTN : '') + a2hsHtml() + note + empty + '<h2 class="gh">' + (stops.length > 1 ? 'Tus paradas' : 'Tu parada') + '</h2>' + groups.map(card).join('') + missHtml +
+    '<p class="legend" role="list" aria-label="Leyenda"><span class="t live" role="listitem">en vivo</span><span class="t old" role="listitem">bus sin señal</span><span class="t sched" role="listitem">horario programado</span></p><button class="paylink" data-pay="1">¿Cómo se paga el bus?</button>' + SHARE_BTN);
   if (fl) { const e = $('list').querySelector(fl); if (e) e.focus({ preventScroll: true }); }
   if (focoRes && Date.now() - focoRes < 15000) { const h = $('list').querySelector('.hero .lbl'); if (h) { focoRes = 0; h.focus({ preventScroll: true }); } }
   if (ST) stUpdate();
@@ -1420,7 +1493,7 @@ async function loadStop(id) {
 // Tapada la lista (Mis paradas, el panel de una parada o «¿A dónde vas?»), no se piden sus paradas:
 // iTranvías admite 4 consultas/min por IP y el panel se quedaba sin cupo (1 dic, tablet: «Sin datos de
 // iTranvías» y luego horario programado en amarillo). Al destaparla se pide lo que esté viejo.
-const tapada = () => { try { return !$('home').hidden || !!PB || !!W; } catch (e) { return false; } }; // PB/W se declaran más abajo
+const tapada = () => { try { return !$('home').hidden || !!PB || !!W || !!VZ; } catch (e) { return false; } }; // PB/W/VZ se declaran más abajo
 function refreshSiViejo() {
   if (busy || tapada()) return;
   if (cfg[tab].some((x) => !data[x.id] || Date.now() - data[x.id].at > 25000)) refresh();
@@ -1484,10 +1557,10 @@ function openSheet() {
       '<small>' + esc((one ? '' : 'desde ' + t.origen.nombre + ' · ') + (sub || 'Sin paradas')) + '</small></span></button>' +
       '<button class="tedit" data-del="' + esc(t.id) + '" aria-label="Eliminar ' + esc(t.destino.nombre) + '">' + TRASH + '</button></div>';
   }).join('');
-  $('sheet').hidden = false;
+  capa('sheet', true);
   const first = $('triplist').querySelector('[aria-pressed=true]'); if (first) first.focus();
 }
-function closeSheet() { $('sheet').hidden = true; const c = $('drow').querySelector('[aria-pressed=true]'); if (c) c.focus(); }
+function closeSheet() { capa('sheet', false); const c = $('drow').querySelector('[aria-pressed=true]'); if (c) c.focus(); }
 $('scrim').onclick = closeSheet;
 $('sheet').addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
 $('triplist').onclick = (e) => {
@@ -1500,11 +1573,11 @@ $('triplist').onclick = (e) => {
       delArmed = t.id; del.classList.add('armed'); del.textContent = '¿Eliminar?'; return;
     }
     store.trips = store.trips.filter((x) => x !== t); delArmed = '';
-    if (!store.trips.length) { $('sheet').hidden = true; cfg = EMPTY; tab = 'ida'; save(); render(); openHome(); return; }
+    if (!store.trips.length) { capa('sheet', false); cfg = EMPTY; tab = 'ida'; save(); render(); openHome(); return; }
     if (t === cfg) setTrip(store.trips[0].id, 'ida'); else { save(); render(); }
     openSheet(); return;
   }
-  const b = e.target.closest('[data-trip]'); if (!b) return; $('sheet').hidden = true;
+  const b = e.target.closest('[data-trip]'); if (!b) return; capa('sheet', false);
   // Como los chips: se mantiene el sentido abierto.
   if (b.dataset.trip !== cfg.id) setTrip(b.dataset.trip, tab); };
 $('refresh').onclick = refresh;
@@ -1519,7 +1592,7 @@ $('list').addEventListener('toggle', (e) => {
   if (c.contains('nogo')) { const id = Number(e.target.dataset.s); if (e.target.open) edOpen.add(id); else edOpen.delete(id); }
 }, true);
 $('reset').onclick = () => openWizard({ trip: cfg });
-$('newtrip').onclick = () => { $('sheet').hidden = true; openHome(); };
+$('newtrip').onclick = () => { capa('sheet', false); openHome(); };
 $('list').onclick = (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.map) { openStop(Number(b.dataset.map), b); return; }
@@ -1714,8 +1787,8 @@ function renderMg() {
   const n = names(cfg);
   $('mgnote').textContent = 'Para ' + n.from + ' → ' + n.to + '. ' + (tab === 'ida' ? 'La vuelta' : 'La ida') + ' tiene su propio ajuste.';
 }
-function openMg(from) { mgFrom = from || null; renderMg(); $('mgsheet').hidden = false; const on = $('mgopts').querySelector('[aria-pressed=true]'); if (on) on.focus(); }
-function closeMg() { $('mgsheet').hidden = true; const f = mgFrom && document.contains(mgFrom) ? mgFrom : $('list').querySelector('[data-a=mg]') || $('mgplan'); if (f) f.focus(); }
+function openMg(from) { mgFrom = from || null; renderMg(); capa('mgsheet', true); const on = $('mgopts').querySelector('[aria-pressed=true]'); if (on) on.focus(); }
+function closeMg() { capa('mgsheet', false); const f = mgFrom && document.contains(mgFrom) ? mgFrom : $('list').querySelector('[data-a=mg]') || $('mgplan'); if (f) f.focus(); }
 $('mgopts').onclick = (e) => {
   const b = e.target.closest('[data-m]'); if (!b) return;
   try { localStorage.setItem(margenKey(), b.dataset.m); } catch (e) {}
@@ -1757,7 +1830,7 @@ function openStop(id, from, o) {
   $('st-t').textContent = stopName(id);
   $('smap').setAttribute('aria-label', 'Mapa: parada ' + stopName(id));
   $('smsg').textContent = 'Cargando el mapa…'; $('smsg').hidden = false;
-  $('stsheet').hidden = false;
+  capa('stsheet', true);
   stUpdate();
   $('stx').focus();
   if (!stHere() && !locDenied) autoTab();
@@ -1774,7 +1847,7 @@ function closeStop() {
   if (!ST) return;
   const id = ST.id, from = ST.from;
   if (ST.map) ST.map.destruir();
-  ST = null; $('stsheet').hidden = true;
+  ST = null; capa('stsheet', false);
   const f = from && document.contains(from) ? from : $('list').querySelector('[data-map="' + id + '"]');
   if (f) f.focus();
 }
@@ -1813,7 +1886,7 @@ function stUpdate() {
       }
     }
   }
-  $('stchips').innerHTML = chips;
+  pinta($('stchips'), chips);
   let box = '';
   if (b) {
     const li = lineInfo(b.linea), k = src(b);
@@ -1824,7 +1897,7 @@ function stUpdate() {
     else if (b.walk != null) { const s = b.left - b.walk; cls = s < 5 ? 'bad' : s < 10 ? 'warn' : 'ok'; big = s <= 0 ? '¡Sal ya!' : 'Sal en ' + s + ' min'; small = when; }
     box = '<div class="leave ' + cls + '">' + chip + '<span><b>' + big + '</b><small>' + small + '</small></span></div>';
   }
-  $('stleave').innerHTML = box;
+  pinta($('stleave'), box);
   // En la parada ya no hace falta «Cómo llegar»: queda «Listo».
   $('stgo').hidden = cerca; $('stok').hidden = !cerca; $('stnote').hidden = cerca || !q;
   if (q) { $('stgo').href = mapsLink(q); $('stgo').innerHTML = ICON.go + 'Cómo llegar andando'; }
@@ -1878,11 +1951,11 @@ function gtfsGet(path) { return fetch(PAGES + 'gtfs/' + path).then((r) => (r.ok 
 function openHz(from) {
   HZ.from = from || null;
   if (!HZ.ymd) { const d = new Date(); d.setDate(d.getDate() + 1); HZ.ymd = ymdOf(d); HZ.day = 1; }
-  $('hzsheet').hidden = false; $('hzx').focus();
+  capa('hzsheet', true); $('hzx').focus();
   try { const v = localStorage.getItem('mibus-hz-' + HZ.mode); if (v) $('hztime').value = v; } catch (e) {}
   hzDays(true); hzRun();
 }
-function closeHz() { $('hzsheet').hidden = true; if (HZ.from && document.contains(HZ.from)) HZ.from.focus(); }
+function closeHz() { capa('hzsheet', false); if (HZ.from && document.contains(HZ.from)) HZ.from.focus(); }
 // Ronda 2 (30 nov): 7 días (para llegar al sábado y al domingo sin el selector de fecha), y el campo de fecha
 // no se vuelve a pintar en cada cambio (se reiniciaba al escribir y perdía el foco).
 function hzDays(nuevo) {
@@ -1983,8 +2056,8 @@ $('hztime').onchange = () => { try { localStorage.setItem('mibus-hz-' + HZ.mode,
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-hz]'); if (b) openHz(b); });
 // «Cómo pagar el bus» (usabilidad, 30 nov: el turista buscó «billete» y no había nada en ninguna parte).
 let payFrom = null;
-function openPay(from) { payFrom = from || null; $('paysheet').hidden = false; $('payx').focus(); }
-function closePay() { $('paysheet').hidden = true; if (payFrom && document.contains(payFrom)) payFrom.focus(); payFrom = null; }
+function openPay(from) { payFrom = from || null; capa('paysheet', true); $('payx').focus(); }
+function closePay() { capa('paysheet', false); if (payFrom && document.contains(payFrom)) payFrom.focus(); payFrom = null; }
 $('payx').onclick = closePay; $('payscrim').onclick = closePay;
 $('paysheet').addEventListener('keydown', (e) => { if (e.key === 'Escape') closePay(); });
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-pay]'); if (b) openPay(b); });
@@ -1998,7 +2071,7 @@ function shareUrl(ref) { const p = SH && SH.parada; return 'https://corunauta.es
 function openShare(from, o) {
   shFrom = from || null; SH = o || null;
   $('sh-t').textContent = SH ? 'Compartir parada' : 'Compartir Corunauta';
-  $('shurl').innerHTML = SH ? '<span translate="no">' + esc(SH.nombre) + '</span><small>Parada nº ' + esc(SH.parada) + '</small>' : '<span translate="no">corunauta.es</span>'; $('shsheet').hidden = false; $('shx').focus();
+  $('shurl').innerHTML = SH ? '<span translate="no">' + esc(SH.nombre) + '</span><small>Parada nº ' + esc(SH.parada) + '</small>' : '<span translate="no">corunauta.es</span>'; capa('shsheet', true); $('shx').focus();
   $('shgo').hidden = !navigator.share;
   $('shcopy').className = navigator.share ? 'ghost' : 'bigbtn';
   if (isIOS()) $('shhow').textContent = 'Al abrirlo en Safari: botón Compartir → «Añadir a pantalla de inicio».';
@@ -2009,7 +2082,7 @@ function openShare(from, o) {
     box.innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); box.dataset.url = u;
   }).catch(() => { box.textContent = 'No se pudo cargar el QR. Copia el enlace.'; });
 }
-function closeShare() { $('shsheet').hidden = true; if (shFrom && document.contains(shFrom)) shFrom.focus(); shFrom = null; }
+function closeShare() { capa('shsheet', false); if (shFrom && document.contains(shFrom)) shFrom.focus(); shFrom = null; }
 $('shx').onclick = closeShare; $('shscrim').onclick = closeShare;
 $('shsheet').addEventListener('keydown', (e) => { if (e.key === 'Escape') closeShare(); });
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-share]'); if (b) openShare(b); });
@@ -2061,17 +2134,20 @@ function openPanel(id, o) {
   PB.back = !!(o.back && LN);
   $('pbback').hidden = !PB.back;
   if (PB.back) { const n = lineInfo(Number(LN.id)).n; $('pbback').textContent = '‹ Línea ' + n; $('pbback').setAttribute('aria-label', 'Volver a la línea ' + n); }
-  $('pbsheet').hidden = false;
+  capa('pbsheet', true);
+  $('pbvivo').textContent = '';
   pbRender(); pbLoad();
   PB.timer = setInterval(pbLoad, 30000);
   $('pbx').focus();
   if (!LIB) ensureLibs().then(() => { if (PB) pbRender(); }).catch(() => {});
 }
 async function pbLoad() {
-  if (!PB || document.hidden) return;
+  if (!PB || VZ || document.hidden) return;
   const id = PB.id, d = data[id];
   if (!(d && !d.err && Date.now() - d.at < 20000)) await loadStop(id); // recién consultada (la de tu trayecto): no se repite
   if (PB && PB.id === id) pbRender();
+  // Al lector se le dice una vez que ya hay horas; antes las releía todas cada 30 s.
+  if (PB && PB.id === id && !PB.dicho) { PB.dicho = true; const d2 = data[id]; $('pbvivo').textContent = d2 && (d2.lineas || []).length ? 'Horas cargadas' : 'Sin buses próximos'; }
 }
 // El búho casi nunca tiene «próximos»: a qué horas pasa por esta parada, del GTFS (ronda 3, N5: «No buses coming»
 // sin días ni horas y el Erasmus creyó que la app se contradecía).
@@ -2118,19 +2194,210 @@ function pbRender() {
   // Vista completa (Yomer, 1 dic): tu línea arriba en grande con sus 3 próximos; debajo, las demás con su próximo.
   // Tocar el número de una línea la marca como la tuya (y si la parada está guardada, se guarda con ella).
   const mine = PB.linea != null && by.has(PB.linea) ? PB.linea : null, otras = ls.filter((l) => l !== mine);
-  const horas = (l, n) => { const list = by.get(l).slice(0, n); return list.length ? list.map(tchip).join('') : '<span class="none">' + (lineInfo(l).n === 'BUH' ? buhAqui(id, l) : 'Sin buses próximos') + '</span>'; };
+  const horas = (l, n) => { const list = by.get(l).slice(0, n); return list.length ? list.map(tli).join('') : '<span class="none" role="listitem">' + (lineInfo(l).n === 'BUH' ? buhAqui(id, l) : 'Sin buses próximos') + '</span>'; };
   h = '';
   if (mine != null) {
     const li = lineInfo(mine);
-    h += '<div class="pbmine"><div class="pbmr"><span class="lab">Tu línea</span><button class="chip" data-mia="' + mine + '" style="background:' + li.c + '" aria-pressed="true" aria-label="Línea ' + esc(li.n) + ', tu línea">' + esc(li.n) + '</button></div><div class="pbmt">' + horas(mine, 3) + '</div></div>';
+    h += '<div class="pbmine"><div class="pbmr"><span class="lab">Tu línea</span><button class="chip" data-mia="' + mine + '" style="background:' + li.c + '" aria-pressed="true" aria-label="Línea ' + esc(li.n) + ', tu línea">' + esc(li.n) + '</button></div><div class="pbmt" role="list" aria-label="Línea ' + esc(li.n) + '">' + horas(mine, 3) + '</div></div>';
   } else if (PB.linea == null && ls.length > 1) h += '<p class="note pbhint">¿Cuál es tu línea? Toca su número y la guardamos con la parada.</p>';
   if (otras.length) h += (mine != null ? '<div class="lab pbol">Otras líneas en esta parada</div>' : '') + '<div class="pbl">' + otras.map((l) => {
     const li = lineInfo(l);
-    return '<div class="ln"><button class="chip" data-mia="' + l + '" style="background:' + li.c + '" aria-pressed="false" aria-label="Línea ' + esc(li.n) + ', marcar como tu línea">' + esc(li.n) + '</button><div class="ts">' + horas(l, mine != null ? 1 : 2) + '</div></div>';
+    return '<div class="ln"><button class="chip" data-mia="' + l + '" style="background:' + li.c + '" aria-pressed="false" aria-label="Línea ' + esc(li.n) + ', marcar como tu línea">' + esc(li.n) + '</button><div class="ts" role="list" aria-label="Línea ' + esc(li.n) + '">' + horas(l, mine != null ? 1 : 2) + '</div></div>';
   }).join('') + '</div>';
   }
-  $('pbbody').innerHTML = h;
+  pinta($('pbbody'), h);
 }
+// ---------- «¿Qué bus viene?»: tu parada y sus buses en voz alta, y aviso a 2 minutos ----------
+// Para personas ciegas o con baja visión, y para quien no quiere mirar la pantalla. Qué se dice y cuándo se avisa
+// está en voz.js. Una sola parada consultada, como mucho cada 30 s (cada 60 s si el bus aún está lejos).
+// VZ: { id, sitio, cerca, fija, from, aviso, timer, turno, texto, bloqueo }
+let VZ = null, vzAudio = null, vzDicho = null;
+const VF = MiBusVoz.frases(I18N.lang);
+const vzConVoz = () => { try { return localStorage.getItem('mibus-voz') !== 'no'; } catch (e) { return true; } };
+// La voz de la app o el lector de pantalla, nunca los dos: hablarían a la vez. Si la voz no arranca (sin voces
+// instaladas, o el navegador no la deja), lo dice el lector.
+function vzLector(t) { $('vzlive').textContent = ''; setTimeout(() => { if (VZ) $('vzlive').textContent = t; }, 80); }
+function vzCalla() { clearTimeout(vzDi.t); vzDicho = null; try { speechSynthesis.cancel(); } catch (e) {} }
+function vzDi(t) {
+  if (!VZ) return;
+  if (!vzConVoz() || !window.speechSynthesis) { vzLector(t); return; }
+  if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+  clearTimeout(vzDi.t);
+  const u = new SpeechSynthesisUtterance(t); u.lang = LOC;
+  const falla = () => { if (vzDicho !== u) return; vzDicho = null; clearTimeout(vzDi.t); try { speechSynthesis.cancel(); } catch (e) {} vzLector(t); };
+  u.onstart = () => clearTimeout(vzDi.t);
+  u.onerror = falla;
+  vzDicho = u; // guardada: sin referencia, Chrome la borra a media frase
+  vzDi.t = setTimeout(falla, 2500);
+  speechSynthesis.speak(u);
+}
+function vzTexto(t, callado) { if (!VZ) return; VZ.texto = t; $('vztxt').textContent = t; if (!callado) vzDi(t); }
+// Tres pitidos y vibración. El iPhone no deja vibrar a las webs: ahí, pitido y voz. El audio se abre con el toque
+// de «Avísame», que es cuando el navegador lo permite.
+function vzAbreAudio() {
+  try { vzAudio = vzAudio || new (window.AudioContext || window.webkitAudioContext)(); if (vzAudio.state !== 'running') vzAudio.resume(); } catch (e) {}
+}
+function vzPita() {
+  try { if (navigator.vibrate) navigator.vibrate([400, 150, 400, 150, 800]); } catch (e) {}
+  if (!vzAudio) return;
+  try {
+    for (let i = 0; i < 3; i++) {
+      const o = vzAudio.createOscillator(), g = vzAudio.createGain(), t = vzAudio.currentTime + i * 0.28;
+      o.frequency.value = 880; g.gain.setValueAtTime(0.35, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+      o.connect(g); g.connect(vzAudio.destination); o.start(t); o.stop(t + 0.23);
+    }
+  } catch (e) {}
+}
+// Con la pantalla bloqueada el móvil para la web y no habría aviso: mientras hay uno puesto, no se apaga sola.
+async function vzDespierta() {
+  if (!VZ || !VZ.aviso || VZ.bloqueo || !navigator.wakeLock || document.hidden) return;
+  const z = VZ;
+  try {
+    const b = await navigator.wakeLock.request('screen');
+    if (VZ !== z || !z.aviso) { b.release(); return; }
+    z.bloqueo = b; b.addEventListener('release', () => { if (z.bloqueo === b) z.bloqueo = null; });
+  } catch (e) {}
+}
+function vzSuelta() { if (VZ && VZ.bloqueo) { const b = VZ.bloqueo; VZ.bloqueo = null; b.release().catch(() => {}); } }
+// Una lectura nueva (no `here`, que puede tener un minuto: andando son 80 m, otra parada). Si la primera es
+// imprecisa se espera un poco a otra mejor.
+function vzUbica() {
+  return new Promise((ok, ko) => {
+    if (!navigator.geolocation) { ko({ code: 2 }); return; }
+    let mejor = null, w = null, t = 0;
+    const fin = () => { clearTimeout(t); if (w != null) navigator.geolocation.clearWatch(w); ok(mejor); };
+    w = navigator.geolocation.watchPosition((p) => {
+      setHere(p); locDenied = false;
+      const acc = p.coords.accuracy || 9999;
+      if (!mejor) t = setTimeout(fin, 4000);
+      if (!mejor || acc < mejor.acc) mejor = { p: [p.coords.latitude, p.coords.longitude], acc: acc };
+      if (mejor.acc <= 25) setTimeout(fin, 0);
+    }, (e) => { if (mejor) return; navigator.geolocation.clearWatch(w); if (e.code === 1) locDenied = true; ko(e); }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 });
+  });
+}
+const vzBuses = () => busesOf(Number(VZ.id), null).map((b) => Object.assign(b, { n: lineInfo(Number(b.linea)).n, hacia: LIB ? MiBusVoz.destinos(LIB.P, b.linea, VZ.id) : [] }));
+const vzNombre = (b) => VF.bus(b);
+function openVoz(o) {
+  if (VZ) return;
+  VZ = { id: o.id != null ? String(o.id) : null, sitio: null, cerca: [], fija: o.id != null, from: o.from || null, aviso: null, timer: 0, turno: 0, texto: '', bloqueo: null, pedidoAt: 0 };
+  $('vztxt').textContent = ''; $('vzlive').textContent = ''; $('vzbody').innerHTML = '';
+  $('vzvoz').checked = vzConVoz();
+  $('vznota').textContent = isIOS() ? 'El aviso suena con esta pantalla abierta y el móvil desbloqueado. En iPhone suena pero no vibra: las webs no pueden.' : 'El aviso suena con esta pantalla abierta y el móvil desbloqueado. También vibra, si tu móvil lo permite.';
+  capa('vzsheet', true); document.querySelector('#vzsheet .pane').scrollTop = 0;
+  $('vzgo').focus({ preventScroll: true });
+  VZ.timer = setInterval(vzTick, 1000);
+  if (!o.espera) vzPregunta();
+}
+function closeVoz() {
+  if (!VZ) return;
+  const f = VZ.from, habia = !!VZ.aviso;
+  clearInterval(VZ.timer); vzSuelta(); vzCalla(); VZ = null;
+  capa('vzsheet', false);
+  refreshSiViejo(); if (PB) pbLoad();
+  if (f && document.contains(f)) f.focus();
+  if (habia) toast('Aviso quitado');
+}
+// El botón grande. Con la parada elegida a mano o un aviso puesto no se vuelve a buscar dónde estás.
+async function vzPregunta() {
+  const z = VZ, turno = ++z.turno, sigue = () => VZ === z && z.turno === turno;
+  // Se habla ya, dentro del toque: el iPhone solo deja hablar después si la primera frase sale de un toque.
+  vzTexto(z.fija || z.aviso ? VF.consultando(MiBusVoz.hablado(pbName(z.id))) : VF.buscando);
+  try { await ensureLibs(); } catch (e) { if (sigue()) vzTexto(VF.sinConexion); return; }
+  if (!sigue()) return;
+  if (!z.fija && !z.aviso) {
+    let yo;
+    try { yo = await vzUbica(); } catch (e) { if (sigue()) vzTexto(e && e.code === 1 ? VF.sinPermiso : VF.sinUbicacion); return; }
+    if (!sigue()) return;
+    if (yo.acc > APROX_M) { vzTexto(VF.sinUbicacion); return; }
+    z.cerca = LIB.P.paradasCerca(yo.p, 1000, 12);
+    const s = MiBusVoz.elegirParada(z.cerca, yo.acc, store.paradas.map((x) => x.id));
+    if (!s) { z.id = null; z.sitio = null; vzPinta(); vzTexto(VF.lejos); return; }
+    z.id = String(s.parada.id);
+    z.sitio = { id: z.id, nombre: s.parada.nombre, metros: s.parada.metros, enElla: s.enElla, duda: s.duda };
+  } else if (!z.sitio || z.fija) {
+    z.sitio = { id: z.id, nombre: pbName(z.id), elegida: true };
+    const q = LIB.meta.pos[z.id];
+    if (!z.cerca.length && q) z.cerca = LIB.P.paradasCerca(q, 250, 12);
+  }
+  await vzCarga(20000);
+  if (!sigue()) return;
+  vzPinta();
+  const d = data[z.id];
+  vzTexto(!d || (d.err && !(d.lineas || []).length) ? VF.donde(z.sitio) + ' ' + VF.sinDatos : VF.resumen(z.sitio, vzBuses(), Date.now()));
+}
+async function vzCarga(vale) {
+  const z = VZ, id = Number(z.id), d = data[id];
+  z.pedidoAt = Date.now();
+  if (d && !d.err && Date.now() - d.at < vale) return true;
+  const ok = await loadStop(id);
+  if (VZ === z && Number(z.id) === id && z.aviso) z.aviso = ok ? MiBusVoz.seguir(z.aviso, vzBuses()) : Object.assign({}, z.aviso, { old: true });
+  return ok;
+}
+function vzPinta() {
+  if (!VZ) return;
+  if (!VZ.sitio) { pinta($('vzbody'), ''); return; }
+  const now = Date.now(), ls = MiBusVoz.porLinea(vzBuses());
+  let h = '';
+  if (ls.length) h += '<h3>Próximos buses</h3><ul>' + ls.map((b) => {
+    const on = !!VZ.aviso && Number(VZ.aviso.linea) === Number(b.linea), n = vzNombre(b);
+    return '<li class="vzl" data-l="' + esc(b.linea) + '"><p translate="no"><b>' + esc(VF.linea(b.n) + ', ' + VF.cuando(on ? VZ.aviso : b, now)) + '</b> <span>' + esc(n.replace(/^[^,]*, /, '')) + '</span></p>' +
+      '<button data-avisa="' + esc(b.linea) + '" aria-pressed="' + on + '">' + (on ? 'Quitar aviso' : 'Avísame a 2 minutos') + '<span class="vh" translate="no">: ' + esc(n) + '</span></button></li>';
+  }).join('') + '</ul>';
+  // Otras paradas: con su número, lo lejos que están y hacia dónde van sus buses (es lo que distingue una acera de la otra).
+  const otras = VZ.aviso ? [] : VZ.cerca.filter((p) => String(p.id) !== VZ.id).slice(0, 4);
+  if (otras.length) h += '<h3>Otras paradas cerca</h3><ul translate="no">' + otras.map((p) => {
+    const l = p.lineas[0], ha = l != null ? VF.hacia(MiBusVoz.destinos(LIB.P, l, p.id).map(MiBusVoz.hablado)) : '';
+    return '<li><button class="vzp" data-vzp="' + esc(p.id) + '">' + esc(VF.elegida(MiBusVoz.hablado(p.nombre), p.id) + ' ' + VF.lineas(p.lineas.map((x) => lineInfo(Number(x)).n), ha)) + '</button></li>';
+  }).join('') + '</ul>';
+  pinta($('vzbody'), h);
+}
+async function vzTick() {
+  const z = VZ;
+  if (!z || !z.sitio || z.ocupado) return;
+  // El móvil tuvo la app parada (otra app delante, pantalla bloqueada): la hora que había ya no vale, se pide antes de avisar.
+  const parada = z.tick && Date.now() - z.tick > 5000;
+  z.tick = Date.now();
+  if (parada && z.aviso) { z.ocupado = true; await vzCarga(20000); z.ocupado = false; if (VZ !== z) return; z.tick = Date.now(); }
+  const now = Date.now(), a = z.aviso, q = a && MiBusVoz.toca(a, now);
+  if (q) {
+    const n = vzNombre(a);
+    z.aviso = null; vzSuelta(); vzPinta(); vzPita();
+    vzTexto(q === 'avisar' ? VF.avisar(n, VF.cuando(a, now)) : VF.perdido(VF.la(a.n)));
+    return;
+  }
+  if (now - z.pedidoAt >= MiBusVoz.cadaMs(a, now) && (!document.hidden || a)) vzCarga(20000).then(vzPinta);
+  if (Math.floor(now / 5000) !== z.p5) { z.p5 = Math.floor(now / 5000); vzPinta(); }
+}
+function vzAvisa(linea) {
+  vzAbreAudio();
+  if (VZ.aviso && Number(VZ.aviso.linea) === linea) { VZ.aviso = null; vzSuelta(); vzPinta(); vzTexto(VF.avisoOff); return; }
+  const b = MiBusVoz.porLinea(vzBuses()).find((x) => Number(x.linea) === linea); if (!b) return;
+  const now = Date.now(), n = vzNombre(b);
+  if (b.at - now <= MiBusVoz.AVISO_MS) { vzTexto(VF.avisoYa(n, VF.cuando(b, now))); return; }
+  VZ.aviso = { linea: b.linea, n: b.n, hacia: b.hacia, at: b.at, prog: b.prog, old: b.old, faltas: 0 };
+  vzDespierta(); vzPinta();
+  vzTexto(VF.avisoOn(VF.la(b.n) + n.slice(VF.linea(b.n).length), VF.en(MiBusVoz.minutos(b.at, now), b.prog).replace(/^(en|in) /, '')));
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-voz]'); if (b) openVoz({ from: b }); });
+$('pbvoz').onclick = () => { if (PB) openVoz({ id: PB.id, from: $('pbvoz') }); };
+$('vzgo').onclick = vzPregunta;
+$('vzx').onclick = closeVoz; $('vzscrim').onclick = closeVoz;
+$('vzsheet').addEventListener('keydown', (e) => { if (e.key === 'Escape') closeVoz(); });
+$('vzvoz').onchange = () => {
+  const on = $('vzvoz').checked;
+  try { localStorage.setItem('mibus-voz', on ? 'si' : 'no'); } catch (e) {}
+  vzCalla(); if (on && VZ.texto) vzDi(VZ.texto);
+};
+$('vzbuscar').onclick = () => {
+  closeVoz(); closePanel();
+  if ($('home').hidden) openHome();
+  H.parada = true; H.pick = false; H.casa = false; H.msg = null; H.q = ''; H.res = []; $('hq').value = ''; hRender(); $('hq').focus();
+};
+$('vzbody').onclick = (e) => {
+  const b = e.target.closest('button'); if (!b || !VZ) return;
+  if (b.dataset.avisa != null) vzAvisa(Number(b.dataset.avisa));
+  else if (b.dataset.vzp != null) { VZ.id = b.dataset.vzp; VZ.fija = true; VZ.sitio = null; vzPinta(); $('vzgo').focus({ preventScroll: true }); document.querySelector('#vzsheet .pane').scrollTop = 0; vzPregunta(); }
+};
 // ---------- Página de la línea: sus paradas por sentido → el panel de la parada ----------
 // Usabilidad (30 nov, n.º 9): quien sabe su línea pero no el nombre de su parada.
 let LN = null;
@@ -2151,7 +2418,7 @@ function openLine(id, from) {
   // domingo o festivo, de 00:05 a 05:40 (test/i18n.test.js comprueba que el GTFS sigue diciendo eso).
   $('ln-s').textContent = li.n === 'BUH' ? 'Búho, bus nocturno · Elige tu parada' : 'Elige tu parada para ver cuándo pasa';
   $('lnbuh').hidden = li.n !== 'BUH';
-  $('lnsheet').hidden = false;
+  capa('lnsheet', true);
   lnRender();
   const n = $('lnlist').querySelector('.near'); if (n) n.scrollIntoView({ block: 'center' });
   $('lnx').focus();
@@ -2187,23 +2454,23 @@ function lnRender() {
     (i === 0 ? '<span class="tag">Salida</span> · ' : i === ult ? '<span class="tag">Final</span> · ' : '') +
     (x.id === near ? 'La más cerca de ti · ' + distTxt(nd * 1000) : 'Parada nº ' + esc(x.id)) + '</small></span>' + ICON.chev + '</button>').join('');
 }
-function closeLine() { if (!LN) return; const f = LN.from; LN = null; $('lnsheet').hidden = true; if (f && document.contains(f)) f.focus(); }
+function closeLine() { if (!LN) return; const f = LN.from; LN = null; capa('lnsheet', false); if (f && document.contains(f)) f.focus(); }
 $('lnx').onclick = closeLine; $('lnscrim').onclick = closeLine;
 $('lnsheet').addEventListener('keydown', (e) => { if (e.key === 'Escape' && !PB) closeLine(); });
 $('lnseg').onclick = (e) => { const b = e.target.closest('[data-k]'); if (!b || !LN) return; LN.sel = Number(b.dataset.k); lnRender(); $('lnlist').scrollTop = 0; };
 // Ronda 2 (n.º 13): la parada se abría encima de la línea y había que cerrar dos hojas. Ahora la sustituye, con «‹ Línea 5» para volver.
-$('lnlist').onclick = (e) => { const b = e.target.closest('[data-lp]'); if (!b || !LN) return; LN.ret = b.dataset.lp; $('lnsheet').hidden = true; openPanel(b.dataset.lp, { linea: LN.id, from: LN.from, back: true }); };
+$('lnlist').onclick = (e) => { const b = e.target.closest('[data-lp]'); if (!b || !LN) return; LN.ret = b.dataset.lp; capa('lnsheet', false); openPanel(b.dataset.lp, { linea: LN.id, from: LN.from, back: true }); };
 function closePanel() {
   if (!PB) return;
-  const f = PB.from, back = PB.back; clearInterval(PB.timer); PB = null; $('pbsheet').hidden = true;
+  const f = PB.from, back = PB.back; clearInterval(PB.timer); PB = null; capa('pbsheet', false);
   refreshSiViejo();
   if (back && LN) LN = null; // la línea quedó escondida debajo: se cierra con ella
   if (f && document.contains(f)) f.focus();
 }
 $('pbback').onclick = () => {
   if (!PB || !LN) return;
-  clearInterval(PB.timer); PB = null; $('pbsheet').hidden = true;
-  $('lnsheet').hidden = false;
+  clearInterval(PB.timer); PB = null; capa('pbsheet', false);
+  capa('lnsheet', true);
   const r = $('lnlist').querySelector('[data-lp="' + LN.ret + '"]');
   if (r) { r.scrollIntoView({ block: 'center' }); r.focus({ preventScroll: true }); } else $('lnx').focus();
 };
@@ -2311,7 +2578,7 @@ function openWizard(o) {
     // «＋ Nuevo» desde los chips: sales del mismo sitio que el trayecto abierto; vamos directos a «¿a dónde vas?».
     W.origen = { nombre: o.desde.origen.nombre, pos: endPos(o.desde, 'origen') }; W.step = 2;
   }
-  $('wiz').hidden = false; document.body.style.overflow = 'hidden';
+  capa('wiz', true); document.body.style.overflow = 'hidden';
   wRender();
   wLoadLibs();
   if (!W.trip && !W.origen) wLocate();
@@ -2321,7 +2588,7 @@ function wLoadLibs() {
   ensureLibs().then((l) => { if (W !== w) return; W.lib = l; if (W.libErr) W.err = ''; W.libErr = false; if (W.step === 3) wCompute(); wRender(); })
     .catch(() => { if (W !== w) return; W.libErr = true; W.err = 'No se pudieron cargar las paradas. Comprueba la conexión y vuelve a intentarlo.'; wRender(); });
 }
-function closeWizard() { if (W && W.map) W.map.destruir(); W = null; $('wiz').hidden = true; document.body.style.overflow = ''; refreshSiViejo(); }
+function closeWizard() { if (W && W.map) W.map.destruir(); W = null; capa('wiz', false); document.body.style.overflow = ''; refreshSiViejo(); }
 function toast(t, act) {
   // Ronda 3 (P10, a11y): el aviso no se anunciaba porque se escribía y se mostraba a la vez estando «hidden».
   // Ahora #toast siempre está en el árbol de accesibilidad (oculto con .off) y el texto llega en el tick siguiente.
@@ -2741,7 +3008,7 @@ function renderWhere() {
     const h = stHere(), from = endPos(cfg, tab === 'ida' ? 'origen' : 'destino');
     if (h && from && km(h.p, from) <= CERCA_DESTINO_KM) t = 'Estás en ' + names(cfg).from;
   }
-  el.hidden = !t; el.innerHTML = t ? ICON_NAV + esc(t) : '';
+  el.hidden = !t; pinta(el, t ? ICON_NAV + esc(t) : '');
 }
 function cuando(at) {
   const d = new Date(at), days = Math.round((new Date(new Date().toDateString()) - new Date(d.toDateString())) / 864e5);
@@ -2759,8 +3026,7 @@ function addRecent(d) {
 function openHome() {
   const fa = document.activeElement; H.from = fa && fa !== document.body && !$('home').contains(fa) ? fa : null; // al cerrar, el foco vuelve aquí
   H.q = ''; H.contada = false; H.msg = null; H.pick = false; H.parada = false; H.pend = null; H.wait = false; H.casa = false; H.busy = ''; H.origen = origenGuardado(); $('hq').value = '';
-  $('home').hidden = false; document.body.style.overflow = 'hidden'; $('home').scrollTop = 0;
-  FONDO().forEach((e) => { e.inert = true; });
+  capa('home', true); document.body.style.overflow = 'hidden'; $('home').scrollTop = 0;
   mpEdit = false;
   hRender(); mpLoad();
   // Al título, no al campo: en el móvil abriría el teclado nada más entrar.
@@ -2768,11 +3034,9 @@ function openHome() {
   ensureLibs().then(() => { if ($('home').hidden) return; if (H.q.trim()) hSearch(); else hRender(); }).catch(() => {});
   if (!stHere() && !locDenied && !locBusy) autoTab();
 }
-// Ronda 2 (a11y): «¿A dónde vas?» es un diálogo: lo de detrás queda inerte y el foco entra en él.
-const FONDO = () => document.querySelectorAll('body > header, #list, body > .tools, body > .about, body > footer');
 function closeHome() {
   const was = !$('home').hidden;
-  $('home').hidden = true; document.body.style.overflow = ''; FONDO().forEach((e) => { e.inert = false; });
+  capa('home', false); document.body.style.overflow = '';
   // Ronda 3 (P10): con Escape o «Cerrar», el foco se perdía; vuelve a lo que abrió el diálogo («Otro destino…»).
   const f = H.from; H.from = null;
   if (was) setTimeout(refreshSiViejo, 0);
@@ -2788,7 +3052,7 @@ function hRender() {
   else if (locDenied || !navigator.geolocation) w = '<span>Sin tu ubicación</span><button data-h="otro">Elegir desde dónde sales</button>';
   else if (locFail && !locBusy) w = '<span>No encontramos tu ubicación</span><button data-h="loc">Reintentar</button>';
   else w = '<span>Buscando tu ubicación…</span><button data-h="otro">Salgo de otro sitio</button>';
-  $('hwhere').innerHTML = w;
+  pinta($('hwhere'), w);
   $('hq-t').textContent = H.parada ? '¿Cuál es tu parada?' : H.casa ? '¿Qué sitio quieres guardar?' : H.pick ? '¿Desde dónde sales?' : '¿A dónde vas?';
   const q = $('hq');
   q.placeholder = H.parada ? 'Número, nombre, calle o barrio…' : H.casa ? 'Calle y número…' : H.pick ? 'Tu calle, una parada…' : 'Calle, sitio, parada o línea…';
@@ -2911,13 +3175,13 @@ function hCercaDe() {
 }
 function hBody() {
   const box = $('hbody'), o = origin();
-  if (H.wait && H.pend) { box.innerHTML = '<div class="here">' + ICON_PIN + '<span><b>Buscando tu ubicación para ir a ' + esc(H.pend.nombre) + '…</b><small>En cuanto te encontremos, seguimos solos</small></span></div><button class="bigbtn" data-h="otro">Salgo de otro sitio</button>'; return; }
-  if (H.busy) { box.innerHTML = '<div class="here">' + ICON_PIN + '<span><b>Buscando cómo llegar a ' + esc(H.busy) + '…</b><small>Paradas y buses desde ' + esc(o && o.nombre !== 'Aquí' ? o.nombre : 'donde estás') + '</small></span></div>'; return; }
+  if (H.wait && H.pend) { pinta(box, '<div class="here">' + ICON_PIN + '<span><b>Buscando tu ubicación para ir a ' + esc(H.pend.nombre) + '…</b><small>En cuanto te encontremos, seguimos solos</small></span></div><button class="bigbtn" data-h="otro">Salgo de otro sitio</button>'); return; }
+  if (H.busy) { pinta(box, '<div class="here">' + ICON_PIN + '<span><b>Buscando cómo llegar a ' + esc(H.busy) + '…</b><small>Paradas y buses desde ' + esc(o && o.nombre !== 'Aquí' ? o.nombre : 'donde estás') + '</small></span></div>'); return; }
   // Un solo buscador (Yomer, 1 dic): sin «Mi parada» aparte. Si no tienes paradas guardadas, «Paradas cerca de ti».
   $('hmipar').hidden = H.parada || H.pick || H.casa || !!store.paradas.length || !!H.q.trim();
-  if (H.parada) { box.innerHTML = hParadaHtml(); return; }
+  if (H.parada) { pinta(box, hParadaHtml()); return; }
   let h = '';
-  if (H.msg) h += '<div class="wcard"><b>' + esc(H.msg.t) + '</b>' + (H.msg.s ? '<p class="note">' + esc(H.msg.s) + '</p>' : '') + (H.msg.anyway ? '<button class="bigbtn" data-h="anyway">Ver los buses igualmente</button>' : '') + '</div>';
+  if (H.msg) h += '<div class="wcard"><b id="hmsg" tabindex="-1">' + esc(H.msg.t) + '</b>' + (H.msg.s ? '<p class="note">' + esc(H.msg.s) + '</p>' : '') + (H.msg.anyway ? '<button class="bigbtn" data-h="anyway">Ver los buses igualmente</button>' : '') + '</div>';
   if (H.q.trim()) {
     // «5», «línea 5», «UDC»: la línea con sus extremos, y cómo usarla aquí (la app va por destino).
     const ls = LIB ? LIB.B.lineas(H.q, LIB.meta) : [];
@@ -2941,7 +3205,7 @@ function hBody() {
     else if (H.searching || (!ls.length && !paga)) h += '<p class="note">' + (H.searching ? 'Buscando…' : 'Sin resultados. Prueba con el nombre de la calle o de un sitio conocido.') + '</p>';
     const n = (LIB ? H.res.length : 0) + ls.length + (paga ? 1 : 0);
     if (!H.searching && LIB) $('hcount').textContent = n ? n + (n === 1 ? ' resultado' : ' resultados') : 'Sin resultados';
-    box.innerHTML = h; return;
+    pinta(box, h); return;
   }
   $('hcount').textContent = '';
   if (!store.trips.length && !store.paradas.length && !H.pick && !H.msg) h += '<p class="note" style="font-size:15px">Dinos a dónde vas. <b style="color:var(--ink)">La parada y el bus te los damos nosotros.</b></p>';
@@ -2972,7 +3236,9 @@ function hBody() {
   // Las líneas, al final y en una sola fila que se desliza: en la cuadrícula empujaban los destinos fuera de la pantalla (Yomer, 30 nov).
   if (!H.pick) { const al = document.querySelector('.about .alines'); if (al) h += '<div class="lab" id="hl-t">¿Ya sabes tu línea?</div><div class="alines hlines" role="group" aria-labelledby="hl-t">' + al.innerHTML + '</div><p class="note">O busca tu parada arriba, por su nombre o su número.</p>'; }
   if (!H.pick) h += '<div class="foot2"><button class="paylink" data-pay="1">¿Cómo se paga el bus?</button>' + SHARE_BTN + '</div>';
-  box.innerHTML = h;
+  pinta(box, h);
+  // El botón que lo pidió ya no está: el foco, al mensaje («Mejor andando», «No encontramos tu ubicación»), que así se lee.
+  if (H.msg && H.msg !== H.msgVisto) { H.msgVisto = H.msg; $('hmsg').focus({ preventScroll: true }); }
 }
 function hSearch() {
   const q = H.q;
@@ -3088,7 +3354,7 @@ $('godest').onclick = openHome;
 // El logo lleva al inicio («¿A dónde vas?») desde cualquier sitio: cierra lo que haya abierto encima.
 document.addEventListener('click', (e) => {
   if (!e.target.closest('[data-inicio]')) return;
-  closePanel(); closeLine(); closeStop(); closeHz(); closePay(); closeMg(); closeSave();
+  closeVoz(); closePanel(); closeLine(); closeStop(); closeHz(); closePay(); closeMg(); closeSave();
   if (document.body.classList.contains('editing')) $('editbtn').click();
   openHome();
 });
@@ -3099,11 +3365,7 @@ document.addEventListener('click', (e) => {
 });
 
 // «Guardar destino» (el destino temporal pasa a tus destinos) y «Guarda tu casa» (tu ubicación, con nombre).
-function saveBtn() {
-  const html = '<button class="dadd sv" data-a="savetemp"><i>' + IC_STAR + '</i>Guardar destino</button><p class="note" style="margin:-4px 6px 0">Aunque no lo guardes, lo tendrás en Recientes.</p>';
-  const hero = $('list').querySelector('.hero');
-  if (hero) hero.insertAdjacentHTML('afterend', html); else $('list').insertAdjacentHTML('afterbegin', html);
-}
+const SAVE_BTN = '<button class="dadd sv" data-a="savetemp"><i>' + IC_STAR + '</i>Guardar destino</button><p class="note" style="margin:-4px 6px 0">Aunque no lo guardes, lo tendrás en Recientes.</p>';
 // at: { nombre, pos } cuando la casa se elige escribiendo la dirección (sin ubicación).
 function openSave(mode, from, at) {
   SV = { mode, from, at: at || null };
@@ -3116,7 +3378,7 @@ function openSave(mode, from, at) {
   $('svname').value = lugar ? (quick.find((n) => !ya.has(norm(n))) || '') : cfg.destino.nombre;
   $('svq').innerHTML = quick.map((n) => '<button data-n="' + esc(n) + '">' + esc(n) + '</button>').join('') + (lugar ? '<button data-n="">Otro</button>' : '');
   svCheck();
-  $('svsheet').hidden = false;
+  capa('svsheet', true);
   $('svname').focus();
 }
 function svCheck() {
@@ -3129,7 +3391,7 @@ function svCheck() {
   else $('sv-n').textContent = 'Así lo verás en tus destinos. Puedes cambiarlo.';
 }
 function closeSave() {
-  $('svsheet').hidden = true; const f = SV && SV.from; SV = null;
+  capa('svsheet', false); const f = SV && SV.from; SV = null;
   if (f && document.contains(f)) { f.focus(); return; }
   // El botón que la abrió ya no está (se repintó al guardar): al título de lo que se ve (ronda 3, P10).
   const t = !$('home').hidden ? $('hq-t') : $('list').querySelector('.hero .lbl') || $('list').querySelector('h2');
@@ -3156,7 +3418,7 @@ $('svok').onclick = () => {
   const T = cfg; if (!T.temp) { closeSave(); return; }
   const o = T.origen;
   const t = { id: 't' + Date.now().toString(36), origen: { nombre: o.nombre !== 'Aquí' ? o.nombre : (o.cerca || 'Mi ubicación'), pos: o.pos }, destino: Object.assign({ nombre: n, pos: T.destino.pos }, norm(n) !== norm(T.destino.nombre) ? { lugar: T.destino.nombre } : {}), ida: T.ida, vuelta: T.vuelta };
-  store.trips.push(t); SV = null; $('svsheet').hidden = true;
+  store.trips.push(t); SV = null; capa('svsheet', false);
   setTrip(t.id, tab);
   toast('Guardado en tus destinos');
 };
@@ -3168,7 +3430,7 @@ $('svok').onclick = () => {
 const VIEJO_MS = 60 * 60000;
 function esViejo(prev, now) { return !!prev && (now - prev >= VIEJO_MS || new Date(prev).toDateString() !== new Date(now).toDateString()); }
 function empezarDeNuevo() {
-  closePanel(); closeLine(); closeStop();
+  closeVoz(); closePanel(); closeLine(); closeStop();
   if (!$('hzsheet').hidden) closeHz();
   if (!$('paysheet').hidden) closePay();
   if (!$('shsheet').hidden) closeShare();
@@ -3194,6 +3456,7 @@ function alVolver(prev) {
   refresh();
 }
 document.addEventListener('visibilitychange', () => {
+  if (VZ && !document.hidden) { vzDespierta(); vzTick(); }
   if (document.hidden) { hiddenAt = Date.now(); store.vistoAt = hiddenAt; save(); return; }
   alVolver(hiddenAt || vistoAt);
 });
@@ -3209,6 +3472,8 @@ render();
 if (!store.trips.length) openHome();
 // Enlace compartido de una parada (?parada=109): su panel directamente, también sin nada guardado.
 { let pq = null; try { pq = new URLSearchParams(location.search).get('parada'); } catch (e) {} if (pq && /^\d{1,5}$/.test(pq)) openPanel(pq); }
+// ?voz=1 (acceso directo del icono y enlace para compartir): la hoja abierta. La voz espera a que toques: sin un toque el navegador no deja hablar.
+try { if (new URLSearchParams(location.search).get('voz') === '1') openVoz({ espera: true }); } catch (e) {}
 if (cfg[tab].every((x) => data[x.id])) window.splashDone(); // con datos guardados (< 15 min), no esperar a la red
 autoTab();
 refresh().then(() => { window.splashDone(); return getMeta(); }).then((m) => { meta = m || meta; render(); }).catch(() => {});
