@@ -123,7 +123,7 @@
   // El bus (posición estimada a partir de su hora de llegada): chip de la línea con un bus dentro.
   const iconoBus = (b) => L.divIcon({
     className: 'mm-bus',
-    html: '<span style="background:' + colorOk(b.c) + '"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="14" rx="2"/><path d="M5 10h14M8 20v-3M16 20v-3"/></svg>' + esc(b.n) + '</span>',
+    html: '<span style="background:' + colorOk(b.c) + '"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-bus"/></svg>' + esc(b.n) + '</span>',
     iconSize: [52, 26], iconAnchor: [26, 13],
   });
   const iconoYo = () => L.divIcon({ className: 'mm-me', html: '<i></i>', iconSize: [22, 22], iconAnchor: [11, 11] });
