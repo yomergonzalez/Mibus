@@ -22,9 +22,11 @@ Use proximos_buses only for the next few minutes: the live source allows few req
 - [App in English](https://corunauta.es/?lang=en)
 - [Voice mode, «¿Qué bus viene?»](https://corunauta.es/?voz=1): one button finds the nearest stop and says the next buses out loud, with an alert at 2 minutes
 - One stop: https://corunauta.es/?parada=398 (change 398 to the stop number)
+- One line: https://corunauta.es/?linea=12
 
 ## Pages
 
+- [Líneas de bus de A Coruña](https://corunauta.es/lineas/): one page per line with stops in order, first and last bus and frequency (published timetable)
 - [Bus de A Coruña para personas ciegas o con baja visión](https://corunauta.es/bus-personas-ciegas/): how the voice mode works, and its limits (the alert needs the screen open and the phone unlocked; no vibration on iPhone; not yet tested with blind users)
 - [Buses de A Coruña en asistentes de IA](https://corunauta.es/asistentes-ia/): how to connect the MCP server
 - [Source code](https://github.com/yomergonzalez/mibus)

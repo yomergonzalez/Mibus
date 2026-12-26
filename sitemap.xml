@@ -20,4 +20,31 @@
     <loc>https://corunauta.es/asistentes-ia/</loc>
     <lastmod>2026-12-26</lastmod>
   </url>
+  <!-- lineas: lo escribe tools/lineas_build.py -->
+  <url><loc>https://corunauta.es/lineas/</loc></url>
+  <url><loc>https://corunauta.es/lineas/1/</loc></url>
+  <url><loc>https://corunauta.es/lineas/1a/</loc></url>
+  <url><loc>https://corunauta.es/lineas/2/</loc></url>
+  <url><loc>https://corunauta.es/lineas/2a/</loc></url>
+  <url><loc>https://corunauta.es/lineas/3/</loc></url>
+  <url><loc>https://corunauta.es/lineas/3a/</loc></url>
+  <url><loc>https://corunauta.es/lineas/4/</loc></url>
+  <url><loc>https://corunauta.es/lineas/5/</loc></url>
+  <url><loc>https://corunauta.es/lineas/6/</loc></url>
+  <url><loc>https://corunauta.es/lineas/6a/</loc></url>
+  <url><loc>https://corunauta.es/lineas/7/</loc></url>
+  <url><loc>https://corunauta.es/lineas/11/</loc></url>
+  <url><loc>https://corunauta.es/lineas/12/</loc></url>
+  <url><loc>https://corunauta.es/lineas/12a/</loc></url>
+  <url><loc>https://corunauta.es/lineas/14/</loc></url>
+  <url><loc>https://corunauta.es/lineas/17/</loc></url>
+  <url><loc>https://corunauta.es/lineas/20/</loc></url>
+  <url><loc>https://corunauta.es/lineas/21/</loc></url>
+  <url><loc>https://corunauta.es/lineas/22/</loc></url>
+  <url><loc>https://corunauta.es/lineas/23/</loc></url>
+  <url><loc>https://corunauta.es/lineas/23a/</loc></url>
+  <url><loc>https://corunauta.es/lineas/24/</loc></url>
+  <url><loc>https://corunauta.es/lineas/buh/</loc></url>
+  <url><loc>https://corunauta.es/lineas/udc/</loc></url>
+  <!-- /lineas -->
 </urlset>
