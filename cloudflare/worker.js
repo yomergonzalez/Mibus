@@ -1569,8 +1569,30 @@ var lastGood = new Map();
 // Lo que ven todos (Alexa, MCP, panel, web): tiempo real + huecos rellenados con el horario.
 async function pubStop(id) {
   const d = await pubStopRaw(id);
-  if (d.programado) return d;
-  try { return await fillFromSchedule(id, d); } catch (e) { return d; }
+  if (d.programado) return sinRepetidos(d);
+  try { return sinRepetidos(await fillFromSchedule(id, d)); } catch (e) { return sinRepetidos(d); }
+}
+
+// iTranvías a veces da dos coches distintos de la misma línea con el mismo minuto (21 dic 2026, parada 50,
+// línea 12: coches 429 y 354 «39 min», uno a 7 km y otro a 5 km). Sale dos veces la misma hora («Luego
+// 15:49 · 15:49»), que no dice nada. Se deja uno: en vivo antes que sin señal antes que horario, y el que
+// tiene hora del horario asociada. Solo en lo que se sirve: lo guardado conserva los dos (fantasmas, slots).
+var RANGO_BUS = (b) => (b.programado ? 2 : b.sinSenal ? 1 : 0);
+function sinRepetidos(d) {
+  if (!d || !d.lineas) return d;
+  let cambia = false;
+  const lineas = d.lineas.map((l) => {
+    const bs = (l.buses || []).slice().sort((a, b) => parseMin(a.tiempo) - parseMin(b.tiempo) ||
+      RANGO_BUS(a) - RANGO_BUS(b) || (a.slot == null) - (b.slot == null));
+    const vistos = new Set(), buses = [];
+    for (const b of bs) {
+      const m = Math.round(parseMin(b.tiempo));
+      if (vistos.has(m)) { cambia = true; continue; }
+      vistos.add(m); buses.push(b);
+    }
+    return { ...l, buses };
+  });
+  return cambia ? { ...d, lineas } : d;
 }
 
 function pubStopRaw(id) {

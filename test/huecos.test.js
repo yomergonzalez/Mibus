@@ -66,3 +66,10 @@ test('20 adelantado tras pasar el anterior: no se queda la hora ya servida ni sa
   assert.equal(bs.find((b) => b.bus === 417).slot, 8 * 60 + 58);
   assert.ok(!horario(bs).includes(10) && !horario(bs).includes(11), 'no debe añadir 08:58 según horario');
 });
+
+test('dos coches con el mismo minuto: se sirve uno solo (no «15:49 · 15:49»)', async () => {
+  const w = await load();
+  const bs = await stop(w, [9, 10], [{ linea: 1400, buses: [B(341, 14), B(429, 39), B(354, 39), B(434, 67)] }], 1400);
+  const vivos = bs.filter((b) => !b.programado).map((b) => Math.round(Number(b.tiempo)));
+  assert.deepEqual(vivos, [14, 39, 67]);
+});

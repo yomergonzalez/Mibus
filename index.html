@@ -1094,6 +1094,12 @@ function sinFantasmas(list) {
   const fuera = list.filter((b) => b.prog && list.some((x) => x !== b && x.linea === b.linea && x.stop === b.stop &&
     Math.abs(x.at - b.at) <= 150000 && (!x.prog || x.at > b.at)));
   for (const b of fuera) list.splice(list.indexOf(b), 1);
+  // Dos coches de la misma línea a la misma hora en la misma parada (iTranvías lo da a veces: «Luego 15:49 · 15:49»,
+  // 21 dic): se deja uno, el mejor dato (en vivo > sin señal > horario). También llega así por los proxies públicos.
+  const rango = (b) => (b.prog ? 2 : b.ghost ? 1 : 0);
+  const repes = list.filter((b) => list.some((x) => x !== b && x.linea === b.linea && x.stop === b.stop &&
+    hhmm(x.at) === hhmm(b.at) && (rango(x) < rango(b) || (rango(x) === rango(b) && list.indexOf(x) < list.indexOf(b)))));
+  for (const b of repes) list.splice(list.indexOf(b), 1);
   return list;
 }
 // Minutos andando (con margen) hasta la parada: con tu ubicación, o desde el principio del trayecto si no la hay.
