@@ -206,6 +206,20 @@ test('tipoDelDia: fechas del GTFS y estimadas hasta 60 días después', () => {
   assert.equal(MiBusPlanner.tipoDelDia(idx, '20200101'), null);
 });
 
+// El feed pierde las fechas pasadas: con más laborables de Navidad que normales, enero va con el normal.
+const recortado = () => {
+  const dias = {};
+  for (const f of ['20261216', '20261217', '20261218', '20261221']) dias[f] = [1];
+  for (const f of ['20261222', '20261223', '20261224', '20261228', '20261229', '20261230', '20261231']) dias[f] = [0];
+  return { hasta: '20261231', dias, tipos: [{ id: 0, nombre: 'laborable', fechas: 7 }, { id: 1, nombre: 'laborable', fechas: 4 }] };
+};
+test('tipoDelDia: el laborable estimado de enero no es el de Navidad', () => {
+  assert.deepEqual(MiBusPlanner.tipoDelDia(recortado(), '20270111'), { pats: [1], tipo: 'laborable', estimado: true });
+  // Si solo quedan fechas de Navidad, mejor ese horario que ninguno.
+  const solo = recortado(); solo.tipos.pop();
+  assert.deepEqual(MiBusPlanner.tipoDelDia(solo, '20270111').pats, [0]);
+});
+
 test('horasEnParada: junta los tipos de día y ordena', () => {
   assert.deepEqual(MiBusPlanner.horasEnParada({ l: { 500: { 0: [600, 540], 3: [570] }, 900: { 1: [1] } } }, [0, 3]), { 500: [540, 570, 600] });
 });

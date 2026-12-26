@@ -97,6 +97,11 @@ def main(path):
     # Solo interesan las fechas desde el inicio del feed (las anteriores ya pasaron).
     start = min(r['start_date'] for r in cal.values())
     end = max(r['end_date'] for r in cal.values())
+    # Un feed ya caducado no aporta nada y puede haber perdido los días normales: se dejan los
+    # datos que hay, que sirven para estimar hasta que Tranvías publique el siguiente.
+    if end < ymd(dt.date.today()):
+        print(f'El feed acabó el {end}: se conservan los datos de gtfs/')
+        return
 
     def active(sid):
         out = set()
