@@ -1,0 +1,18 @@
+/* Páginas de texto (bus-personas-ciegas/, asistentes-ia/): los colores de la app, sin fuentes externas. */
+:root{color-scheme:light dark;--red:#c8102e;--redtx:light-dark(#b00e28,#ff8a99);--bg:light-dark(#f2f2f5,#0f0f12);--card:light-dark(#fff,#1b1b20);--ink:light-dark(#111114,#f3f3f5);--mute:light-dark(#5c5c64,#a8a8b1)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.125rem/1.6 Figtree,system-ui,sans-serif}
+header{background:#0f2a44;color:#fff;padding:max(14px,env(safe-area-inset-top)) 18px 14px}
+header a{display:inline-flex;align-items:center;min-height:44px;color:#fff;font-weight:700;font-size:1.25rem;text-decoration:none}
+header a:hover{text-decoration:underline}
+main,footer{max-width:680px;margin:0 auto;padding:8px 18px 24px}
+h1{font-size:clamp(1.75rem,6vw,2.4rem);line-height:1.15;margin:24px 0 12px}
+h2{font-size:1.4rem;line-height:1.25;margin:36px 0 8px}
+p,ul,ol{margin:0 0 14px}li{margin-bottom:8px}ul,ol{padding-left:1.4em}
+a{color:var(--redtx);text-underline-offset:3px}
+a:focus-visible{outline:3px solid light-dark(#0f2a44,#fff);outline-offset:3px;border-radius:6px}
+header a:focus-visible,.go:focus-visible{outline-color:#ffd24a}
+.go{display:flex;align-items:center;justify-content:center;min-height:76px;margin:20px 0;padding:12px 20px;border-radius:16px;background:var(--red);color:#fff;font-weight:800;font-size:1.4rem;text-align:center;text-decoration:none}
+blockquote{margin:0 0 14px;padding:14px 18px;border-radius:14px;background:var(--card)}blockquote p:last-child{margin:0}
+code{font-size:.92em;overflow-wrap:anywhere;background:var(--card);padding:2px 6px;border-radius:6px}
+footer{font-size:1rem;color:var(--mute)}

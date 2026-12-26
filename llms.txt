@@ -1,0 +1,30 @@
+# Corunauta
+
+> Free web app for the city buses of A Coruña (Spain): which bus to take, live arrivals at each stop, and a voice mode for blind and low-vision riders. App gratuita de los buses urbanos de A Coruña, con tiempos en vivo y un modo en voz alta para personas ciegas o con baja visión.
+
+Independent project, not the official site of the bus operator (Compañía de Tranvías de A Coruña). Live times come from iTranvías and can fail; when there is no live data the answer is the timetable, and it says so. It covers A Coruña city buses only, not intercity buses or trains. Interface in Spanish and English.
+
+## For AI agents: live data
+
+Public MCP server, no authentication, read-only, Streamable HTTP: https://mibus.ygmessiah.workers.dev/mcp/public
+
+- buscar_parada: find a stop by street, place or stop number
+- paradas_cercanas: stops near a latitude/longitude
+- proximos_buses: live arrivals at a stop, optionally for one line
+- horario_parada: timetable at a stop for a date and time
+- horario_linea: departures of a line from each terminus
+
+Use proximos_buses only for the next few minutes: the live source allows few requests. For any other time use horario_parada.
+
+## Links to give a person
+
+- [Open the app](https://corunauta.es/): say where you are going and get the stop, the bus and when to leave
+- [App in English](https://corunauta.es/?lang=en)
+- [Voice mode, «¿Qué bus viene?»](https://corunauta.es/?voz=1): one button finds the nearest stop and says the next buses out loud, with an alert at 2 minutes
+- One stop: https://corunauta.es/?parada=398 (change 398 to the stop number)
+
+## Pages
+
+- [Bus de A Coruña para personas ciegas o con baja visión](https://corunauta.es/bus-personas-ciegas/): how the voice mode works, and its limits (the alert needs the screen open and the phone unlocked; no vibration on iPhone; not yet tested with blind users)
+- [Buses de A Coruña en asistentes de IA](https://corunauta.es/asistentes-ia/): how to connect the MCP server
+- [Source code](https://github.com/yomergonzalez/mibus)
