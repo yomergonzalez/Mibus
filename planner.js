@@ -353,6 +353,16 @@
 
   // ---------- Otro día u hora (horario programado del GTFS) ----------
   const GTFS_GRACE = 60, FESTIVOS_FIJOS = ['0101', '0106'];
+  /** Tipo con ese nombre que rige más fechas fuera de Navidad (22 dic – 7 ene). Igual que en el Worker. */
+  function tipoHabitual(idx, nombre) {
+    const n = {};
+    for (const f in idx.dias || {}) {
+      const md = f.slice(4);
+      if (md < '1222' && md > '0107') for (const p of idx.dias[f]) n[p] = (n[p] || 0) + 1;
+    }
+    return (idx.tipos || []).filter((x) => x.nombre === nombre)
+      .sort((a, b) => (n[b.id] || 0) - (n[a.id] || 0) || b.fechas - a.fechas)[0];
+  }
   /**
    * Tipos de día que rigen una fecha YYYYMMDD según gtfs/index.json: { pats, tipo, estimado }, o null.
    * Hasta GTFS_GRACE días tras el final del GTFS se estima con el tipo habitual de ese día de la
@@ -370,7 +380,7 @@
     if ((d(ymd) - d(idx.hasta)) / 864e5 > GTFS_GRACE) return null;
     const wd = new Date(d(ymd)).getUTCDay();
     const nombre = wd === 0 || FESTIVOS_FIJOS.indexOf(ymd.slice(4)) >= 0 ? 'domingo o festivo' : wd === 6 ? 'sábado' : 'laborable';
-    const t = (idx.tipos || []).filter((x) => x.nombre === nombre).sort((a, b) => b.fechas - a.fechas)[0];
+    const t = tipoHabitual(idx, nombre);
     return t ? { pats: [t.id], tipo: nombre, estimado: true } : null;
   }
 

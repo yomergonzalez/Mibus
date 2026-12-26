@@ -2286,17 +2286,28 @@ async function gtfsDay(ymd) {
 
 // Tranvías publica el GTFS por tramos y a veces tarda en sacar el siguiente. Si la fecha cae
 // hasta GTFS_GRACE días después del final del feed, se usa el horario habitual de ese tipo de
-// día (el tipo con ese nombre que rige más fechas: así no se copia el de Navidad ni un festivo).
+// día (el que más fechas rige fuera de Navidad: así no se copia el de Navidad ni un festivo).
 // 1 y 6 de enero van como festivo. El nombre lleva «estimado» para que se note en la respuesta.
 var GTFS_GRACE = 60;
 var FESTIVOS_FIJOS = ["0101", "0106"];
+// El feed va perdiendo las fechas pasadas: a finales de diciembre quedan más laborables de Navidad
+// que normales, así que las fechas del 22 dic al 7 ene solo cuentan si no hay otras.
+function tipoHabitual(idx, nombre) {
+  const n = {};
+  for (const f in idx.dias || {}) {
+    const md = f.slice(4);
+    if (md < "1222" && md > "0107") for (const p of idx.dias[f]) n[p] = (n[p] || 0) + 1;
+  }
+  return (idx.tipos || []).filter((x) => x.nombre === nombre)
+    .sort((a, b) => (n[b.id] || 0) - (n[a.id] || 0) || b.fechas - a.fechas)[0];
+}
 function gtfsEstimatedDay(idx, ymd) {
   if (!idx || !idx.hasta || !/^\d{8}$/.test(ymd) || ymd <= idx.hasta) return null;
   const d = (s) => Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8));
   if ((d(ymd) - d(idx.hasta)) / 864e5 > GTFS_GRACE) return null;
   const wd = new Date(d(ymd)).getUTCDay();
   const nombre = wd === 0 || FESTIVOS_FIJOS.includes(ymd.slice(4)) ? "domingo o festivo" : wd === 6 ? "sábado" : "laborable";
-  const t = (idx.tipos || []).filter((x) => x.nombre === nombre).sort((a, b) => b.fechas - a.fechas)[0];
+  const t = tipoHabitual(idx, nombre);
   return t ? { pats: [t.id], tipo: nombre + ", estimado", estimado: true } : null;
 }
 

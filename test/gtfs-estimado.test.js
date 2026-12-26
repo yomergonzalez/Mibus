@@ -71,3 +71,22 @@ test('sin parejas de horario a 1–2 min de la misma línea', async () => {
   const ts = udc.buses.map((b) => Number(b.tiempo)).sort((a, b) => a - b);
   for (let i = 1; i < ts.length; i++) assert.ok(ts[i] - ts[i - 1] > 2, 'UDC a ' + ts[i - 1] + ' y ' + ts[i] + ' min');
 });
+
+// El feed pierde las fechas pasadas: con más laborables de Navidad que normales, enero va con el normal.
+test('el laborable estimado de enero no es el de Navidad', async () => {
+  const dias = {};
+  for (const f of ['20261216', '20261217', '20261218', '20261221']) dias[f] = [1];
+  for (const f of ['20261222', '20261223', '20261224', '20261228', '20261229', '20261230', '20261231']) dias[f] = [0];
+  const idx = { hasta: '20261231', dias, tipos: [{ id: 0, nombre: 'laborable', fechas: 7 }, { id: 1, nombre: 'laborable', fechas: 4 }] };
+  const antes = globalThis.fetch;
+  globalThis.fetch = async (u) => {
+    if (String(u).endsWith('gtfs/index.json')) return Response.json(idx);
+    if (String(u).endsWith('gtfs/stops/119.json')) return Response.json({ id: 119, l: { 1400: { 0: [610], 1: [620] } } });
+    return new Response('', { status: 503 });
+  };
+  try {
+    const j = await stop(2027, 1, 11, 10);
+    assert.equal(j.tipo, 'laborable, estimado');
+    assert.deepEqual(j.lineas.find((l) => l.linea === 1400).buses.map((b) => Number(b.tiempo)), [20]);
+  } finally { globalThis.fetch = antes; }
+});
