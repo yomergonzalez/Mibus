@@ -1,5 +1,7 @@
 // Huecos del tiempo real (worker.js): fantasmas por número de coche y horas del horario
 // asociadas a cada bus. Casos reales de la parada 119 (Estación de Trens) el 27 nov 2026.
+// El horario es una copia fija de ese día (test/fixtures/gtfs): el feed de Tranvías va dejando
+// atrás las fechas pasadas y, con gtfs/, estos casos fallarían al regenerarlo.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -14,7 +16,7 @@ globalThis.fetch = async (u) => {
   u = String(u);
   const m = u.match(/\/(gtfs\/.+\.json)/);
   if (m) {
-    const f = path.join(REPO, m[1]);
+    const f = path.join(REPO, 'test/fixtures', m[1]);
     return fs.existsSync(f) ? new Response(fs.readFileSync(f), { headers: { 'content-type': 'application/json' } }) : new Response('', { status: 404 });
   }
   if (u.includes('itranvias')) return new Response(JSON.stringify({ buses: { lineas: feed } }), { headers: { 'content-type': 'application/json' } });

@@ -195,7 +195,8 @@ test('extremos: primera y última parada del recorrido más frecuente del sentid
 });
 
 test('tipoDelDia: fechas del GTFS y estimadas hasta 60 días después', () => {
-  const idx = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'gtfs', 'index.json'), 'utf8'));
+  // Copia fija (13 nov – 31 dic 2026): las fechas de abajo no dependen del feed que haya en gtfs/.
+  const idx = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'gtfs', 'index.json'), 'utf8'));
   const d = MiBusPlanner.tipoDelDia(idx, '20261201'); // martes
   assert.equal(d.tipo, 'laborable'); assert.equal(d.estimado, false);
   const fin = MiBusPlanner.tipoDelDia(idx, '20270103'); // domingo, tras el GTFS
