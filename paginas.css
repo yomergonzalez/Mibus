@@ -1,3 +1,4 @@
+@import url(fonts/fuentes.css);
 /* Páginas de texto (bus-personas-ciegas/, asistentes-ia/): los colores de la app, sin fuentes externas. */
 :root{color-scheme:light dark;--red:#c8102e;--redtx:light-dark(#b00e28,#ff8a99);--bg:light-dark(#f2f2f5,#0f0f12);--card:light-dark(#fff,#1b1b20);--ink:light-dark(#111114,#f3f3f5);--mute:light-dark(#5c5c64,#a8a8b1)}
 *{box-sizing:border-box}
