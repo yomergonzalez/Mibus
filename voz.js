@@ -13,6 +13,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
   const AVISO_MS = 2 * 60000;   // se avisa cuando faltan 2 minutos
+  const LLEGA_MS = 30000;       // y otra vez cuando está llegando: es cuando hay que levantar la mano
   const MISMO_MS = 8 * 60000;   // entre dos consultas, el mismo bus no se mueve más que esto
   const CERCA_M = 1000;         // más lejos, no es «tu parada»
   const GPS_MIN_M = 25;         // un móvil en la calle rara vez acierta más: la acera de enfrente entra aquí
@@ -52,6 +53,17 @@
     return out;
   }
 
+  // Qué decir de la otra parada posible: adónde va allí una línea, mejor si es una que también pasa por la tuya (las dos
+  // aceras). El número del cartel no le sirve a quien no lo ve. null = ninguna línea sigue desde allí.
+  function haciaDuda(plan, mia, otra) {
+    const m = (mia.lineas || []).map(String), ls = (otra.lineas || []).map(String);
+    for (const l of ls.filter((x) => m.includes(x)).concat(ls.filter((x) => !m.includes(x)))) {
+      const h = destinos(plan, l, otra.id);
+      if (h.length) return { linea: l, hacia: h };
+    }
+    return null;
+  }
+
   // El próximo bus de cada línea, por orden de llegada. buses: [{ linea, at, prog, old }] ya ordenados.
   function porLinea(buses) {
     const vistas = new Set();
@@ -72,10 +84,12 @@
     if (!mejor) return Object.assign({}, aviso, { faltas: (aviso.faltas || 0) + 1 });
     return Object.assign({}, aviso, { at: mejor.at, prog: !!mejor.prog, old: !!mejor.old, faltas: 0 });
   }
-  // Qué toca ahora: 'avisar', 'perdido' (dos consultas buenas seguidas sin ese bus, o ya pasó) o null.
+  // Qué toca ahora: 'avisar' (2 minutos), 'llega', 'perdido' (dos consultas buenas seguidas sin ese bus, o ya pasó) o null.
+  // aviso.avisado: el de 2 minutos ya sonó.
   function toca(aviso, now) {
     if (aviso.at < now - 60000 || aviso.faltas >= 2) return 'perdido';
-    return aviso.at - now <= AVISO_MS ? 'avisar' : null;
+    if (aviso.at - now <= LLEGA_MS) return 'llega';
+    return !aviso.avisado && aviso.at - now <= AVISO_MS ? 'avisar' : null;
   }
   // Cada cuánto se pregunta: iTranvías admite pocas consultas, y lejos de la hora no hace falta más.
   function cadaMs(aviso, now) { return aviso && aviso.at - now <= 6 * 60000 ? 30000 : 60000; }
@@ -111,12 +125,15 @@
       estas: (p, id) => 'Parece que estás en ' + p + ', parada número ' + id + '.',
       cercana: (p, id, m) => 'Tu parada más cercana es ' + p + ', parada número ' + id + ', a ' + m + ' metros.',
       elegida: (p, id) => p + ', parada número ' + id + '.',
-      duda: (p, id) => 'Muy cerca hay otra, ' + p + ', parada número ' + id + '. Si estás en esa, elígela en «Otras paradas cerca».',
+      duda: (p, id, l, h) => 'Muy cerca hay otra, ' + p + ', parada número ' + id + '. ' + (h ? 'Allí, ' + l + ' va ' + h + '. ' : '') + 'Si estás en esa, elígela en «Otras paradas cerca».',
       mas: (n) => (n === 1 ? 'Y una línea más en la lista.' : 'Y ' + n + ' líneas más en la lista.'),
-      avisoOn: (l, m) => 'Aviso puesto. Te avisaré cuando falten 2 minutos para que llegue ' + l + '. Ahora faltan ' + m + '. Deja esta pantalla abierta.',
+      avisoOn: (l, m) => 'Aviso puesto. Te avisaré cuando falten 2 minutos para que llegue ' + l + ', y otra vez cuando esté llegando. Ahora faltan ' + m + '. Deja esta pantalla abierta.',
       avisoYa: (l, cuando) => l + ' ya llega, ' + cuando + '.',
+      avisoCerca: (l, cuando) => 'Aviso puesto. ' + l + ', ' + cuando + '. Te avisaré cuando esté llegando. Deja esta pantalla abierta.',
       avisoOff: 'Aviso quitado.',
-      avisar: (l, cuando) => 'Atención. ' + l + ', ' + cuando + '.',
+      avisar: (l, cuando) => 'Atención. ' + l + ', ' + cuando + '. Te aviso otra vez cuando esté llegando.',
+      // seguro = dato en vivo y reciente; si no, no se dice que el bus está ahí.
+      llega: (l, seguro) => 'Atención. ' + l + (seguro ? ', está llegando.' : ', debería estar llegando. No tengo su posición en vivo.'),
       perdido: (l) => 'Ya no veo ese bus: ' + l + '. Puede que haya pasado. Pulsa «¿Qué bus viene?» para saber el siguiente.',
     },
     en: {
@@ -141,12 +158,14 @@
       estas: (p, id) => 'You seem to be at ' + p + ', stop number ' + id + '.',
       cercana: (p, id, m) => 'Your nearest stop is ' + p + ', stop number ' + id + ', ' + m + ' metres away.',
       elegida: (p, id) => p + ', stop number ' + id + '.',
-      duda: (p, id) => 'There is another one very close, ' + p + ', stop number ' + id + '. If you are at that one, choose it under “Other stops nearby”.',
+      duda: (p, id, l, h) => 'There is another one very close, ' + p + ', stop number ' + id + '. ' + (h ? 'There, ' + l + ' goes ' + h + '. ' : '') + 'If you are at that one, choose it under “Other stops nearby”.',
       mas: (n) => (n === 1 ? 'And one more line in the list.' : 'And ' + n + ' more lines in the list.'),
-      avisoOn: (l, m) => 'Alert set. I’ll tell you when ' + l + ' is 2 minutes away. It is now ' + m + ' away. Keep this screen open.',
+      avisoOn: (l, m) => 'Alert set. I’ll tell you when ' + l + ' is 2 minutes away, and again when it is arriving. It is now ' + m + ' away. Keep this screen open.',
       avisoYa: (l, cuando) => l + ' is almost here, ' + cuando + '.',
+      avisoCerca: (l, cuando) => 'Alert set. ' + l + ', ' + cuando + '. I’ll tell you when it is arriving. Keep this screen open.',
       avisoOff: 'Alert removed.',
-      avisar: (l, cuando) => 'Attention. ' + l + ', ' + cuando + '.',
+      avisar: (l, cuando) => 'Attention. ' + l + ', ' + cuando + '. I’ll tell you again when it is arriving.',
+      llega: (l, seguro) => 'Attention. ' + l + (seguro ? ', is arriving.' : ', should be arriving. I don’t have its live position.'),
       perdido: (l) => 'I can’t see that bus any more: ' + l + '. It may have passed. Press “Which bus is coming?” for the next one.',
     },
   };
@@ -157,7 +176,7 @@
     const cuando = (b, now) => F.en(minutos(b.at, now), b.prog) + (b.prog ? ', ' + F.prog : b.old ? ', ' + F.old : '');
     // b.n: número de línea; b.hacia: destinos().
     const bus = (b) => F.linea(b.n) + ', ' + (F.hacia((b.hacia || []).map(hablado)) || F.finaliza);
-    // sitio: { id, nombre, metros, enElla, elegida, duda }
+    // sitio: { id, nombre, metros, enElla, elegida, duda: { id, nombre, n, hacia } }
     const donde = (s) => {
       const p = hablado(s.nombre);
       return s.elegida ? F.elegida(p, s.id) : s.enElla ? F.estas(p, s.id) : F.cercana(p, s.id, Math.max(10, Math.round(s.metros / 10) * 10));
@@ -167,11 +186,14 @@
       if (!ls.length) out.push(F.sinBuses);
       for (const b of ls.slice(0, DICHOS)) out.push(bus(b) + ', ' + cuando(b, now) + '.');
       if (ls.length > DICHOS) out.push(F.mas(ls.length - DICHOS));
-      if (s.duda) out.push(F.duda(hablado(s.duda.nombre), s.duda.id));
+      if (s.duda) {
+        const h = s.duda.hacia || [];
+        out.push(F.duda(hablado(s.duda.nombre), s.duda.id, h.length ? F.la(s.duda.n) : '', F.hacia(h.map(hablado))));
+      }
       return out.join(' ');
     };
     return Object.assign({}, F, { cuando, bus, donde, resumen });
   }
 
-  return { AVISO_MS, navegador, hablado, elegirParada, destinos, porLinea, minutos, seguir, toca, cadaMs, frases };
+  return { AVISO_MS, LLEGA_MS, navegador, hablado, elegirParada, destinos, haciaDuda, porLinea, minutos, seguir, toca, cadaMs, frases };
 });
