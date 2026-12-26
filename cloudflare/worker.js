@@ -2208,7 +2208,7 @@ var USO_EVENTOS = [
   'abre_web', 'abre_app', 'abre_enlace_parada', 'busca', 'busca_sin_resultado', 'ruta_ok', 'ruta_mejor_andando',
   'ruta_sin_bus', 'ruta_sin_origen', 'cabecera_inicio', 'cabecera_idioma', 'cabecera_actualizar', 'compartir_abrir',
   'compartir_parada', 'compartir_enviar', 'compartir_copiar', 'pago_ver', 'otro_dia_abrir', 'otro_dia_elegir',
-  'otro_dia_modo', 'inicio_cerca', 'inicio_otro_origen', 'inicio_ubicacion', 'inicio_ir_igualmente',
+  'otro_dia_modo', 'voz_abrir', 'voz_repetir', 'voz_aviso', 'voz_otra_parada', 'voz_buscar', 'voz_apagar', 'inicio_cerca', 'inicio_otro_origen', 'inicio_ubicacion', 'inicio_ir_igualmente',
   'inicio_guardar_sitio', 'inicio_cancelar', 'inicio_cerrar', 'inicio_resultado', 'inicio_guardado',
   'inicio_reciente', 'inicio_ultimo_origen', 'inicio_sugerido', 'inicio_linea', 'misparadas_editar',
   'misparadas_o_parada_abrir', 'trayecto_nuevo', 'trayecto_cambiar', 'trayecto_lista', 'trayecto_borrar',

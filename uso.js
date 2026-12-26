@@ -26,6 +26,13 @@
     ['otro_dia_abrir', '[data-hz]'],
     ['otro_dia_elegir', '#hzdays [data-d]'],
     ['otro_dia_modo', '#hzmode [data-m]'],
+    // «¿Qué bus viene?»
+    ['voz_abrir', '[data-voz], #pbvoz'],
+    ['voz_repetir', '#vzgo'],
+    ['voz_aviso', '#vzbody [data-avisa]'],
+    ['voz_otra_parada', '#vzbody [data-vzp]'],
+    ['voz_buscar', '#vzbuscar'],
+    ['voz_apagar', '#vzvoz'],
     // Inicio: «¿A dónde vas?»
     ['inicio_cerca', '#home [data-h="parada"]'],
     ['inicio_otro_origen', '#home [data-h="otro"]'],

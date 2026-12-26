@@ -42,6 +42,13 @@
     'Paradas cerca de ti': 'Stops near you', 'Compartir parada': 'Share stop', 'Tu línea': 'Your line', 'Otras líneas en esta parada': 'Other lines at this stop', 'Quitar de Mis paradas': 'Remove from My stops',
     'Dinos a dónde vas: te damos la parada buena, en el sentido correcto, y cuándo salir para no perder el bus. No hace falta saber tu parada.': 'Tell us where you are going: we give you the right stop, in the right direction, and when to leave so you don’t miss the bus. No need to know your stop.',
     'Tiempos en vivo de iTranvías (Compañía de Tranvías de A Coruña). Se actualiza cada 30 s. Visitas y botones pulsados contados de forma anónima, sin cookies.': 'Live times from iTranvías (Compañía de Tranvías de A Coruña). Updates every 30 s. Visits and button taps are counted anonymously, without cookies.', 'No contar mi uso': 'Don’t count my use', 'Volver a contar mi uso': 'Count my use again',
+    // «¿Qué bus viene?» (lo que se dice en voz alta está en voz.js)
+    '¿Qué bus viene?': 'Which bus is coming?', 'Te lo decimos en voz alta': 'We say it out loud', 'Buses en tu parada': 'Buses at your stop',
+    'Escuchar y avisarme': 'Listen and alert me', 'Buscar mi parada': 'Find my stop', 'Próximos buses': 'Next buses', 'Otras paradas cerca': 'Other stops nearby',
+    'Voz de la app': 'App voice', 'Si usas VoiceOver o TalkBack y prefieres que lo lea él, apágala.': 'If you use VoiceOver or TalkBack and would rather it read this, turn it off.',
+    'Avísame a 2 minutos': 'Alert me at 2 minutes', 'Quitar aviso': 'Remove alert', 'Horas cargadas': 'Times loaded',
+    'El aviso suena con esta pantalla abierta y el móvil desbloqueado. También vibra, si tu móvil lo permite.': 'The alert sounds with this screen open and the phone unlocked. It also vibrates, if your phone allows it.',
+    'El aviso suena con esta pantalla abierta y el móvil desbloqueado. En iPhone suena pero no vibra: las webs no pueden.': 'The alert sounds with this screen open and the phone unlocked. On iPhone it sounds but doesn’t vibrate: websites can’t.',
     // Planificador clásico
     '¿Qué bus cojo?': 'Which bus do I take?', 'Llegar a las': 'Arrive by', 'Salir a las': 'Leave at', 'Quiero llegar a las': 'I want to arrive by', 'Quiero salir a las': 'I want to leave at',
     'Día': 'Day', 'Hoy': 'Today', 'Mañana': 'Tomorrow', 'Pasado': 'Day after', 'Calcular': 'Calculate', 'Cambiar': 'Change', 'Calculando…': 'Calculating…',
@@ -387,13 +394,15 @@
     var bs = (root || document).querySelectorAll ? (root || document).querySelectorAll('[data-lang]') : [];
     for (var i = 0; i < bs.length; i++) {
       bs[i].textContent = lang === 'en' ? 'ES' : 'EN';
-      bs[i].setAttribute('aria-label', lang === 'en' ? 'Cambiar a español' : 'Switch to English');
+      bs[i].setAttribute('aria-label', lang === 'en' ? 'ES, cambiar a español' : 'EN, switch to English');
       bs[i].setAttribute('lang', lang === 'en' ? 'es' : 'en');
     }
   }
 
   window.I18N = { lang: lang, t: t, cambiar: cambiar, EN: EN, PAT: PAT, miss: null };
   if (lang === 'en') {
+    // Para traducir HTML antes de ponerlo en la página (pinta(), en index.html).
+    window.I18N.arbol = function (frag) { for (var n = frag.firstChild; n; n = n.nextSibling) arbol(n); };
     miss = window.I18N.miss = new Set();
     cabecera();
     new MutationObserver(function (rs) {
