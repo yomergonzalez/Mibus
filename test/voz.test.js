@@ -93,3 +93,11 @@ test('aviso: lejos se pregunta cada minuto y cerca cada 30 s, nunca más', () =>
 test('voz: las dos lenguas tienen las mismas frases', () => {
   assert.deepEqual(Object.keys(V.frases('en')).sort(), Object.keys(V.frases('es')).sort());
 });
+
+test('voz: sin permiso, los pasos son los de tu móvil y navegador', () => {
+  const F = V.frases('es'), E = V.frases('en');
+  assert.match(F.sinPermiso(V.navegador('iPhone CriOS/143', true)), /Localización, Chrome, y elige «Al usar la app»/);
+  assert.match(E.sinPermiso(V.navegador('iPhone CriOS/143', true)), /Location Services, Chrome, and/);
+  assert.match(F.sinPermiso(V.navegador('iPhone Version/18 Safari', true)), /Sitios web de Safari/);
+  assert.match(F.sinPermiso(V.navegador('Android Chrome/143', false)), /Configuración de sitios/);
+});

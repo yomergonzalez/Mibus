@@ -80,12 +80,22 @@
   // Cada cuánto se pregunta: iTranvías admite pocas consultas, y lejos de la hora no hace falta más.
   function cadaMs(aviso, now) { return aviso && aviso.at - now <= 6 * 60000 ? 30000 : 60000; }
 
+  // Dónde se da el permiso de ubicación: cambia con el móvil y el navegador, y «actívalo en el navegador» no le dice nada
+  // a quien no ve la pantalla. En iPhone es el ajuste del sistema: { ios, app }; app vacía = Safari (o la app instalada).
+  function navegador(ua, ios) {
+    const m = /(CriOS|FxiOS|EdgiOS)/.exec(ua || '');
+    return { ios: !!ios, app: m ? { CriOS: 'Chrome', FxiOS: 'Firefox', EdgiOS: 'Edge' }[m[1]] : '' };
+  }
+
   // ---------- Frases ----------
   const FR = {
     es: {
       buscando: 'Buscando tu parada.',
       consultando: (p) => 'Consultando ' + p + '.',
-      sinPermiso: 'No tengo permiso para ver tu ubicación. Actívalo en el navegador, o pulsa «Buscar mi parada».',
+      sinPermiso: (n) => 'No tengo permiso para ver tu ubicación. ' + (n.ios
+        ? 'En el iPhone, abre Ajustes, Privacidad y seguridad, Localización, ' + (n.app || 'Sitios web de Safari') + ', y elige «Al usar la app».'
+        : 'En los ajustes del navegador, abre Configuración de sitios, Ubicación, y permite corunauta.es.') +
+        ' Después vuelve aquí, pulsa «Recargar la página» y, cuando te pregunte, elige Permitir. Si prefieres no darlo, pulsa «Buscar mi parada».',
       sinUbicacion: 'No encuentro tu ubicación. Prueba otra vez, o pulsa «Buscar mi parada».',
       lejos: 'No hay ninguna parada a menos de un kilómetro de ti. Pulsa «Buscar mi parada».',
       sinConexion: 'No he podido cargar las paradas. Comprueba la conexión y prueba otra vez.',
@@ -112,7 +122,10 @@
     en: {
       buscando: 'Finding your stop.',
       consultando: (p) => 'Checking ' + p + '.',
-      sinPermiso: 'I don’t have permission to see your location. Turn it on in the browser, or press “Find my stop”.',
+      sinPermiso: (n) => 'I don’t have permission to see your location. ' + (n.ios
+        ? 'On your iPhone, open Settings, Privacy & Security, Location Services, ' + (n.app || 'Safari Websites') + ', and choose “While Using the App”.'
+        : 'In your browser settings, open Site settings, Location, and allow corunauta.es.') +
+        ' Then come back here, press “Reload the page” and, when asked, choose Allow. If you’d rather not, press “Find my stop”.',
       sinUbicacion: 'I can’t find your location. Try again, or press “Find my stop”.',
       lejos: 'There is no stop within a kilometre of you. Press “Find my stop”.',
       sinConexion: 'I couldn’t load the stops. Check your connection and try again.',
@@ -160,5 +173,5 @@
     return Object.assign({}, F, { cuando, bus, donde, resumen });
   }
 
-  return { AVISO_MS, hablado, elegirParada, destinos, porLinea, minutos, seguir, toca, cadaMs, frases };
+  return { AVISO_MS, navegador, hablado, elegirParada, destinos, porLinea, minutos, seguir, toca, cadaMs, frases };
 });

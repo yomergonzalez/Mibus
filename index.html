@@ -1443,7 +1443,11 @@ function locEnd(ok) {
   }
   hRender();
 }
+// Con ?voz=1 el permiso se pide al tocar el botón grande, no al cargar: antes salía sin contexto y, si se rechazaba, el
+// botón ya solo podía decir «no tengo permiso» (Yomer, 26 dic, probándolo en su iPhone).
+let sinPedir = /[?&]voz=1(&|$)/.test(location.search);
 function autoTab() {
+  if (sinPedir) return;
   if (!navigator.geolocation) return;
   locBusy = true; locFail = false;
   if (!$('home').hidden) hRender();
@@ -2293,6 +2297,7 @@ function closeVoz() {
   const f = VZ.from, habia = !!VZ.aviso;
   clearInterval(VZ.timer); vzSuelta(); vzCalla(); VZ = null;
   capa('vzsheet', false);
+  if (sinPedir) { sinPedir = false; autoTab(); }
   refreshSiViejo(); if (PB) pbLoad();
   if (f && document.contains(f)) f.focus();
   if (habia) toast('Aviso quitado');
@@ -2306,7 +2311,9 @@ async function vzPregunta() {
   if (!sigue()) return;
   if (!z.fija && !z.aviso) {
     let yo;
-    try { yo = await vzUbica(); } catch (e) { if (sigue()) vzTexto(e && e.code === 1 ? VF.sinPermiso : VF.sinUbicacion); return; }
+    sinPedir = false;
+    if (!z.sitio) pinta($('vzbody'), ''); // «Recargar la página» de un intento anterior
+    try { yo = await vzUbica(); } catch (e) { if (sigue()) { if (e && e.code === 1) { vzTexto(VF.sinPermiso(MiBusVoz.navegador(navigator.userAgent, isIOS()))); pinta($('vzbody'), '<button class="vzp" data-vzr="1">Recargar la página</button>'); } else vzTexto(VF.sinUbicacion); } return; }
     if (!sigue()) return;
     if (yo.acc > APROX_M) { vzTexto(VF.sinUbicacion); return; }
     z.cerca = LIB.P.paradasCerca(yo.p, 1000, 12);
@@ -2395,7 +2402,8 @@ $('vzbuscar').onclick = () => {
 };
 $('vzbody').onclick = (e) => {
   const b = e.target.closest('button'); if (!b || !VZ) return;
-  if (b.dataset.avisa != null) vzAvisa(Number(b.dataset.avisa));
+  if (b.dataset.vzr) { try { sessionStorage.setItem('mibus-sinsplash', '1'); } catch (x) {} const u = new URL(location.href); u.searchParams.set('voz', '1'); location.replace(u.toString()); }
+  else if (b.dataset.avisa != null) vzAvisa(Number(b.dataset.avisa));
   else if (b.dataset.vzp != null) { VZ.id = b.dataset.vzp; VZ.fija = true; VZ.sitio = null; vzPinta(); $('vzgo').focus({ preventScroll: true }); document.querySelector('#vzsheet .pane').scrollTop = 0; vzPregunta(); }
 };
 // ---------- Página de la línea: sus paradas por sentido → el panel de la parada ----------

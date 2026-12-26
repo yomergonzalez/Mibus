@@ -45,6 +45,7 @@
     // «¿Qué bus viene?» (lo que se dice en voz alta está en voz.js)
     '¿Qué bus viene?': 'Which bus is coming?', 'Te lo decimos en voz alta': 'We say it out loud', 'Buses en tu parada': 'Buses at your stop',
     'Escuchar y avisarme': 'Listen and alert me', 'Buscar mi parada': 'Find my stop', 'Próximos buses': 'Next buses', 'Otras paradas cerca': 'Other stops nearby',
+    'Recargar la página': 'Reload the page',
     'Voz de la app': 'App voice', 'Si usas VoiceOver o TalkBack y prefieres que lo lea él, apágala.': 'If you use VoiceOver or TalkBack and would rather it read this, turn it off.',
     'Avísame a 2 minutos': 'Alert me at 2 minutes', 'Quitar aviso': 'Remove alert', 'Horas cargadas': 'Times loaded',
     'El aviso suena con esta pantalla abierta y el móvil desbloqueado. También vibra, si tu móvil lo permite.': 'The alert sounds with this screen open and the phone unlocked. It also vibrates, if your phone allows it.',
