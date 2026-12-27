@@ -49,8 +49,8 @@ test('voz: el resumen dice parada, línea, hacia dónde y cuánto; el horario se
     { linea: 1100, n: '11', hacia: ['As Lagoas'], at: T + 9 * M, prog: true },
   ];
   assert.equal(F.resumen({ id: '50', nombre: 'Rda. de Nelle, 109', metros: 10, enElla: true, duda: null }, bs, T),
-    'Parece que estás en Ronda de Nelle, 109, parada número 50. Línea 5, hacia Plaza de Pontevedra, en 4 minutos. Línea 11, hacia As Lagoas, en 9 minutos, según horario.');
-  assert.match(V.frases('en').resumen({ id: '50', nombre: 'X', elegida: true }, bs, T), /Line 11, towards As Lagoas, in 9 minutes, timetable only\./);
+    'Parece que estás en Ronda de Nelle, 109, parada número 50. Línea 5, hacia Plaza de Pontevedra, en 4 minutos. Línea 11, hacia As Lagoas, en 9 minutos, según el horario.');
+  assert.match(V.frases('en').resumen({ id: '50', nombre: 'X', elegida: true }, bs, T), /Line 11, towards As Lagoas, in 9 minutes, from the timetable\./);
   assert.match(F.resumen({ id: '50', nombre: 'X', elegida: true }, [], T), /No viene ningún bus/);
 });
 

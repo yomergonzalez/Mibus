@@ -121,7 +121,7 @@
       hacia: (h) => (h.length ? 'hacia ' + h.join(' o ') : ''),
       finaliza: 'termina aquí',
       en: (m, prog) => (m < 1 ? (prog ? 'en menos de un minuto' : 'llegando') : m === 1 ? 'en 1 minuto' : 'en ' + m + ' minutos'),
-      prog: 'según horario', old: 'sin señal, hora aproximada',
+      prog: 'según el horario', old: 'hora aproximada',
       estas: (p, id) => 'Parece que estás en ' + p + ', parada número ' + id + '.',
       cercana: (p, id, m) => 'Tu parada más cercana es ' + p + ', parada número ' + id + ', a ' + m + ' metros.',
       elegida: (p, id) => p + ', parada número ' + id + '.',
@@ -133,7 +133,7 @@
       avisoOff: 'Aviso quitado.',
       avisar: (l, cuando) => 'Atención. ' + l + ', ' + cuando + '. Te aviso otra vez cuando esté llegando.',
       // seguro = dato en vivo y reciente; si no, no se dice que el bus está ahí.
-      llega: (l, seguro) => 'Atención. ' + l + (seguro ? ', está llegando.' : ', debería estar llegando. No tengo su posición en vivo.'),
+      llega: (l, seguro) => 'Atención. ' + l + (seguro ? ', está llegando.' : ', debería estar llegando. No sé por dónde va.'),
       perdido: (l) => 'Ya no veo ese bus: ' + l + '. Puede que haya pasado. Pulsa «¿Qué bus viene?» para saber el siguiente.',
     },
     en: {
@@ -154,7 +154,7 @@
       hacia: (h) => (h.length ? 'towards ' + h.join(' or ') : ''),
       finaliza: 'ends here',
       en: (m, prog) => (m < 1 ? (prog ? 'in less than a minute' : 'arriving now') : m === 1 ? 'in 1 minute' : 'in ' + m + ' minutes'),
-      prog: 'timetable only', old: 'no signal, approximate time',
+      prog: 'from the timetable', old: 'rough time',
       estas: (p, id) => 'You seem to be at ' + p + ', stop number ' + id + '.',
       cercana: (p, id, m) => 'Your nearest stop is ' + p + ', stop number ' + id + ', ' + m + ' metres away.',
       elegida: (p, id) => p + ', stop number ' + id + '.',
@@ -165,14 +165,14 @@
       avisoCerca: (l, cuando) => 'Alert set. ' + l + ', ' + cuando + '. I’ll tell you when it is arriving. Keep this screen open.',
       avisoOff: 'Alert removed.',
       avisar: (l, cuando) => 'Attention. ' + l + ', ' + cuando + '. I’ll tell you again when it is arriving.',
-      llega: (l, seguro) => 'Attention. ' + l + (seguro ? ', is arriving.' : ', should be arriving. I don’t have its live position.'),
+      llega: (l, seguro) => 'Attention. ' + l + (seguro ? ', is arriving.' : ', should be arriving. I can’t see where it is.'),
       perdido: (l) => 'I can’t see that bus any more: ' + l + '. It may have passed. Press “Which bus is coming?” for the next one.',
     },
   };
   const DICHOS = 4; // líneas que se dicen; las demás quedan en la lista
   function frases(lang) {
     const F = FR[lang] || FR.es;
-    // «en 4 minutos, según horario»: un horario nunca se dice como si fuera en vivo.
+    // «en 4 minutos, según el horario»: un horario nunca se dice como si fuera en vivo.
     const cuando = (b, now) => F.en(minutos(b.at, now), b.prog) + (b.prog ? ', ' + F.prog : b.old ? ', ' + F.old : '');
     // b.n: número de línea; b.hacia: destinos().
     const bus = (b) => F.linea(b.n) + ', ' + (F.hacia((b.hacia || []).map(hablado)) || F.finaliza);

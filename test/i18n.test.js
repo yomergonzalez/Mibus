@@ -18,7 +18,7 @@ test('i18n: textos fijos y con números', () => {
     'Línea 1A': 'Line 1A',
     'en bus': 'on the bus', 'Llegas sobre las 13:24': 'You arrive around 13:24',
     'Elegimos el 12: con el 14 llegas a las 00:52.': 'We picked the 12: with the 14 you arrive at 00:52.',
-    'pasa a las 13:05 · en 3 min · en vivo': 'comes at 13:05 · in 3 min · live',
+    'pasa a las 13:05 · en 3 min · hora real': 'comes at 13:05 · in 3 min · live time',
     'Sal a las 09:27 · llegas 09:49': 'Leave at 09:27 · arrive 09:49',
     'Aquí → Marineda City': 'Here → Marineda City',
     'Cambiar a Casa → Pza. de Pontevedra, 8': 'Switch to Home → Pza. de Pontevedra, 8',
@@ -35,21 +35,21 @@ test('i18n: lo que no conoce lo deja igual y lo apunta', () => {
   assert.ok(I.miss.has('Rúa Real, 1'));
 });
 
-// Ronda 3 (P4): la etiqueta de la tarjeta grande («Horario programado», con mayúscula) salía en español.
+// Ronda 3 (P4): la etiqueta de la tarjeta grande («Según el horario», con mayúscula) salía en español.
 test('i18n: todas las etiquetas de fuente de badge() y la leyenda', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   const b = html.match(/function badge\(b\) \{[^\n]*/)[0];
   const textos = [...b.matchAll(/'([A-ZÁÉÍÓÚ][^'<]+)'/g)].map((m) => m[1]);
-  assert.deepEqual(textos.sort(), ['Bus sin señal', 'En vivo', 'Horario programado']);
-  for (const x of textos.concat(['en vivo', 'bus sin señal', 'horario programado', '(horario programado)'])) {
+  assert.deepEqual(textos.sort(), ['Hora aproximada', 'Hora real', 'Según el horario']);
+  for (const x of textos.concat(['hora real', 'hora aproximada', 'según el horario', '(según el horario)'])) {
     assert.notEqual(I.t(x), x, x);
   }
-  assert.equal(I.t('Horario programado'), 'Timetable');
+  assert.equal(I.t('Según el horario'), 'From the timetable');
 });
 
 test('i18n: ronda 3 (sin confirmar, cualquier primer bus, búho)', () => {
   const casos = {
-    'Según horario, sin confirmar. El siguiente en vivo: 18:26': 'Timetable only, not confirmed. Next live one: 18:26',
+    'Esta hora es la del horario y puede variar. El siguiente con hora real: 18:26': 'This time is from the timetable and may change. Next one with a live time: 18:26',
     'Te vale cualquier UDC hasta las 18:27 (también 18:16 y 18:21)': 'Any UDC up to 18:27 works (also 18:16 and 18:21)',
     'Te vale cualquier 14 hasta las 09:10 (también 09:02)': 'Any 14 up to 09:10 works (also 09:02)',
     'Solo de madrugada los sábados, domingos y festivos: 00:51, 01:51 y 02:51': 'Only in the early hours of Saturdays, Sundays and holidays: 00:51, 01:51 and 02:51',
