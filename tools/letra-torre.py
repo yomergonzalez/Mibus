@@ -209,11 +209,11 @@ class Fam:
             else: ox=sb[l]+adj-bb[0]; W=ox+bb[1]+sb[r]+adj
             if ch in 'o0': s.mid=getattr(s,'mid',{}); s.mid[ch]=ox
             if ch in '\ue001\ue002': ox=s.mid['o' if ch=='\ue001' else '0']; W=0
-            n='uni%04X'%ord(ch); pen=TTGlyphPen(None); g=g.buffer(1.5).buffer(-3).buffer(1.5).simplify(.3)
+            n='uni%04X'%ord(ch); pen=TTGlyphPen(None); g=g.buffer(7).buffer(-8.5).buffer(1.5).simplify(.3) # cierra las rendijas donde se juntan dos trazos
             for p in (g.geoms if isinstance(g,MultiPolygon) else [g]):
                 if p.area<80: continue
                 for c,ho in [(p.exterior,False)]+[(i,True) for i in p.interiors]:
-                    if Polygon(c).area<80: continue
+                    if Polygon(c).area<1200 and ho: continue
                     q=list(c.coords)[:-1]
                     if c.is_ccw!=ho: q=q[::-1]
                     q=[(round((x+ox)*ESC),round(y*ESC)) for x,y in q]; pen.moveTo(q[0]); [pen.lineTo(z) for z in q[1:]]; pen.closePath()

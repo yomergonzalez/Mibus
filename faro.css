@@ -159,7 +159,21 @@ background:linear-gradient(var(--cara),var(--cara)) padding-box,linear-gradient(
 .prog i{background:light-dark(rgba(4,38,60,.2),rgba(255,255,255,.25))}.prog i.on{background:var(--ink)}
 .home .vozb{background:var(--g1);color:var(--ink);border-radius:20px;box-shadow:inset 0 0 0 1px var(--filo)}
 .home .wb{padding-top:6px}
-#splash{background:linear-gradient(#02101f,#0d3350)}
+/* Arranque (index.html, #splash): plano, con las medidas de la escena; al acabar se funde con ella. */
+#splash{position:fixed;inset:0;z-index:9999;overflow:hidden;background:linear-gradient(light-dark(#55abe0,#02101f),light-dark(#bfe3f5,#0d3350) calc(330*var(--u)));transition:opacity .35s ease,visibility .35s}
+#splash.out{opacity:0;visibility:hidden;pointer-events:none}
+#splash svg{position:absolute;top:0;left:max(0px,50vw - 320px);width:calc(390*var(--u));height:calc(844*var(--u))}.mini #splash svg{left:auto;right:0}
+#splash .esc{transform:translate(331px,186px) scale(1.306) translate(-331px,-152px)}.corta #splash .esc{transform:none}
+#splash .haz{fill:light-dark(#fff,#f7d27a);transform-origin:331px 158px;animation:sp-haz .6s .1s cubic-bezier(.2,.7,.2,1) both}
+#splash .torre{fill:light-dark(#f3e6cb,#7d93a3)}#splash .sombra{fill:light-dark(#dfcba6,#64798a)}#splash .faja{fill:light-dark(#c29f6d,#4c5f6e)}
+#splash .techo{fill:light-dark(#6b4a33,#22303b)}#splash .luz{fill:light-dark(#fff7d6,#fff3c4)}#splash .roca{fill:light-dark(#4f5a55,#17252e)}
+#splash .o1{fill:light-dark(#2f86b5,#12486a)}#splash .o2{fill:light-dark(#69b5da,#0c3450)}#splash .o3{fill:var(--bg)}
+#splash .o1{animation:sp-ola 3.2s linear infinite;--o:100px}#splash .o2{animation:sp-ola 4.6s linear infinite reverse;--o:140px}
+#splash .word{position:absolute;margin:0;left:calc(max(0px,50vw - 320px) + 22px);top:calc(262*var(--u));font:900 calc(48*var(--u))/1 Torre,Figtree,system-ui,sans-serif;color:var(--haz);animation:sp-sube .35s .3s ease-out both}.corta #splash .word{top:calc(206*var(--u))}
+#splash .load{position:absolute;left:0;right:0;bottom:calc(76px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:14px;animation:sp-ve .3s 1.4s both}
+#splash .load i{width:112px;height:4px;border-radius:2px;background:var(--line);overflow:hidden}#splash .load b{display:block;width:40%;height:100%;border-radius:2px;background:var(--verde);animation:sp-bar 1.3s cubic-bezier(.45,0,.55,1) infinite}#splash .load span{font-size:16px;color:var(--mute)}
+@keyframes sp-haz{from{transform:scale(0,.35)}}@keyframes sp-ola{to{transform:translateX(var(--o))}}@keyframes sp-sube{from{opacity:0;transform:translateY(10px)}}@keyframes sp-ve{from{opacity:0}}@keyframes sp-bar{from{transform:translateX(-110%)}to{transform:translateX(260%)}}
+@media (prefers-reduced-motion:reduce){#splash *{animation:none!important}}
 
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){:root{--g1:var(--card);--mute:var(--ink);--hazm:var(--haz)}.acc{background:var(--bg)}.card,.stop,.lst,.opt,.pop,.dlist{outline:1.5px solid var(--mute)}}
 @media (forced-colors:active){.nu .n{color:CanvasText;background:none}.mar::before,.mar canvas,.placa{display:none}}
