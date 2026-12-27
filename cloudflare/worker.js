@@ -858,13 +858,19 @@ var UI_URI = "ui://mibus/llegadas.html";
 var UI_MIME = "text/html;profile=mcp-app";
 var UI_META = { ui: { resourceUri: UI_URI }, "openai/outputTemplate": UI_URI, "openai/widgetAccessible": true };
 
+// La letra (Torre) se pide a la web; sin permiso del cliente sale la del sistema.
+var UI_RES_META = {
+  ui: { prefersBorder: true, csp: { resourceDomains: ["https://corunauta.es"] } },
+  "openai/widgetCSP": { connect_domains: [], resource_domains: ["https://corunauta.es"] }
+};
+
 function uiResourceList() {
   return { resources: [{ uri: UI_URI, name: "llegadas", title: "Panel de llegadas", description: "Panel con los próximos buses de A Coruña", mimeType: UI_MIME }] };
 }
 
 function uiResourceRead(uri) {
   if (uri !== UI_URI) return null;
-  return { contents: [{ uri: UI_URI, mimeType: UI_MIME, text: UI_HTML, _meta: { ui: { prefersBorder: true } } }] };
+  return { contents: [{ uri: UI_URI, mimeType: UI_MIME, text: UI_HTML, _meta: UI_RES_META }] };
 }
 
 // Llegadas de varias paradas en forma de datos para el panel.
@@ -895,8 +901,47 @@ async function uiBoards(meta, stops, opts = {}) {
     }
     out.sort((x, y) => x.min - y.min);
     b.llegadas = out.slice(0, 8);
+    const walk = b.andando || 0;
+    if (!b.llegadas.some((x) => x.min >= walk)) {
+      const allowed = opts.lineId ? [opts.lineId] : opts.lines && opts.lines[sid];
+      b.siguiente = await siguienteBus(meta, sid, d, allowed, walk).catch(() => null);
+    }
     return b;
   }));
+}
+
+// Sin buses a la vista (de madrugada, por ejemplo): el siguiente del horario al que llegas, hoy o mañana.
+// No gasta cupo de iTranvías. allowed: líneas que valen (null = todas).
+async function siguienteBus(meta, sid, d, allowed, walk = 0) {
+  const t = madridNow(d.at), hoy = madridNow();
+  const pasado = Math.floor((Date.now() - d.at) / 60000);
+  for (let k = 0; k < 2; k++) {
+    const dia = new Date(t.date + "T12:00:00Z");
+    dia.setUTCDate(dia.getUTCDate() + k);
+    const fecha = dia.toISOString().slice(0, 10);
+    const st = await gtfsStopTimes(sid, fecha.replace(/-/g, ""));
+    if (!st) return null;
+    let best = null, primera = Infinity;
+    for (const lid in st.lines) {
+      if (allowed && allowed.indexOf(Number(lid)) < 0) continue;
+      for (const m of st.lines[lid]) {
+        primera = Math.min(primera, m);
+        const rel = m + k * 1440 - t.min;
+        if (rel - pasado < Math.max(walk, 1)) continue;
+        // Hasta 60 min ya lo miró fillFromSchedule: si falta en la lista es que ese bus ya pasó.
+        if (!k && !d.programado && rel <= 60) continue;
+        if (!best || m < best.m) best = { m, lid: Number(lid) };
+      }
+    }
+    if (best) {
+      const info = meta.lines[best.lid] || {};
+      return { linea: pubLineName(meta, best.lid), color: info.c || null, hora: fmt(best.m), sal: walk ? fmt(best.m - walk) : null, primero: best.m === primera, manana: fecha !== hoy.date };
+    }
+  }
+  return null;
+}
+function siguienteTexto(x) {
+  return (x.primero ? "primer bus" : "siguiente bus") + (x.manana ? " mañana" : "") + ", según el horario: línea " + x.linea + " a las " + x.hora + (x.sal ? ", salir a las " + x.sal : "");
 }
 
 function uiPayload(titulo, paradas, refresh, extra = {}) {
@@ -905,62 +950,60 @@ function uiPayload(titulo, paradas, refresh, extra = {}) {
 
 var UI_HTML = String.raw`<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mi bus</title>
+<title>Corunauta</title>
 <style>
-:root{
-  --bg:var(--color-background-primary,#fff);--bg2:var(--color-background-secondary,#f4f5f7);
-  --tx:var(--color-text-primary,#16181d);--tx2:var(--color-text-secondary,#5d6470);--tx3:var(--color-text-tertiary,#8a919c);
-  --bd:var(--color-border-tertiary,#e3e5e9);--ok:var(--color-text-success,#1a7f45);--warn:var(--color-text-warning,#a15c00);--bad:var(--color-text-danger,#c4291c);
-  --font:var(--font-sans,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif);
-}
-[data-theme=dark]{
-  --bg:var(--color-background-primary,#1b1d22);--bg2:var(--color-background-secondary,#25282e);
-  --tx:var(--color-text-primary,#eef0f3);--tx2:var(--color-text-secondary,#a7adb7);--tx3:var(--color-text-tertiary,#7c838d);
-  --bd:var(--color-border-tertiary,#33373e);--ok:var(--color-text-success,#4cc38a);--warn:var(--color-text-warning,#f0b354);--bad:var(--color-text-danger,#ff7a6b);
-}
+@font-face{font-family:Torre;src:url(https://corunauta.es/fonts/torre-regular.woff2) format("woff2");font-weight:1 599;font-display:swap}
+@font-face{font-family:Torre;src:url(https://corunauta.es/fonts/torre-bold.woff2) format("woff2");font-weight:600 900;font-display:swap}
+/* Colores propios (los de faro.css), no los del chat: Claude manda los suyos como light-dark() y en el iPhone
+   salían los de día sobre fondo de noche. El fondo sí es el del chat. data-theme lo pone tema(), más abajo. */
+:root{color-scheme:light;--tx:#04263c;--tx2:#2c4e63;--ok:#0b6b3c;--warn:#8a5300;--bad:#a8122c;--pto:#0b8a4c;--ambar:#b26a00;
+  --g1:rgba(11,74,111,.05);--g2:rgba(11,74,111,.09);--filo:rgba(4,38,60,.14);--luz:rgba(255,255,255,.9);--mix:0%}
+:root[data-theme=dark]{color-scheme:dark;--tx:#f0f6fb;--tx2:#bdd0de;--ok:#6fe0a4;--warn:#ffcf7a;--bad:#ffe699;--pto:#2bd47d;--ambar:#ffb84d;
+  --g1:rgba(150,205,225,.08);--g2:rgba(150,205,225,.14);--filo:rgba(200,230,245,.16);--luz:rgba(255,255,255,.14);--mix:28%}
 *{box-sizing:border-box}
-html,body{margin:0;background:transparent;color:var(--tx);font-family:var(--font);font-size:14px;-webkit-font-smoothing:antialiased}
-.wrap{padding:14px 16px 12px}
-header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
-h1{font-size:15px;font-weight:650;margin:0;letter-spacing:-.01em}
-.meta{color:var(--tx3);font-size:12px;white-space:nowrap;display:flex;align-items:center;gap:8px}
-button{font:inherit;font-size:12px;color:var(--tx2);background:var(--bg2);border:1px solid var(--bd);border-radius:999px;padding:3px 10px;cursor:pointer}
+html,body{margin:0;background:transparent;color:var(--tx);font:400 15px/1.3 Torre,var(--font-sans,-apple-system),BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+.wrap{padding:14px 14px 12px}
+svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+svg .p{fill:var(--pto);stroke:none}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 8px}
+h1{font-size:19px;line-height:1.15;font-weight:700;margin:0;min-width:0}
+button{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:44px;margin:-8px 0;padding:0 2px;font:inherit;font-size:14px;color:var(--tx2);background:none;border:0;cursor:pointer}
 button:hover{color:var(--tx)}
-button[disabled]{opacity:.5;cursor:default}
-.stop{border-top:1px solid var(--bd);padding:10px 0 4px}
-.stop:first-of-type{border-top:0;padding-top:2px}
-.sh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
-.sn{font-weight:600;font-size:13px}
-.sx{color:var(--tx3);font-size:12px;white-space:nowrap}
-.row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:5px 0}
-.ln{min-width:34px;height:24px;padding:0 7px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#fff;background:#555}
-.to{color:var(--tx2);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.to b{color:var(--tx);font-weight:600;font-size:13px}
+button:focus-visible{outline:2px solid var(--pto);outline-offset:2px;border-radius:8px}
+button[disabled]{opacity:.7;cursor:default}
+/* Cristal plano: transparencia y un filo fino de luz. */
+.stop{margin-top:8px;padding:11px 12px;border:1px solid var(--filo);border-radius:16px;background:linear-gradient(var(--g2),var(--g1));box-shadow:inset 0 1px 0 var(--luz)}
+.sh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.sn{font-size:16px;min-width:0}
+.sx{display:inline-flex;align-items:center;gap:3px;color:var(--tx2);font-size:14px;white-space:nowrap}
+.sx svg{width:16px;height:16px}
+.row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:9px 0 0}
+.ln{--k:#5b5b66;min-width:38px;height:38px;padding:0 4px;border:3.5px solid var(--k);border-color:color-mix(in srgb,var(--k),#fff var(--mix));border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;line-height:1;color:var(--tx)}
+.to{color:var(--tx2);font-size:14px;min-width:0;overflow-wrap:break-word}
+.to b{display:block;color:var(--tx);font-weight:400;font-size:16px}
+.to small{display:block;font-size:14px}
 .right{text-align:right;white-space:nowrap}
-.min{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.min small{font-size:11px;font-weight:600;color:var(--tx3);margin-right:4px;text-transform:uppercase;letter-spacing:.04em}
-.now{color:var(--ok)}
-.lv{display:block;font-size:12px;font-weight:600;margin-top:1px}
-.lv.ok{color:var(--ok)}.lv.warn{color:var(--warn)}.lv.bad{color:var(--bad)}.lv.gone{color:var(--tx3);font-weight:500}
-.empty,.err{color:var(--tx3);font-size:13px;padding:4px 0 8px}
-.err{color:var(--bad)}
-.stale{color:var(--warn);font-size:12px}
-.loading{color:var(--tx3);padding:18px 0;text-align:center}
-footer{color:var(--tx3);font-size:11px;margin-top:8px}
-.sub{color:var(--tx3);font-size:12px;margin:-6px 0 8px}
-.opt{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--bd)}
-.opt:first-of-type{border-top:0}
-.opt.rec{background:var(--bg2);border-radius:8px;padding:8px;border-top:0;margin:2px -8px}
-.tag{display:inline-block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--ok);margin-left:6px}
-.hrs{font-variant-numeric:tabular-nums;font-weight:600;font-size:14px;text-align:right}
-.live::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-right:6px;vertical-align:middle;animation:pulse 2s ease-out infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(26,159,85,.55)}70%{box-shadow:0 0 0 6px rgba(26,159,85,0)}100%{box-shadow:0 0 0 0 rgba(26,159,85,0)}}
-@media (prefers-reduced-motion:reduce){.live::before{animation:none}}
-.old::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--warn);margin-right:6px;vertical-align:middle}
-.sched{color:var(--tx2);font-style:italic;font-weight:600}
-.sched::before{content:"🕒";font-style:normal;font-size:12px;margin-right:4px}
-.badge{font-size:11px;font-weight:600;color:var(--tx3)}
-.badge.live,.badge.old{color:var(--tx2)}
+.min{display:block;font-size:26px;line-height:1.05;font-weight:700;font-variant-numeric:tabular-nums}
+.lv{display:inline-flex;align-items:center;gap:3px;font-size:15px;font-weight:700;margin-top:2px}
+.lv svg{width:16px;height:16px}
+.lv.ok{color:var(--ok)}.lv.warn{color:var(--warn)}.lv.bad{color:var(--bad)}.lv.gone{color:var(--tx2);font-weight:400}
+.st{display:inline-flex;align-items:center;gap:5px}
+.st::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--pto)}
+.st.old::before{background:var(--ambar)}
+.st.sched::before{background:none;border:1.5px solid currentColor}
+.empty,.err,.aviso{color:var(--tx2);font-size:15px;padding:4px 0 0}
+.aviso{color:var(--warn);font-size:14px}
+.loading{color:var(--tx2);padding:18px 0;text-align:center}
+footer{color:var(--tx2);font-size:13px;margin:9px 2px 0}
+.sub{color:var(--tx2);font-size:14px;margin:-4px 2px 8px}
+.opts{margin-top:8px}
+.opts .row{padding:9px 12px}
+.opts .row+.row{border-top:1px solid var(--filo)}
+.opts .rec{border:1px solid var(--filo)!important;border-radius:16px;background:linear-gradient(var(--g2),var(--g1));box-shadow:inset 0 1px 0 var(--luz)}
+.opts .rec+.row{border-top:0}
+.tag{display:block;color:var(--ok)}
+.hrs{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+@media (max-width:330px){.lv svg{display:none}.row{gap:8px}}
 </style></head>
 <body><div class="wrap" id="app"><div class="loading">Cargando llegadas…</div></div>
 <script>
@@ -976,12 +1019,24 @@ footer{color:var(--tx3);font-size:11px;margin-top:8px}
   }
   function notify(method, params){ post({ jsonrpc: "2.0", method: method, params: params || {} }); }
 
+  // Día o noche: lo que diga el chat y, si no dice nada, lo que diga el móvil.
+  var noche = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null, delChat = null;
+  function tema(t){
+    if (t === "dark" || t === "light") delChat = t;
+    document.documentElement.setAttribute("data-theme", delChat || (noche && noche.matches ? "dark" : "light"));
+  }
+  if (noche && noche.addEventListener) noche.addEventListener("change", function(){ tema(); });
+  tema();
   function applyContext(ctx){
     if (!ctx) return;
-    if (ctx.theme) document.documentElement.setAttribute("data-theme", ctx.theme);
-    var v = ctx.styles && ctx.styles.variables;
-    if (v) for (var k in v) if (v[k]) document.documentElement.style.setProperty(k, v[k]);
+    tema(ctx.theme);
+    var f = ctx.styles && ctx.styles.variables && ctx.styles.variables["--font-sans"];
+    if (f) document.documentElement.style.setProperty("--font-sans", f);
   }
+
+  // Iconos de la app (index.html): anda, actualiza.
+  var ANDA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.6 9 9.4 13.2l3.4 2.6.6 5.2"/><path d="M9.6 15.8 6.8 21"/><path d="M7.2 12.6l1.6-3.2 3.8-.6 2.6 3 3 .6"/><circle cx="14" cy="4.2" r="2.3" class="p"/></svg>';
+  var ACT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20.3 3.2v4.6h-4.6"/><circle cx="12" cy="12" r="2" class="p"/></svg>';
 
   function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function pad(n){ return (n < 10 ? "0" : "") + n; }
@@ -996,45 +1051,44 @@ footer{color:var(--tx3);font-size:11px;margin-top:8px}
     resize();
   }
 
-  // Como en el widget: lo grande es la hora a la que pasa; debajo, cuándo salir. Sin segundos.
+  // Lo grande es la hora a la que pasa; debajo, cuándo salir. Sin segundos.
   function leave(min, walk){
     var s = min - walk;
-    if (s <= 0) return '<span class="lv bad">¡sal ya! · en ' + min + " min</span>";
-    return '<span class="lv ' + (s < 5 ? "bad" : s < 10 ? "warn" : "ok") + '">🚶 sal ' + clock(gotAt + s * 60000) + " · en " + s + " min</span>";
+    return '<span class="lv ' + (s < 5 ? "bad" : s < 10 ? "warn" : "ok") + '">' + ANDA + (s <= 0 ? "¡Sal ya!" : "Sal en " + s + " min") + "</span>";
   }
 
   function isData(x){ return !!(x && (x.paradas || x.opciones || x.filas)); }
   function chip(linea, color){
-    var bg = color ? ' style="background:' + esc(/^#?[0-9a-f]{3,8}$/i.test(color) ? (color[0] === "#" ? color : "#" + color) : "#555") + '"' : "";
-    return '<span class="ln"' + bg + ">" + esc(linea) + "</span>";
+    var ok = /^#?[0-9a-f]{3,8}$/i.test(color || "");
+    return '<span class="ln"' + (ok ? ' style="--k:' + (color[0] === "#" ? color : "#" + color) + '"' : "") + ">" + esc(linea) + "</span>";
   }
+  function fuente(k){ return '<span class="st ' + k + '">' + (k === "sched" ? "Según el horario" : k === "old" ? "Hora aproximada" : "Hora real") + "</span>"; }
   function head(sub){
-    var h = "<header><h1>" + esc(data.titulo || "Mi bus") + '</h1><div class="meta"><span class="badge">🕒 Horario</span></div></header>';
-    if (sub) h += '<div class="sub">' + esc(sub) + "</div>";
-    return h;
+    return "<header><h1>" + esc(data.titulo || "Corunauta") + "</h1></header>" + (sub ? '<div class="sub">' + esc(sub) + "</div>" : "");
   }
-  // Plan "qué bus cojo": horario programado, sin refresco.
+  var PIE = "<footer>Según el horario · puede variar con el tráfico</footer>";
+  // Plan "qué bus cojo": según el horario, sin refresco.
   function renderPlan(){
     var h = head([data.fecha, data.tipo_dia].filter(Boolean).join(" · "));
     if (!(data.opciones || []).length) h += '<div class="empty">No hay buses para esa hora.</div>';
+    h += '<div class="opts">';
     (data.opciones || []).forEach(function(o){
-      h += '<div class="opt' + (o.recomendado ? " rec" : "") + '">' + chip(o.linea, o.color);
-      h += '<span class="to"><b>' + esc(o.parada) + "</b>" + (o.recomendado ? '<span class="tag">recomendado</span>' : "") + "<br>🚶 sal " + esc(o.sal) + " · llegas " + esc(o.llegas) + "</span>";
-      h += '<span class="right"><span class="min sched"><small>pasa </small>' + esc(o.pasa) + "</span></span></div>";
+      h += '<div class="row' + (o.recomendado ? " rec" : "") + '">' + chip(o.linea, o.color);
+      h += '<span class="to"><b>' + esc(o.parada) + "</b>" + (o.recomendado ? '<span class="tag">Recomendado</span>' : "") + "llegas " + esc(o.llegas) + "</span>";
+      h += '<span class="right"><span class="min">' + esc(o.pasa) + '</span><span class="lv ok">' + ANDA + "Sal " + esc(o.sal) + "</span></span></div>";
     });
-    h += "<footer>Horario programado · puede variar con el tráfico</footer>";
-    app.innerHTML = h; resize();
+    app.innerHTML = h + "</div>" + PIE; resize();
   }
-  // "Qué bus pasa a las X": horas programadas por parada y línea.
+  // "Qué bus pasa a las X": horas del horario por parada y línea.
   function renderHorario(){
     var h = head([data.fecha, data.tipo_dia].filter(Boolean).join(" · "));
     if (!(data.filas || []).length) h += '<div class="empty">No hay buses en ese rango.</div>';
+    h += '<div class="opts">';
     (data.filas || []).forEach(function(f){
       h += '<div class="row">' + chip(f.linea, f.color) + '<span class="to"><b>' + esc(f.parada) + "</b></span>";
-      h += '<span class="hrs sched">' + (f.horas || []).map(esc).join(" · ") + "</span></div>";
+      h += '<span class="hrs">' + (f.horas || []).map(esc).join(" · ") + "</span></div>";
     });
-    h += "<footer>Horario programado · puede variar con el tráfico</footer>";
-    app.innerHTML = h; resize();
+    app.innerHTML = h + "</div>" + PIE; resize();
   }
 
   function render(){
@@ -1043,39 +1097,38 @@ footer{color:var(--tx3);font-size:11px;margin-top:8px}
     if (data.filas) return renderHorario();
     var drift = Math.floor((Date.now() - gotAt) / 60000);
     var ps = data.paradas || [];
-    var allProg = ps.length && ps.every(function(p){ return p.programado; }), anyOld = ps.some(function(p){ return p.stale || p.programado; });
-    var badge = allProg ? '<span class="badge">🕒 Horario</span>' : anyOld ? '<span class="badge old">En vivo (parcial)</span>' : '<span class="badge live">En vivo</span>';
-    var h = "<header><h1>" + esc(data.titulo || "Próximos buses") + '</h1><div class="meta">' + badge + "<span>" + clock(gotAt) + "</span>";
-    if (data.refresh) h += '<button id="rf"' + (busy ? " disabled" : "") + ">" + (busy ? "Actualizando…" : "Actualizar") + "</button>";
-    h += "</div></header>";
-    var single = (data.paradas || []).length === 1;
-    (data.paradas || []).forEach(function(p){
-      var same = single && data.titulo === p.nombre;
-      h += '<section class="stop"><div class="sh"><span class="sn">' + (same ? "" : esc(p.nombre)) + '</span><span class="sx">';
-      var bits = [];
-      if (p.andando != null) bits.push("🚶 " + p.andando + " min");
-      if (p.metros != null) bits.push(p.metros + " m");
-      bits.push("nº " + p.id);
-      h += esc(bits.join(" · ")) + "</span></div>";
-      if (p.programado) h += '<div class="stale">🕒 Horario programado: iTranvías no responde, no es tiempo real</div>';
-      if (p.stale) h += '<div class="stale">Dato de hace ' + Math.max(1, Math.round((p.edad_s || 0) / 60) + drift) + " min (iTranvías no responde)</div>";
+    var h = "<header><h1>" + esc(data.titulo || "Próximos buses") + "</h1>";
+    if (data.refresh) h += '<button id="rf" aria-label="Actualizar. Datos de las ' + clock(gotAt) + '"' + (busy ? " disabled" : "") + ">" + (busy ? "Actualizando…" : clock(gotAt) + ACT) + "</button>";
+    h += "</header>";
+    ps.forEach(function(p){
+      var same = ps.length === 1 && data.titulo === p.nombre;
+      h += '<section class="stop"><div class="sh"><span class="sn">' + (same ? "Parada " + esc(p.id) : esc(p.nombre)) + "</span>";
+      if (p.andando != null) h += '<span class="sx">' + ANDA + p.andando + " min</span>";
+      else if (p.metros != null) h += '<span class="sx">a ' + p.metros + " m</span>";
+      h += "</div>";
+      if (p.programado) h += '<div class="aviso">iTranvías no responde: horas según el horario.</div>';
+      if (p.stale) h += '<div class="aviso">iTranvías no responde: dato de hace ' + Math.max(1, Math.round((p.edad_s || 0) / 60) + drift) + " min.</div>";
       // En un trayecto solo se muestran los buses a los que llegas andando; como mucho 4 por parada.
       var list = (p.llegadas || []).filter(function(b){ var m = b.min - drift; if ((p.programado || b.fuente === "horario") && m < 1) return false; return m >= (p.andando != null ? p.andando : 0); }).slice(0, 4);
+      var x = p.siguiente;
       if (p.error && !(p.llegadas || []).length) h += '<div class="err">' + esc(p.error) + "</div>";
-      else if (!list.length) h += '<div class="empty">' + (p.andando != null && (p.llegadas || []).length ? "Ninguno al que llegues andando." : "Sin buses próximos.") + "</div>";
+      else if (!list.length) h += '<div class="empty">' + (p.andando != null && (p.llegadas || []).length ? "Ninguno al que llegues andando." : "Ahora no hay buses.") + "</div>";
+      if (!list.length && x) {
+        h += '<div class="row">' + chip(x.linea, x.color) + '<span class="to"><b>' + (x.primero ? "Primer bus" : "Siguiente") + (x.manana ? " mañana" : "") + "</b>" + fuente("sched") + "</span>";
+        h += '<span class="right"><span class="min">' + esc(x.hora) + "</span>" + (x.sal ? '<span class="lv ok">' + ANDA + "Sal " + esc(x.sal) + "</span>" : "") + "</span></div>";
+      }
       list.forEach(function(b){
         var m = Math.max(0, b.min - drift);
-        var bg = b.color ? ' style="background:' + esc(/^#?[0-9a-f]{3,8}$/i.test(b.color) ? (b.color[0] === "#" ? b.color : "#" + b.color) : "#555") + '"' : "";
-        h += '<div class="row"><span class="ln"' + bg + ">" + esc(b.linea) + "</span>";
-        h += '<span class="to">' + (b.hacia ? "→ " + esc(b.hacia) : "") + (b.metros ? (b.hacia ? " · " : "") + (b.metros >= 1000 ? (b.metros / 1000).toFixed(1).replace(".", ",") + " km" : b.metros + " m") : "") + "</span>";
-        var src = p.programado || b.fuente === "horario" ? " sched" : p.stale || b.fuente === "sinsenal" || b.fuente === "viejo" ? " old" : " live";
-        h += '<span class="right">' + (m <= 0 && !p.programado && b.fuente !== "horario" ? '<span class="min now' + src + '">llegando</span>' : '<span class="min' + src + '"><small>pasa </small>' + clock(gotAt + m * 60000) + "</span>");
+        var k = p.programado || b.fuente === "horario" ? "sched" : p.stale || b.fuente === "sinsenal" || b.fuente === "viejo" ? "old" : "live";
+        h += '<div class="row">' + chip(b.linea, b.color) + '<span class="to">' + (b.hacia ? "<b>" + esc(b.hacia) + "</b>" : "") + fuente(k);
+        if (b.metros) h += "<small>a " + (b.metros >= 1000 ? (b.metros / 1000).toFixed(1).replace(".", ",") + " km" : b.metros + " m") + "</small>";
+        h += '</span><span class="right"><span class="min">' + (m <= 0 && k !== "sched" ? "Llegando" : clock(gotAt + m * 60000)) + "</span>";
         if (p.andando != null) h += leave(m, p.andando); else if (m > 0) h += '<span class="lv gone">en ' + m + " min</span>";
         h += "</span></div>";
       });
       h += "</section>";
     });
-    h += "<footer>● en vivo (iTranvías) · 🕒 horario programado · fuente no oficial</footer>";
+    h += "<footer>Datos de iTranvías · app no oficial</footer>";
     app.innerHTML = h;
     var rf = document.getElementById("rf");
     if (rf) rf.onclick = refresh;
@@ -1095,12 +1148,12 @@ footer{color:var(--tx3);font-size:11px;margin-top:8px}
 
   var lastH = 0;
   function resize(){
-    var h = Math.ceil(document.documentElement.scrollHeight);
+    var h = Math.ceil(app.getBoundingClientRect().height); // el alto de la página nunca baja del que ya tiene el marco
     if (Math.abs(h - lastH) < 2) return;
     lastH = h;
     notify("ui/notifications/size-changed", { width: Math.ceil(document.documentElement.scrollWidth), height: h });
   }
-  if (window.ResizeObserver) new ResizeObserver(resize).observe(document.body);
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(app);
 
   window.addEventListener("message", function(ev){
     var m = ev.data;
@@ -1168,18 +1221,18 @@ function boardsText(title, boards) {
   let best = null;
   for (const b of boards) {
     const bits = [b.nombre + ' (parada ' + b.id + (b.andando != null ? ', ' + b.andando + ' min andando' : '') + (b.metros != null ? ', a ' + b.metros + ' m' : '') + ')'];
-    if (b.programado) bits.push('HORARIO PROGRAMADO (no es tiempo real): iTranvías no responde');
-    else if (b.stale) bits.push('último dato en vivo de hace ' + Math.max(1, Math.round((b.edad_s || 0) / 60)) + ' min: iTranvías no responde');
-    else if (!b.error) bits.push('en vivo');
+    if (b.programado) bits.push('SEGÚN EL HORARIO (no es hora real): iTranvías no responde');
+    else if (b.stale) bits.push('último dato real de hace ' + Math.max(1, Math.round((b.edad_s || 0) / 60)) + ' min: iTranvías no responde');
+    else if ((b.llegadas || []).some((x) => x.fuente === 'vivo')) bits.push('hora real');
     out.push(bits.join(' · '));
     if (b.error && !(b.llegadas || []).length) { out.push('  ' + b.error); continue; }
     const walk = b.andando != null ? b.andando : null;
     const list = (b.llegadas || []).filter((x) => walk == null || x.min >= walk).slice(0, 4);
-    if (!list.length) { out.push('  ' + (walk != null && (b.llegadas || []).length ? 'ningún bus al que llegues andando' : 'sin buses próximos')); continue; }
+    if (!list.length) { out.push('  ' + (walk != null && (b.llegadas || []).length ? 'ningún bus al que llegues andando' : 'ahora no hay buses') + (b.siguiente ? '; ' + siguienteTexto(b.siguiente) : '')); continue; }
     for (const x of list) {
       let t = '  - Línea ' + x.linea + ': pasa ' + x.hora + ' (' + (x.min <= 0 ? 'llegando' : 'en ' + x.min + ' min') + ')';
       if (!b.programado && x.fuente === 'horario') t += ' [según horario: iTranvías no lo está siguiendo]';
-      if (x.fuente === 'sinsenal') t += ' [sin señal: estimado con su último dato en vivo]';
+      if (x.fuente === 'sinsenal') t += ' [sin señal: hora aproximada con su último dato]';
       if (walk != null) {
         const lv = x.min - walk;
         t += ', salir ' + fmt(now + lv) + (lv <= 0 ? ' (¡ya!)' : ' (en ' + lv + ' min)');
@@ -1415,8 +1468,8 @@ async function mcp(req, env, url) {
       return rpc(id, {
         protocolVersion: MCP_VERSIONS.includes(asked) ? asked : MCP_VERSIONS[0],
         capabilities: { tools: { listChanged: false }, resources: { listChanged: false } },
-        serverInfo: { name: 'mibus', title: 'Mi bus A Coruña', version: '1.0.0' },
-        instructions: 'Horarios en tiempo real de los buses urbanos de A Coruña (iTranvías) para los trayectos diarios del usuario: ida (casa → trabajo en El Corte Inglés) y vuelta. Las herramientas devuelven horas en formato HH:MM, minutos y datos estructurados; redacta tú la respuesta en español, breve. Si un resultado dice HORARIO PROGRAMADO, avisa de que no es tiempo real.'
+        serverInfo: { name: 'mibus', title: 'Corunauta', version: '1.1.0' },
+        instructions: 'Horarios en tiempo real de los buses urbanos de A Coruña (iTranvías) para los trayectos diarios del usuario: ida (casa → trabajo en El Corte Inglés) y vuelta. Las herramientas devuelven horas en formato HH:MM, minutos y datos estructurados; redacta tú la respuesta en español, breve. Di «hora real» o «según el horario», no «en vivo» ni «programado». Si un resultado dice SEGÚN EL HORARIO, avisa de que no es hora real.'
       });
     }
     case 'ping':
@@ -1820,7 +1873,7 @@ async function pubLiveText(meta, sid, lineId, max = 3) {
   let head = "Parada " + sid + " — " + pubStopName(meta, sid);
   let d;
   try { d = await pubStop(sid); } catch (e) { return head + ": iTranvías no responde ahora mismo."; }
-  if (d.programado) head += " (horario programado: iTranvías no responde ahora mismo)";
+  if (d.programado) head += " (según el horario: iTranvías no responde ahora mismo)";
   const elapsed = (Date.now() - d.at) / 60000;
   const now = madridNow().min;
   const items = [];
@@ -1834,7 +1887,8 @@ async function pubLiveText(meta, sid, lineId, max = 3) {
   }
   items.sort((a, b) => a.mins[0].m - b.mins[0].m);
   if (!items.length) {
-    return head + ": no hay buses próximos" + (lineId ? " de la línea " + pubLineName(meta, lineId) : "") + ".";
+    const x = await siguienteBus(meta, sid, d, lineId ? [lineId] : null).catch(() => null);
+    return head + ": ahora no hay buses" + (lineId ? " de la línea " + pubLineName(meta, lineId) : "") + (x ? "; " + siguienteTexto(x) : "") + ".";
   }
   return head + "\n" + items.map((x) =>
     "- Línea " + x.n + ": " + x.mins.map((y) => (y.m <= 1 ? "llegando" : y.m + " min (" + fmt(now + y.m) + (y.tag ? "," + y.tag : "") + ")")).join(", ")
