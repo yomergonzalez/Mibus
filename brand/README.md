@@ -3,7 +3,7 @@
 Propuesta B, «Parada en vivo»: un poste de parada con el punto verde de «en vivo» de la app.
 
 - Azul marino `#0f2a44`, verde `#2bd47d`, blanco.
-- Nombre en minúsculas, `corunauta`, en Parada 700 (en `og.html`, todavía DM Sans).
+- Nombre en minúsculas, `corunauta`, en Torre 700 (en `og.html`, todavía DM Sans).
 
 ## Archivos
 
@@ -32,8 +32,8 @@ Para `og.png` hace falta la fuente DM Sans instalada.
 
 Se sirven desde `../fonts/`; la app no pide nada a Google Fonts.
 
-- **Parada** 400 y 700: toda la interfaz. Es la letra propia, dibujada con código desde cero: anillo y poste del logo, puntas redondas, cifras del mismo ancho. Se genera con `python3 tools/letra-parada.py` (necesita `fonttools brotli shapely`). El carácter `U+E001`, de ancho cero, es el punto verde de la primera «o» de `corunauta`.
-- **Figtree**: solo lo que Parada no tiene dibujado (€, flechas raras). Sale de `@fontsource-variable/figtree` 6.0.0.
+- **Torre** 400 y 700: toda la interfaz. Es la letra propia, dibujada con código desde cero: estrecha, con trazos que se abren arriba y abajo como el faro, cifras del mismo ancho. Se genera con `python3 tools/letra-torre.py` (necesita `fonttools brotli shapely`). El carácter `U+E001`, de ancho cero, es el punto verde de la primera «o» de `corunauta`.
+- **Figtree**: solo lo que Torre no tiene dibujado (€, flechas raras). Sale de `@fontsource-variable/figtree` 6.0.0.
 
 ## Iconos
 

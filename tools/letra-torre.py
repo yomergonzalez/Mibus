@@ -1,6 +1,8 @@
-"""Parada, la letra de Corunauta: dibujada con código, sin partir de ninguna otra. Escribe fonts/parada-*.woff2.
-    pip install fonttools brotli shapely && python3 tools/letra-parada.py
-El esqueleto admite otras dos ideas que se probaron (F: faro, R: ruta); la app usa P: anillo y poste del logo, puntas redondas."""
+"""Torre, la letra de Corunauta: dibujada con código, sin partir de ninguna otra. Escribe fonts/torre-*.woff2.
+    pip install fonttools brotli shapely && python3 tools/letra-torre.py
+Trazos que se abren arriba y abajo, como el faro, y estrecha. El esqueleto (st) admite otras dos ideas que se probaron:
+P (anillo y poste del logo, puntas redondas) y R (esquinas cortadas, como el cartel del bus).
+kx: ancho; fl: cuánto se abren los trazos; sbk: aire entre letras; ESC: tamaño (es estrecha, así que va algo mayor)."""
 import math,sys
 from shapely.geometry import Polygon,Point,LineString,MultiPolygon,box
 from shapely.ops import unary_union
@@ -8,9 +10,10 @@ from shapely import affinity
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 X,C,AS,DS=510,700,740,-205
+ESC=2.12
 class Fam:
-    def __init__(s,st,w):
-        s.st=st; s.w=w; s.h=w/2; s.H=w*{'P':.90,'F':.80,'R':.90}[st]; s.v=s.H/2; s.ov=9 if st!='R' else 3
+    def __init__(s,st,w,kx=1,fl=.30,e=2.0,oc=1.5,con=None,sbk=1):
+        s.kx=kx; s.sbk=sbk; s.fl=fl; s.e=e; s.oc=oc; s.st=st; s.w=w; s.h=w/2; s.H=w*(con or {'P':.90,'F':.80,'R':.90}[st]); s.v=s.H/2; s.ov=9 if st!='R' else 3
         s.sq=s.H/s.w; s.r=st=='P'
         s.G={}; s.build()
     # --- trazo
@@ -20,6 +23,7 @@ class Fam:
             n=max(1,int(math.dist(a,b)/9)); o+=[(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n) for i in range(1,n+1)]
         return o
     def S(s,p,a='f',b='f',k=1,closed=False):
+        p=[(x*s.kx,y) for x,y in p]
         if s.st!='F':
             y=1/s.sq; q=[(x,yy*y) for x,yy in p]; L=LineString(q)
             g=L.buffer(s.h*k,cap_style=1 if s.r else 2,join_style=1,quad_segs=24)
@@ -31,7 +35,7 @@ class Fam:
         for u,v in zip(p,p[1:]): L.append(L[-1]+math.dist(u,v))
         T=L[-1]; n=len(p); l=[];r=[]
         def m(d,t):
-            if t=='f': return .30*(1-min(d/210,1))**2.2
+            if t=='f': return s.fl*(1-min(d/210,1))**2.2
             if t=='j': x=min(d/170,1); return -.42*(1-x*x*(3-2*x))
             return 0
         for i,c in enumerate(p):
@@ -51,8 +55,8 @@ class Fam:
         def pt(t):
             c,q=math.cos(t),math.sin(t)
             if s.st=='R':
-                R=1/max(abs(c),abs(q),(abs(c)+abs(q))/1.50); return c*R,q*R
-            e=2/(2.0 if s.st=='P' else 2.12); return math.copysign(abs(c)**e,c),math.copysign(abs(q)**e,q)
+                R=1/max(abs(c),abs(q),(abs(c)+abs(q))/s.oc); return c*R,q*R
+            e=2/(s.e if s.st=='P' else 2.12); return math.copysign(abs(c)**e,c),math.copysign(abs(q)**e,q)
         for i in range(n+1):
             t=math.radians(a0+(a1-a0)*i/n)
             if s.st=='R':
@@ -75,7 +79,7 @@ class Fam:
             return s.S([(x0,f(y0)),(x1,f(y1))],'n','n',k)
         ux,uy=x1-x0,y1-y0; t=130/math.hypot(ux,uy)
         return s.S([(x0-ux*t,y0-uy*t),(x1+ux*t,y1+uy*t)],'x','x',k).intersection(box(-900,lo,2500,hi))
-    def dot(s,x,y,k=1.22): return Point(x,y).buffer(s.h*k,quad_segs=24)
+    def dot(s,x,y,k=1.22): return Point(x*s.kx,y).buffer(s.h*k,quad_segs=24)
     # --- letras
     def build(s):
         G,A,S,V,Hh,D,ring,h,v,ov=s.G,s.A,s.S,s.V,s.Hh,s.D,s.ring,s.h,s.v,s.ov
@@ -186,7 +190,8 @@ class Fam:
         # tildes
         def comb(base,mark,y): 
             g,l,r=G[base]; bx=g.bounds; c=(bx[0]+bx[2])/2 if base not in 'ı' else 0
-            t={'´':S([(c-35,y+45),(c+75,y+175)],'n' if st=='P' else 'f','f',.84),'~':affinity.translate(wv(0,135,38,.74),c,y+105),'¨':U(dt(c-115,y+110,1.05),dt(c+115,y+110,1.05))}[mark]
+            kk=s.kx; s.kx=1
+            t={'´':S([(c-(35 if st!='F' else 25),y+(45 if st!='F' else 75)),(c+(75 if st!='F' else 105),y+(175 if st!='F' else 215))],'n' if st=='P' else 'f','f',.84 if st!='F' else .8),'~':affinity.translate(wv(0,135,38,.74),c,y+105),'¨':U(dt(c-115,y+110,1.05),dt(c+115,y+110,1.05))}[mark]; s.kx=kk
             return U(g,t),l,r,(g.bounds[0],g.bounds[2])
         for a,b_,m in [(*x,'´') for x in zip('áéíóúý','aeıouy')]+[('ñ','n','~'),('ü','u','¨'),('ï','ı','¨')]: G[a]=comb(b_,m,X)
         for a,b_,m in [(*x,'´') for x in zip('ÁÉÍÓÚ','AEIOU')]+[('Ñ','N','~'),('Ü','U','¨')]: G[a]=comb(b_,m,C)
@@ -196,11 +201,11 @@ class Fam:
         up=affinity.translate(q,0,C-150); dn=affinity.rotate(up,180); G['’']=(up,*G[','][1:3])
         G['”']=(U(affinity.translate(up,-85,0),affinity.translate(up,85,0)),*G[','][1:3]); G['“']=(U(affinity.translate(dn,-85,0),affinity.translate(dn,85,0)),*G[','][1:3])
     def save(s,name,style,wt,path):
-        sb={'s':68,'r':38,'o':32,'t':18,'d':10}; adj=(118-s.w)*.22
+        sb={'s':68,'r':38,'o':32,'t':18,'d':10}; adj=(118-s.w)*.22*(1 if s.w<118 else .7); sb={k:v*s.sbk for k,v in sb.items()}
         gs={'.notdef':TTGlyphPen(None).glyph(),'space':TTGlyphPen(None).glyph()}; cm={32:'space',160:'space'}; mt={'.notdef':(1000,0),'space':(460,0)}
         for ch,t in sorted(s.G.items(),key=lambda z:z[0]>'\ue000'):
             g,l,r=t[:3]; b=g.bounds; bb=t[3] if len(t)>3 else (b[0],b[2])
-            if l=='n': W=2*({'P':262,'F':258,'R':244}[s.st])+86; ox=W/2
+            if l=='n': W=2*({'P':262,'F':258,'R':244}[s.st])*s.kx+86+max(0,s.w-118)*.5; ox=W/2
             else: ox=sb[l]+adj-bb[0]; W=ox+bb[1]+sb[r]+adj
             if ch in 'o0': s.mid=getattr(s,'mid',{}); s.mid[ch]=ox
             if ch in '\ue001\ue002': ox=s.mid['o' if ch=='\ue001' else '0']; W=0
@@ -211,14 +216,14 @@ class Fam:
                     if Polygon(c).area<80: continue
                     q=list(c.coords)[:-1]
                     if c.is_ccw!=ho: q=q[::-1]
-                    q=[(round((x+ox)*2),round(y*2)) for x,y in q]; pen.moveTo(q[0]); [pen.lineTo(z) for z in q[1:]]; pen.closePath()
-            gs[n]=pen.glyph(); cm[ord(ch)]=n; mt[n]=(round(W*2),0)
+                    q=[(round((x+ox)*ESC),round(y*ESC)) for x,y in q]; pen.moveTo(q[0]); [pen.lineTo(z) for z in q[1:]]; pen.closePath()
+            gs[n]=pen.glyph(); cm[ord(ch)]=n; mt[n]=(round(W*ESC),0)
         fb=FontBuilder(2000,isTTF=True); fb.setupGlyphOrder(list(gs)); fb.setupCharacterMap(cm); fb.setupGlyf(gs)
         fb.setupHorizontalMetrics({n:(mt[n][0],getattr(gs[n],'xMin',0) or 0) for n in gs}); fb.setupHorizontalHeader(ascent=1900,descent=-500)
-        fb.setupNameTable(dict(familyName=name,styleName=style)); fb.setupOS2(sTypoAscender=1900,sTypoDescender=-500,usWinAscent=1900,usWinDescent=500,sCapHeight=1400,sxHeight=2*X,usWeightClass=wt); fb.setupPost()
+        fb.setupNameTable(dict(familyName=name,styleName=style)); fb.setupOS2(sTypoAscender=1900,sTypoDescender=-500,usWinAscent=1900,usWinDescent=500,sCapHeight=round(C*ESC),sxHeight=round(X*ESC),usWeightClass=wt); fb.setupPost()
         u=lambda t:'['+' '.join('uni%04X'%ord(c) for c in t if c in s.G)+']'
         lo='oacdeqgóáéç'
         fb.addOpenTypeFeatures(f"feature kern {{ pos {u('TVWY')} {u(lo)} -90; pos {u('TVWYPF')} {u('.,')} -150; pos {u('rvwy')} {u('.,')} -90; pos {u('LRA')} {u('TVWY')} -100; pos {u('AÁ')} {u('vwy')} -40; pos {u('AÁ')} {u('TVWY')} -100; pos {u('TVWY')} {u('AÁ')} -100; pos {u('r')} {u(lo)} -24; }} kern;")
         fb.font.flavor='woff2'; fb.save(path)
 if __name__=='__main__':
-    for sty,wt,w in (('Regular',400,84),('Bold',700,118)): Fam('P',w).save('Corunauta Parada',sty,wt,f'fonts/parada-{sty.lower()}.woff2')
+    for sty,wt,w in (('Regular',400,86),('Bold',700,142)): Fam('F',w,kx=.82,fl=.5,sbk=.62).save('Corunauta Torre',sty,wt,f'fonts/torre-{sty.lower()}.woff2')
