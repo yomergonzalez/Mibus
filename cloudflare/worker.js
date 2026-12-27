@@ -206,7 +206,7 @@ async function serveStatic(path) {
 
 // La web es una sola: index.html de GitHub Pages. El Worker la sirve tal cual en su dominio
 // (misma configuración guardada en el navegador) y solo usa la copia vieja (HTML) si Pages falla.
-var APP_URL = 'https://yomergonzalez.github.io/Mibus/';
+var APP_URL = 'https://corunauta.es/';
 async function serveApp() {
   const headers = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache' };
   try {
@@ -2315,7 +2315,7 @@ async function usoClics(env, dias) {
 // ---------- Horario programado (GTFS de Tranvías publicado en GitHub Pages) ----------
 // tools/gtfs_build.py genera gtfs/index.json, gtfs/meta.json y gtfs/stops/<id>.json.
 // Se leen de GitHub Pages (no de iTranvías: no gastan cupo) y se guardan 24 h en D1.
-var GTFS_BASE = "https://yomergonzalez.github.io/Mibus/gtfs/";
+var GTFS_BASE = "https://corunauta.es/gtfs/";
 var GTFS_TTL = 24 * 3600e3;
 var PROG_NOTE = " Es el horario programado: iTranvías no responde ahora mismo.";
 var PROG_PART = " Alguna de esas horas es del horario programado, no del tiempo real.";
@@ -2663,7 +2663,7 @@ async function buscarLugares(q, lat, lon, ctx) {
   const hit = await cache.match(key);
   if (hit) return hit.json();
   const u = PHOTON + '?q=' + encodeURIComponent(q) + '&limit=10&bbox=' + CORUNA_BBOX.join(',') + sesgo;
-  const r = await fetch(u, { headers: { 'Accept': 'application/json', 'User-Agent': 'MiBus-Coruna/1.0 (+https://yomergonzalez.github.io/Mibus/)' } });
+  const r = await fetch(u, { headers: { 'Accept': 'application/json', 'User-Agent': 'MiBus-Coruna/1.0 (+https://corunauta.es/)' } });
   if (!r.ok) throw new Error('Photon ' + r.status);
   const out = photonResultados(await r.json());
   const put = cache.put(key, new Response(JSON.stringify(out), { headers: { 'cache-control': 'public, max-age=604800' } }));
