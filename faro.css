@@ -88,7 +88,10 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}.toast{bottom:calc(
 .fijo.on{visibility:visible;transform:none}.fijo b{font-size:24px;line-height:1}.fijo b.h{font-size:20px}.fijo .chip{--cara:#fff;color:#04263c!important;box-shadow:none}.fijo .st{color:var(--haz);font-style:normal;font-size:15px;gap:6px}.fijo .st::before{margin:0}
 body.editing .fijo,body.editing .asoma{display:none}html{scroll-padding:64px 0 112px}
 
-/* ---------- Bola de cristal: donde se toca ---------- */
+/* ---------- Lo único en negrita: minutos, hora, cuándo salir, número de línea y el título de cada pantalla ---------- */
+b,strong{font-weight:700}
+.brandb,.nu .n,.pasa .big,.prox .lbl.solo,.leave b,.fijo b,.vleg b,.chip,.mm-chips span,.mm-bus span,.home h1.hq,.wb h2,.pane h2{font-weight:900!important}
+/* ---------- Botón redondo de cristal: donde se toca ---------- */
 .hero .leave>.ic,.hero .pi,.acc .vozb>svg,.locbtn>.ic{box-sizing:border-box;flex:none;width:46px!important;height:46px!important;padding:11px;border-radius:50%!important;color:var(--ink)!important;
 background:light-dark(rgba(255,255,255,.55),rgba(150,205,225,.14))!important;box-shadow:inset 0 0 0 1.5px var(--filo)}
 .hero .pi{padding:0}.hero .pi .ic{width:24px!important;height:24px!important}.acc .vozb>svg{width:50px!important;height:50px!important;padding:11px;box-shadow:inset 0 0 0 1.5px light-dark(rgba(11,74,111,.5),rgba(190,225,240,.6))}

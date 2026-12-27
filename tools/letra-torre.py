@@ -226,4 +226,4 @@ class Fam:
         fb.addOpenTypeFeatures(f"feature kern {{ pos {u('TVWY')} {u(lo)} -90; pos {u('TVWYPF')} {u('.,')} -150; pos {u('rvwy')} {u('.,')} -90; pos {u('LRA')} {u('TVWY')} -100; pos {u('AÁ')} {u('vwy')} -40; pos {u('AÁ')} {u('TVWY')} -100; pos {u('TVWY')} {u('AÁ')} -100; pos {u('r')} {u(lo)} -24; }} kern;")
         fb.font.flavor='woff2'; fb.save(path)
 if __name__=='__main__':
-    for sty,wt,w in (('Regular',400,86),('Bold',700,142)): Fam('F',w,kx=.82,fl=.5,sbk=.62).save('Corunauta Torre',sty,wt,f'fonts/torre-{sty.lower()}.woff2')
+    for sty,wt,w in (('Regular',400,98),('Bold',700,142)): Fam('F',w,kx=.82,fl=.5,sbk=.62).save('Corunauta Torre',sty,wt,f'fonts/torre-{sty.lower()}.woff2')
