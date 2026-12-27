@@ -1000,12 +1000,11 @@ function proxPinta(html, min) {
   pinta($('prox'), html);
   if (window.Faro) window.Faro.minutos(min);
 }
-const HORA = (t) => hhmm(t).replace(':', '<i class="dp">:</i>');
 function prox(b, titulo) {
   const li = lineInfo(b.linea), n = String(b.left);
   return '<h2 class="lbl" tabindex="-1"><span class="vh">' + titulo + '</span> <span>Línea</span> <span class="chip" style="--lc:' + li.c + '">' + esc(li.n) + '</span></h2>' +
     '<p class="nu' + (n.length > 2 ? ' tres' : n === '11' ? ' once' : '') + '"><span class="vh">en ' + n + ' min</span><b class="n" aria-hidden="true" translate="no">' + n + '</b><b class="m" aria-hidden="true">min</b></p>' +
-    '<p class="pasa"><span>Pasa a las</span> ' + (b.left <= 1 && !b.prog && !b.old ? '<span class="st live now">Llegando</span>' : badge(b)) + '<b class="big ' + src(b) + '"><span class="vh">' + hhmm(b.at) + '</span><span aria-hidden="true">' + HORA(b.at) + '</span></b></p>';
+    '<p class="pasa"><span>Pasa a las</span> ' + (b.left <= 1 && !b.prog && !b.old ? '<span class="st live now">Llegando</span>' : badge(b)) + '<b class="big ' + src(b) + '"><span class="vh">' + hhmm(b.at) + '</span><span aria-hidden="true">' + hhmm(b.at) + '</span></b></p>';
 }
 function render() {
   if (render.tab !== tab + cfg.id) { render.tab = tab + cfg.id; planLabel(); }
@@ -1126,7 +1125,7 @@ function stopBtn(id, hacia) {
   return '<button class="stpb" data-map="' + id + '" aria-haspopup="dialog"><span class="pi">' + ICON.pin + '</span><span><b>' + esc(stopName(id)) + '</b><small>' + esc(sub) + '</small></span>' +
     '<span class="vh">Ver parada</span>' + ICON.chev + '</button>';
 }
-// «🏁 Bajas en Torre de Hércules · 9 min en bus + 4 andando · llegas ≈ 12:00» bajo la parada de la tarjeta grande.
+// «🏁 Bajas en Torre de Hércules · 9 min en bus + 4 andando · llegas sobre las 12:00» bajo la parada de la tarjeta grande.
 // Usabilidad (30 nov): nadie sabía dónde bajarse ni cuánto dura el viaje, y la app ya lo sabía (directFrom).
 // Sin planner.js todavía, o si esa línea no va directa al destino, no sale nada.
 // conCartel: con transbordo no hay fila de la parada, así que lo que pone el bus va en esta.
@@ -1139,7 +1138,7 @@ function rideRow(b, conCartel) {
   // Ronda 2 (n.º 10): se toca para ver en el mapa dónde bajas y lo que andas hasta el destino; y qué pone el bus delante.
   const e = tripEnds();
   return '<button class="ride" data-baja="' + esc(g.bajaId) + '" data-bl="' + esc(b.linea) + '" data-pie="' + g.pie + '" aria-haspopup="dialog">' +
-    '<span class="pi">' + ICON.flag + '</span><span><b>Bajas en ' + esc(g.baja) + '</b><small>' + esc(how) + ' · llegas ≈ ' + llega + '</small>' +
+    '<span class="pi">' + ICON.flag + '</span><span><b>Bajas en ' + esc(g.baja) + '</b><small><span class="nw">' + esc(how) + ' ·</span> <span class="nw">llegas sobre las ' + llega + '</span></small>' +
     (conCartel && g.hacia ? '<small>El bus pone «' + esc(g.hacia) + '»</small>' : '') + '</span>' + ICON.chev + '</button>';
 }
 // Cuándo salir para el bus grande: con ubicación, «Sal en X min»; sin ella, botón que la pide explicando para qué.
@@ -1252,7 +1251,7 @@ function viaHero(s) {
   // Es la misma bajada que en un viaje directo desde esa parada; la llegada sale de ahí para que cuadre.
   const g2 = LIB ? (directFrom(V.id) || {})[Number(b2.linea)] : null;
   const arrive = b2.at + (g2 ? g2.bus + g2.pie : (V.bus2 || 0) + (V.fin || 0)) * 60000;
-  viaHero.prox = { html: '<h2 class="lbl" tabindex="-1">Llegas a las<span class="vh"> ' + hhmm(arrive) + '</span></h2><p class="pasa llega"><b class="big" aria-hidden="true">' + HORA(arrive) + '</b>' + badge(b2) + '</p>', min: (mode === 'bus' ? o.b1 : b2).left };
+  viaHero.prox = { html: '<h2 class="lbl" tabindex="-1">Llegas a las<span class="vh"> ' + hhmm(arrive) + '</span></h2><p class="pasa llega"><b class="big" aria-hidden="true">' + hhmm(arrive) + '</b>' + badge(b2) + '</p>', min: (mode === 'bus' ? o.b1 : b2).left };
   let h = '<section class="hero via">' +
     '<div class="vq" id="vq">¿Cómo quieres ir?</div><div class="vseg" role="group" aria-labelledby="vq">' +
     '<button data-via="bus" aria-pressed="' + (mode === 'bus') + '"' + (bus ? '' : ' class="off"') + ' aria-label="En el ' + esc(l1.n) + ' y luego el ' + esc(l2.n) + (bus ? '' : ', no llega') + '">' + chip(l1) + '<span class="ar" aria-hidden="true">›</span>' + chip(l2) + '</button>' +
@@ -1313,7 +1312,7 @@ function mejorVivo(first, list) {
     .filter((b) => b.linea === first.linea || (t1 != null && llega(b) != null && llega(b) - t1 <= 5 * 60000))
     .sort((a, b) => a.at - b.at)[0] || null;
 }
-// «Elegimos el 20: llegas antes (13:56). El 12 llegaría a las 14:20.» (ronda 2, n.º 10: Carmen no sabía por qué el 20 y no su 1).
+// «Elegimos el 20: con el 12 llegas a las 14:20.» (ronda 2, n.º 10: Carmen no sabía por qué el 20 y no su 1).
 // Solo si otra línea que alcanzas te dejaría más tarde; con el dato de bajada de las dos.
 function porQue(list, first) {
   if (!first || !LIB) return '';
@@ -1326,7 +1325,8 @@ function porQue(list, first) {
   }
   if (!alt || ta - t1 < 60000) return '';
   const n1 = lineInfo(first.linea).n, n2 = lineInfo(alt.linea).n;
-  return '<p class="porque">Elegimos el ' + esc(n1) + ': llegas antes (' + hhmm(t1) + '). El ' + esc(n2) + ' llegaría a las ' + hhmm(ta) + '.</p>';
+  // Cabe en una línea: en dos, la barra de abajo la cortaba por la mitad. La hora del elegido ya sale en «Bajas en».
+  return '<p class="porque">Elegimos el ' + esc(n1) + ': con el ' + esc(n2) + ' llegas a las ' + hhmm(ta) + '.</p>';
 }
 // La parada fijada de este trayecto y sentido: la primera de Mis paradas que sea una de sus paradas.
 // Yomer (1 dic): «fijar» y «Mi parada» eran dos cosas para lo mismo. Ahora solo hay guardar: la parada guardada
