@@ -28,6 +28,7 @@ Todo lo del usuario se guarda en su navegador (`localStorage`, clave `mibus-trip
 ## Que se encuentre (Google y asistentes de IA)
 
 - `bus-personas-ciegas/` y `asistentes-ia/`: páginas de texto, sin JavaScript, con `paginas.css`. Están en `sitemap.xml` y enlazadas al pie de la app. Si cambia «¿Qué bus viene?» o las herramientas de `/mcp/public`, hay que actualizarlas.
+- `lineas/`: una página por línea (paradas, primer y último bus, frecuencia). **No se edita a mano**: la escribe `tools/lineas_build.py` desde `gtfs/`, y el workflow semanal la regenera. No hay páginas por cada combinación de origen y destino, porque Google trata como spam las páginas casi iguales hechas en masa.
 - `llms.txt`: resumen para agentes. Google no lo usa; es para los que sí lo leen.
 - `server.json`: ficha del MCP público para el [registro oficial](https://registry.modelcontextprotocol.io). Se publica a mano: Actions → «Publicar en el registro de MCP». Para cambiarla, sube antes `version`.
 
