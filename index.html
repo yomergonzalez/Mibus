@@ -1022,7 +1022,7 @@ function asoma() {
       if (tira.innerHTML !== html) tira.innerHTML = html;
     }
     const barra = document.querySelector('.acc'), tope = getComputedStyle(barra).position === 'fixed' ? barra.getBoundingClientRect().top : Infinity;
-    const filas = [...$('list').querySelectorAll('.hero .fila, .hero .ride, .hero .luego')];
+    const filas = [...$('list').querySelectorAll('.hero .fila, .hero .vleg, .hero .ride, .hero .luego')];
     const tapada = (y) => filas.find((f) => { const r = f.getBoundingClientRect(); return (f.matches('.luego') ? r.bottom - 10 : r.top + 26) > y; }); // con el título a la vista, basta
     asomaA = tapada(tope) && tapada(tope - 34);
     // «Tu parada» cortada por la barra, con solo el borde a la vista: baja entera y la línea de abajo dice que está.
@@ -1036,13 +1036,12 @@ function asoma() {
       const mt = corta ? Math.ceil(falta - n * a) + 'px' : '';
       if (a !== aire) he.style.setProperty('--aire', a + 'px');
       if (gh.style.marginTop !== mt) gh.style.marginTop = mt;
-      const lg = he.querySelector('.luego');
-      if (!asomaA && gh.getBoundingClientRect().top > tope - 34 && (!lg || lg.getBoundingClientRect().bottom < tope - 30)) asomaA = gh;
+      if (!asomaA && gh.getBoundingClientRect().top > tope - 34 && he.getBoundingClientRect().bottom < tope - 26) asomaA = gh;
     }
     b.hidden = !asomaA;
     if (!asomaA) return;
     const lg = asomaA.matches('.luego');
-    const t = lg ? '<span>' + esc($('lg-t').textContent) + '</span>' + [...asomaA.children].slice(0, 2).map((x) => x.querySelector('.chip').outerHTML + '<b>' + esc(x.querySelector('b').textContent) + '</b>').join('') : '<b>' + esc((asomaA.querySelector('b') || asomaA).textContent) + '</b>';
+    const t = lg ? '<span>' + esc($('lg-t').textContent) + '</span>' + [...asomaA.children].slice(0, 2).map((x) => x.querySelector('.chip').outerHTML + '<b>' + esc(x.querySelector('b').textContent) + '</b>').join('') : (asomaA.matches('.vleg') ? asomaA.querySelector('.chip').outerHTML : '') + '<b>' + esc((asomaA.querySelector('b') || asomaA).textContent) + '</b>';
     if (b.dataset.t !== t) { b.dataset.t = t; b.innerHTML = '<span class="tx">' + t + '</span>' + ICON.chev; }
   });
 }
