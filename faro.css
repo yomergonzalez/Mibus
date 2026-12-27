@@ -23,6 +23,8 @@ body{background:var(--bg)}
 .corta .mar::before{background-image:url(faro/dia-bajo.webp),linear-gradient(#5aaee0,#cdebf8 60%)}
 /* En pantalla baja la placa acaba antes: lo que asomaría por debajo se corta. */
 .corta .mar::before,.corta .mar canvas{-webkit-mask-image:linear-gradient(#000 70%,transparent 84%);mask-image:linear-gradient(#000 70%,transparent 84%)}
+.mini{--u:.8px}.mini .mar::before{background-position:calc(100vw - 745*var(--u)) 0,0 0}
+.mini .prox{width:calc(100vw - 150*var(--u))}.mini .prox .lbl{font-size:18px}.mini .pasa{font-size:15px}.mini .pasa .big{font-size:36px}
 .mar canvas{opacity:0;transition:opacity .5s}.mar canvas.on{opacity:1}
 .placa{position:absolute;left:0;top:0;width:100%;height:calc(560*var(--u));z-index:-1;pointer-events:none}.corta .placa{top:calc(-84*var(--u))}
 .placa .c0{stop-color:light-dark(rgba(225,244,254,.62),rgba(20,66,95,.62))}.placa .c1{stop-color:light-dark(rgba(222,242,252,.93),rgba(8,36,56,.93))}.placa .c2{stop-color:var(--bg)}
@@ -76,6 +78,16 @@ header{background:none;color:var(--ink);padding:max(12px,env(safe-area-inset-top
 body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}.toast{bottom:calc(80px + env(safe-area-inset-bottom))}
 @media (max-width:359px){.acc{gap:8px;padding-inline:12px}.acc .vozb b{font-size:15px}.acc .godest{font-size:15px}}
 
+.asoma{position:fixed;z-index:10;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:10px;height:34px;padding:0 18px;border:0;background:light-dark(#e9f6fd,#0d2c40);color:var(--ink);font:400 15px/1.2 Parada,Figtree,system-ui,sans-serif;box-shadow:inset 0 1px 0 var(--canto);cursor:pointer}.asoma[hidden]{display:none}
+.asoma::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:16px;background:linear-gradient(transparent,var(--bg));pointer-events:none}
+.asoma .tx{display:flex;align-items:center;gap:7px;min-width:0;white-space:nowrap;overflow:hidden}.asoma .tx b+.chip{margin-left:8px}.asoma .chip{min-width:26px!important;height:26px!important;border-width:3px!important;font-size:12px!important;box-shadow:none}.asoma .chev{flex:none;transform:rotate(90deg)}
+.asoma:not([hidden])~.toast{bottom:calc(114px + env(safe-area-inset-bottom))}
+
+/* ---------- Arriba, al deslizar: los minutos siguen a la vista ---------- */
+.fijo{position:fixed;z-index:10;left:0;right:0;top:0;display:flex;align-items:center;justify-content:center;gap:12px;padding:calc(6px + env(safe-area-inset-top)) 18px 6px;min-height:52px;background:linear-gradient(light-dark(#fff,#ffe9b0),light-dark(#e4f4fc,#f3cb64));color:var(--haz);box-shadow:0 6px 18px var(--somb);font-size:16px;visibility:hidden;transform:translateY(-105%);transition:transform .2s,visibility .2s;pointer-events:none}
+.fijo.on{visibility:visible;transform:none}.fijo b{font-size:24px;line-height:1}.fijo b.h{font-size:20px}.fijo .chip{--cara:#fff;color:#04263c!important;box-shadow:none}.fijo .st{color:var(--haz);font-style:normal;font-size:15px;gap:6px}.fijo .st::before{margin:0}
+body.editing .fijo,body.editing .asoma{display:none}html{scroll-padding:64px 0 112px}
+
 /* ---------- Bola de cristal: donde se toca ---------- */
 .hero .leave>.ic,.hero .pi,.acc .vozb>svg,.locbtn>.ic{box-sizing:border-box;flex:none;width:46px!important;height:46px!important;padding:11px;border-radius:50%!important;color:var(--ink)!important;
 background:radial-gradient(ellipse 46% 26% at 40% 15%,light-dark(#fff,rgba(255,255,255,.8)),transparent 100%),radial-gradient(circle at 62% 93%,light-dark(#fff,rgba(130,235,235,.6)),transparent 45%),radial-gradient(circle at 50% 43%,light-dark(#f3fbff,rgba(20,70,90,.75)),light-dark(#a9d9ec,rgba(120,190,205,.38)))!important;
@@ -103,7 +115,7 @@ main,.hero{grid-template-columns:minmax(0,1fr)}
 /* Fuera de la tarjeta grande (paneles), «Sal en» va en cristal. */
 .leave{background:linear-gradient(165deg,var(--g1),var(--g2));color:var(--go);box-shadow:inset 0 1.5px 0 var(--canto),0 6px 14px var(--somb);border-radius:20px}.leave small{color:var(--mute)}.leave.ok{background:linear-gradient(165deg,var(--g1),var(--g2));color:light-dark(#0a6a3a,#8fe8b4)}.leave.warn,.leave.bad,.leave.nt{background:linear-gradient(165deg,var(--g1),var(--g2));color:var(--go)}.hero .leave{box-shadow:none}
 .mgopts button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 2.5px var(--verde)}.schips span{padding:0 8px 0 0;background:none}
-.corta .hero{gap:9px}
+.corta .hero{gap:7px}
 
 /* ---------- Aro con el color de la línea ---------- */
 .chip,.hi.aro{--k:var(--lc,#5b5b66);display:inline-grid;place-items:center;flex:none;box-sizing:border-box;min-width:36px!important;width:auto;height:36px!important;padding:0 2px!important;border:3.5px solid transparent!important;border-radius:999px!important;color:var(--ink)!important;font-family:Parada,Figtree,system-ui,sans-serif;font-weight:700;font-size:15px!important;line-height:1;letter-spacing:-.02em;
@@ -149,6 +161,6 @@ background:linear-gradient(var(--cara),var(--cara)) padding-box,linear-gradient(
 
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){:root{--g1:var(--card);--g2:var(--card);--mute:var(--ink);--hazm:var(--haz)}.acc{background:var(--bg)}.card,.stop,.lst,.opt,.pop,.dlist{outline:1.5px solid var(--mute)}}
 @media (forced-colors:active){.nu .n{color:CanvasText;background:none}.mar::before,.mar canvas,.placa{display:none}}
-@media (prefers-reduced-motion:reduce){.mar canvas{transition:none}}
+@media (prefers-reduced-motion:reduce){.fijo{transition:none}.mar canvas{transition:none}}
 /* Móvil tumbado: el faro cabe entero y la barra de abajo no lo tapa. */
-@media (max-height:480px){:root{--u:.82px}.acc::before{display:none}.acc{position:relative;margin-bottom:8px;box-shadow:none;background:none}body{padding-bottom:0}.toast{bottom:18px}}
+@media (max-height:480px){:root,.mini{--u:.82px}.acc::before{display:none}.acc{position:relative;margin-bottom:8px;box-shadow:none;background:none}body{padding-bottom:0}.toast{bottom:18px}}

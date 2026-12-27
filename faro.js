@@ -136,10 +136,10 @@ let cv = null, esc = null, min = 12, t = 2.6, mar = .4, noche = 0, prev = 0, len
 // Fuerza del mar: calma a 20 min, temporal cuando llega.
 const fuerza = () => Math.min(1, Math.max(.12, 1.08 - min * .055));
 function mide() {
-  const vw = raiz.clientWidth, u = innerHeight <= 480 ? .82 : Math.min(1.15, Math.max(.82, vw / 390));
+  const vw = raiz.clientWidth, mini = raiz.classList.contains('mini'), u = innerHeight <= 480 ? .82 : mini ? .8 : Math.min(1.15, Math.max(.82, vw / 390));
   corta = raiz.classList.contains('corta');
   ancho = vw / u;
-  cx = Math.max(0, (vw - 640) / 2) / u + (corta ? 226 : 195);
+  cx = Math.max(0, (vw - 640) / 2) / u + (corta ? 226 : 195) + (mini ? ancho - 390 : 0); // en .mini la torre se pega a la derecha
   clave = '';
 }
 function dibuja() { esc.pinta({ t: t, noche: noche, mar: mar, cam: 0, corta: corta, cx: cx }, ancho, ALTO, dpr); }
