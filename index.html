@@ -1151,32 +1151,29 @@ const ICON = {
   chev: '<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>'
 };
 const ICON_CHEVR = '<svg class="sc" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
-// «📍 Ronda de Nelle 109 · 160 m · el bus pone «Av. da Pasaxe» ›» en la tarjeta grande: abre el mapa.
+// «📍 Ronda de Nelle 109 · El bus pone «Av. da Pasaxe» ›» en la tarjeta grande: abre el mapa, con los metros (Yomer, 27 dic: menos texto).
 // El cartel del bus va aquí, donde esperas y lo miras; sin ese dato, «sentido» y el destino.
 function stopBtn(id, hacia) {
-  const q = posOf(id), me = walkBase();
-  const m = q && me ? Math.round(km(me.p, q) * 1000 * RODEO / 10) * 10 : null;
   // «sentido» con el sitio de verdad, no con tu etiqueta («sentido Clase» no decía nada).
   const fin = tab === 'ida' ? cfg.destino : cfg.origen;
-  const d = m != null && m <= 2500 ? m + ' m · ' : '';
-  const sub = d + (hacia ? (d ? 'el' : 'El') + ' bus pone «' + hacia + '»' : 'sentido ' + ((fin && fin.lugar) || names(cfg).to));
+  const sub = (hacia ? 'El bus pone «' + hacia + '»' : 'sentido ' + ((fin && fin.lugar) || names(cfg).to));
   return '<button class="stpb" data-map="' + id + '" aria-haspopup="dialog"><span class="pi">' + ICON.pin + '</span><span><b>' + esc(stopName(id)) + '</b><small>' + esc(sub) + '</small></span>' +
     '<span class="vh">Ver parada</span>' + ICON.chev + '</button>';
 }
-// «🏁 Bajas en Torre de Hércules · 9 min en bus + 4 andando · llegas sobre las 12:00» bajo la parada de la tarjeta grande.
+// «🏁 Bajas en Torre de Hércules · Llegas sobre las 12:00» bajo la parada de la tarjeta grande. Lo que dura el bus, lo que andas
+// después y por qué esta línea (pq) salen al tocarla.
 // Usabilidad (30 nov): nadie sabía dónde bajarse ni cuánto dura el viaje, y la app ya lo sabía (directFrom).
 // Sin planner.js todavía, o si esa línea no va directa al destino, no sale nada.
 // conCartel: con transbordo no hay fila de la parada, así que lo que pone el bus va en esta.
-function rideRow(b, conCartel) {
+function rideRow(b, conCartel, pq) {
   if (!LIB) { ensureLibs().then(render).catch(() => {}); return ''; }
   const g = (directFrom(b.stop) || {})[Number(b.linea)];
   if (!g) return '';
   const llega = hhmm(b.at + (g.bus + g.pie) * 60000);
-  const how = g.bus + ' min en bus' + (g.pie ? ' + ' + g.pie + ' andando' : '');
   // Ronda 2 (n.º 10): se toca para ver en el mapa dónde bajas y lo que andas hasta el destino; y qué pone el bus delante.
   const e = tripEnds();
-  return '<button class="ride" data-baja="' + esc(g.bajaId) + '" data-bl="' + esc(b.linea) + '" data-pie="' + g.pie + '" aria-haspopup="dialog">' +
-    '<span class="pi">' + ICON.flag + '</span><span><b>Bajas en ' + esc(g.baja) + '</b><small><span class="nw">' + esc(how) + ' ·</span> <span class="nw">llegas sobre las ' + llega + '</span></small>' +
+  return '<button class="ride" data-baja="' + esc(g.bajaId) + '" data-bl="' + esc(b.linea) + '" data-pie="' + g.pie + '" data-bus="' + g.bus + '"' + (pq ? ' data-pq="' + esc(pq) + '"' : '') + ' aria-haspopup="dialog">' +
+    '<span class="pi">' + ICON.flag + '</span><span><b>Bajas en ' + esc(g.baja) + '</b><small>Llegas sobre las ' + llega + '</small>' +
     (conCartel && g.hacia ? '<small>El bus pone «' + esc(g.hacia) + '»</small>' : '') + '</span>' + ICON.chev + '</button>';
 }
 // Cuándo salir para el bus grande: con ubicación, «Sal en X min»; sin ella, botón que la pide explicando para qué.
@@ -1191,7 +1188,7 @@ function leaveBox(b) {
   // («¡Sal ya!») sí se cuenta entero, que es cuando hace falta saber si llegas.
   // «desde Casa» sobra si es lo que pone justo encima, en el trayecto.
   const s = b.left - b.walk, base = walkBase(), desde = base && base.desde !== names(cfg).from ? base.desde : null;
-  return '<div class="leave ' + (s < 5 ? 'bad' : s < 10 ? 'warn' : 'ok') + '">' + ICON.walk + '<span><b>' + (s <= 0 ? '¡Sal ya!' : 'Sal en ' + s + ' min') + '</b><small>' + (s > 0 ? '<span>' + Math.max(0, b.walk - margen()) + ' min andando</span>' + (desde ? ' desde ' + esc(desde) : '') : leaveWhy(b.walk, b.left, desde)) + '</small></span>' +
+  return '<div class="leave ' + (s < 5 ? 'bad' : s < 10 ? 'warn' : 'ok') + '">' + ICON.walk + '<span><b>' + (s <= 0 ? '¡Sal ya!' : 'Sal en ' + s + ' min') + '</b><small>' + (s > 0 ? '<span>' + Math.max(0, b.walk - margen()) + ' min andando</span>' + (desde ? ' desde ' + esc(desde) : '') : leaveWhy(b.walk, b.left, desde).replace(/ \(no da para[^)]*\)/, '')) + '</small></span>' +
     '<button class="mgch" data-a="mg" aria-haspopup="dialog" aria-label="Cambiar margen: ahora llegas ' + margen() + ' minutos antes a la parada">Cambiar<span class="vh"> margen</span></button></div>';
 }
 // «4 min andando · llegas 3 min antes del bus»: walk ya lleva el margen dentro.
@@ -1219,7 +1216,7 @@ function tchip(b) {
 // Un bus de «Luego»: aro de la línea, hora y minutos.
 function luegoLi(b) {
   const li = lineInfo(b.linea), k = src(b);
-  return '<li class="lg ' + k + '"><span class="vh">Línea </span><span class="chip" style="--lc:' + li.c + '">' + esc(li.n) + '</span><span><b>' + hhmm(b.at) + '</b><small>' + b.left + ' min</small></span><span class="vh">' + (k === 'sched' ? ' (horario programado)' : k === 'old' ? ' (bus sin señal)' : ' (en vivo)') + '</span></li>';
+  return '<li class="lg ' + k + '"><span class="vh">Línea </span><span class="chip" style="--lc:' + li.c + '">' + esc(li.n) + '</span><span><b>' + hhmm(b.at) + '</b><span class="vh"> ' + b.left + ' min</span></span><span class="vh">' + (k === 'sched' ? ' (horario programado)' : k === 'old' ? ' (bus sin señal)' : ' (en vivo)') + '</span></li>';
 }
 const tli = (b) => tchip(b).replace('<span class="t ', '<span role="listitem" class="t '); // dentro de una lista
 // ---------- Trayecto con un cambio (p. ej. 14 → 11) ----------
@@ -1365,8 +1362,7 @@ function porQue(list, first) {
   }
   if (!alt || ta - t1 < 60000) return '';
   const n1 = lineInfo(first.linea).n, n2 = lineInfo(alt.linea).n;
-  // Cabe en una línea: en dos, la barra de abajo la cortaba por la mitad. La hora del elegido ya sale en «Bajas en».
-  return '<p class="porque">Elegimos el ' + esc(n1) + ': con el ' + esc(n2) + ' llegas a las ' + hhmm(ta) + '.</p>';
+  return 'Elegimos el ' + n1 + ': con el ' + n2 + ' llegas a las ' + hhmm(ta) + '.';
 }
 // La parada fijada de este trayecto y sentido: la primera de Mis paradas que sea una de sus paradas.
 // Yomer (1 dic): «fijar» y «Mi parada» eran dos cosas para lo mismo. Ahora solo hay guardar: la parada guardada
@@ -1454,7 +1450,7 @@ function renderList(stops) {
     const otra = '<button class="hzlink" data-hz="1">¿Otro día u hora?</button>';
     minProx = first.left;
     sobre = prox(first, fromPin ? 'Próximo en tu parada guardada' : hereOn && !first.miss ? 'Próximo al que llegas' : 'Próximo bus');
-    hero = '<section class="hero">' + leaveBox(first) + '<div class="fila">' + stopBtn(first.stop, g1 && g1.hacia) + (sv ? estrellaBtn(first.stop) : '') + '</div>' + rideRow(first) + (atPin[0] ? '' : porQue(favs.filter((b) => !b.miss), first)) +
+    hero = '<section class="hero">' + leaveBox(first) + '<div class="fila">' + stopBtn(first.stop, g1 && g1.hacia) + (sv ? estrellaBtn(first.stop) : '') + '</div>' + rideRow(first, false, atPin[0] ? '' : porQue(favs.filter((b) => !b.miss), first)) +
       (gone ? '<div class="then"><span>' + (gone.left <= 3 ? 'Está llegando, no te da tiempo:' : 'Antes pasa uno, no te da tiempo:') + '</span>' + tchip(gone) + '</div>' : '') +
       (sigVivo ? '<div class="vnote">Según horario, sin confirmar. El siguiente en vivo: ' + hhmm(sigVivo.at) + '</div>' : '') +
       (then.length ? '<div class="lgh"><h3 id="lg-t">Luego</h3>' + otra + '</div><ul class="luego" role="list" tabindex="0" aria-labelledby="lg-t">' + then.map(luegoLi).join('') + '</ul>' : otra) +
@@ -1764,7 +1760,7 @@ $('newtrip').onclick = () => { capa('sheet', false); openHome(); };
 $('list').onclick = (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.map) { openStop(Number(b.dataset.map), b); return; }
-  if (b.dataset.baja) { const e = tripEnds(); openStop(Number(b.dataset.baja), b, { libre: true, linea: b.dataset.bl, baja: { to: e.to, dest: e.dest, pie: Number(b.dataset.pie) } }); return; }
+  if (b.dataset.baja) { const e = tripEnds(); openStop(Number(b.dataset.baja), b, { libre: true, linea: b.dataset.bl, baja: { to: e.to, dest: e.dest, pie: Number(b.dataset.pie), bus: Number(b.dataset.bus), pq: b.dataset.pq } }); return; }
   if (b.dataset.a === 'wizard') { openHome(); return; }
   if (b.dataset.a === 'savetemp') { openSave('dest', b); return; }
   if (b.dataset.a === 'loc') { locDenied = false; autoTab(); return; }
@@ -2090,8 +2086,9 @@ function stUpdate() {
 function stBaja() {
   const id = ST.id, q = posOf(id) || (LIB && LIB.meta.pos[id]), B = ST.baja, d = B.dest || 'tu destino';
   $('st-sub').textContent = 'Parada nº ' + id + ' · aquí bajas';
-  $('stchips').innerHTML = '<span>' + ICON.walk + (B.pie ? '<b>' + B.pie + ' min</b> andando hasta ' + esc(d) : 'Bajas en ' + esc(d)) + '</span>';
-  $('stleave').innerHTML = '';
+  $('stchips').innerHTML = (B.bus ? '<span>' + ICON_BUS.replace(/width="12" height="12"/, 'width="16" height="16"') + '<b>' + B.bus + ' min</b> en bus</span>' : '') +
+    '<span>' + ICON.walk + (B.pie ? '<b>' + B.pie + ' min</b> andando hasta ' + esc(d) : 'Bajas en ' + esc(d)) + '</span>';
+  $('stleave').innerHTML = B.pq ? '<p class="porque">' + esc(B.pq) + '</p>' : '';
   $('stok').hidden = true; $('stnote').hidden = true; $('stgo').hidden = !(q && B.to);
   if (q && B.to) {
     const a = q[0] + ',' + q[1], z = B.to[0] + ',' + B.to[1];
