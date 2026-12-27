@@ -11,7 +11,8 @@
 <script src="i18n.js"></script>
 <script src="uso.js"></script>
 <script src="voz.js"></script>
-<meta name="theme-color" content="#0f2a44">
+<meta name="theme-color" content="#4fa6dc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#02101f" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Corunauta">
 <meta property="og:type" content="website">
@@ -29,8 +30,8 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preload" href="fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/bricolage-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/torre-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/torre-bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fuentes.css">
 <style>
 :root{color-scheme:light dark;--red:#c8102e;--redtx:light-dark(#c8102e,#ff6b7d);--bg:light-dark(#f2f2f5,#0f0f12);--card:light-dark(#fff,#1b1b20);--ink:light-dark(#111114,#f3f3f5);--mute:light-dark(#5c5c64,#a8a8b1);--line:light-dark(#ececf0,#26262c);--soft:light-dark(#fbeef0,#2a1418)}
@@ -38,59 +39,58 @@
 /* El punto de los iconos: verde «en vivo», como el del logo; en botones de color, del color del texto. */
 .pto{fill:var(--pto,currentColor);stroke:none}:root{--pto:light-dark(#17a35c,#2bd47d)}header{--pto:#2bd47d}.vozb,.bigbtn,.savb,.leave,.mm-bus,.wbar,.chip,.wchip{--pto:currentColor}header .vozb{--pto:#17a35c}
 /* Letra con carácter para lo que se lee de un vistazo: hora, línea, destino y títulos. El resto, Figtree. */
-.hero .big,.hero .in,.leave b,.chip,.route .to,.home h1.hq,.wb h2,.pane h2,.vleg b,.vozb b,.bigbtn,.stop>h3 .nm,.mpn{font-family:Bricolage,Figtree,system-ui,sans-serif!important;font-weight:800}
+.hero .big,.hero .in,.leave b,.chip,.route .to,.home h1.hq,.wb h2,.pane h2,.vleg b,.vozb b,.bigbtn,.stop>h3 .nm,.mpn{font-family:Torre,Figtree,system-ui,sans-serif!important;font-weight:800}
 .hero .big{letter-spacing:-.01em!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Torre,Figtree,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 header{background:#0f2a44;color:#fff;padding:max(12px,env(safe-area-inset-top)) 14px 10px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:640px;margin:0 auto}
 h1{font-size:22px;line-height:1.05;margin:0;font-weight:800}
-h1.brand{margin:0}.brandb{display:flex;align-items:center;gap:7px;border:0;background:none;color:inherit;padding:4px 0;cursor:pointer;font:700 24px/1 'DM Sans',Figtree,system-ui,sans-serif;letter-spacing:-.03em}
+h1.brand{margin:0}.brandb{display:flex;align-items:center;gap:7px;border:0;background:none;color:inherit;padding:4px 0;cursor:pointer;font:700 24px/1 Torre,Figtree,system-ui,sans-serif;letter-spacing:-.03em}
 h1.brand svg{flex:none;margin:-2px 0 -4px -3px}
 .trip{display:flex;align-items:center;gap:8px;max-width:640px;margin:10px auto 0}
 /* De dónde a dónde, en dos líneas: en una, en el móvil, se cortaban los dos nombres («Rda. de N… → El Corte …»). */
-.route{flex:1;display:grid;font:800 19px/1.25 Figtree,system-ui,sans-serif;white-space:nowrap}.route .from{overflow:hidden;text-overflow:ellipsis;opacity:.8;font-size:14px;font-weight:600}.route .tol{display:flex;align-items:center;gap:6px}.route .tol svg{flex:none;opacity:.75}.route .to{overflow:hidden;text-overflow:ellipsis}
+.route{flex:1;display:grid;font:800 19px/1.25 Torre,Figtree,system-ui,sans-serif;white-space:nowrap}.route .from{overflow:hidden;text-overflow:ellipsis;opacity:.8;font-size:14px;font-weight:600}.route .tol{display:flex;align-items:center;gap:6px}.route .tol svg{flex:none;opacity:.75}.route .to{overflow:hidden;text-overflow:ellipsis}
 .route .rb{display:grid;width:100%;min-height:44px;align-content:center;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 /* Buscador y «¿Qué bus viene?» comparten línea; si no caben (letra grande, inglés, móvil estrecho), uno debajo del otro. */
 .acc{display:flex;flex-wrap:wrap;gap:8px;max-width:640px;margin:10px auto 0}.acc .godest,.acc .vozb{flex:1 1 auto;width:auto;margin:0;min-height:48px}.acc .godest{white-space:nowrap}.acc .vozb{gap:8px;padding:6px 14px;border-radius:24px}.acc .vozb b{font-size:16px;white-space:nowrap}.acc .vozb svg{width:22px;height:22px}
 .drow{display:flex;align-items:center;gap:6px;max-width:640px;margin:10px auto 0;overflow:hidden}
-.dc{flex:none;display:flex;align-items:center;gap:4px;min-height:44px;max-width:220px;padding:0 12px;border:0;border-radius:22px;background:rgba(255,255,255,.14);color:#fff;font:700 15px Figtree,system-ui,sans-serif;white-space:nowrap}
+.dc{flex:none;display:flex;align-items:center;gap:4px;min-height:44px;max-width:220px;padding:0 12px;border:0;border-radius:22px;background:rgba(255,255,255,.14);color:#fff;font:700 15px Torre,Figtree,system-ui,sans-serif;white-space:nowrap}
 .dc span{overflow:hidden;text-overflow:ellipsis}.dc small{font-weight:500;opacity:.75;font-size:12px}
 .dc[hidden]{display:none}.dc[aria-pressed=true]{background:#fff;color:#111114;font-weight:800}.dc.more{gap:2px;padding:0 9px 0 11px}.dc[aria-pressed=true] small{opacity:.6}
 .dc.new{background:transparent;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.45);font-weight:700}
-.trip .swap{flex:none;min-height:44px;padding:0 14px 0 12px;border:0;border-radius:22px;background:rgba(255,255,255,.14);color:#fff;display:flex;align-items:center;gap:6px;font:800 14px Figtree,system-ui,sans-serif}
+.trip .swap{flex:none;min-height:44px;padding:0 14px 0 12px;border:0;border-radius:22px;background:rgba(255,255,255,.14);color:#fff;display:flex;align-items:center;gap:6px;font:800 14px Torre,Figtree,system-ui,sans-serif}
 /* «¿A dónde vas?»: barra en la cabecera, línea de dónde estás y la pantalla de inicio (#home) */
-.godest{display:flex;align-items:center;gap:10px;width:100%;max-width:640px;margin:10px auto 0;min-height:44px;padding:0 14px;border:0;border-radius:22px;background:rgba(255,255,255,.14);color:#fff;font:700 16px Figtree,system-ui,sans-serif;text-align:left}
+.godest{display:flex;align-items:center;gap:10px;width:100%;max-width:640px;margin:10px auto 0;min-height:44px;padding:0 14px;border:0;border-radius:22px;background:rgba(255,255,255,.14);color:#fff;font:700 16px Torre,Figtree,system-ui,sans-serif;text-align:left}
 .godest span{opacity:.85}
 .where{display:flex;align-items:center;gap:6px;max-width:640px;margin:8px auto 0;font-size:13px;color:rgba(255,255,255,.8)}.where[hidden]{display:none}
 .where svg,.hwhere svg{flex:none;color:#2bd47d}
 .home header{padding-bottom:16px}
 .hwhere{display:flex;align-items:center;gap:6px;max-width:640px;margin:14px auto 0;min-height:32px;font-size:14px;color:rgba(255,255,255,.82)}
 .hwhere small{font-size:14px;opacity:.7}
-.hwhere button{flex:none;margin-left:auto;min-height:36px;padding:0 2px;border:0;background:none;color:inherit;font:700 13px Figtree,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}
-.home h1.hq{max-width:640px;margin:4px auto 12px;font:800 28px/1.1 Figtree,system-ui,sans-serif}
+.hwhere button{flex:none;margin-left:auto;min-height:36px;padding:0 2px;border:0;background:none;color:inherit;font:700 13px Torre,Figtree,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}
+.home h1.hq{max-width:640px;margin:4px auto 12px;font:800 28px/1.1 Torre,Figtree,system-ui,sans-serif}
 .home .srch{max-width:640px;margin:0 auto;border:0;color:var(--ink)}.home .srch svg{flex:none;color:var(--mute)}
 .drow[hidden]{display:none}
 .home .wb{gap:18px;padding-top:16px}
-.hcerca{display:flex;align-items:center;gap:6px;margin:10px auto 0;min-height:44px;padding:0 4px;border:0;background:none;color:#fff;font:700 15px Figtree,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.hcerca svg{flex:none;color:#2bd47d}.hcerca[hidden]{display:none}
+.hcerca{display:flex;align-items:center;gap:6px;margin:10px auto 0;min-height:44px;padding:0 4px;border:0;background:none;color:#fff;font:700 15px Torre,Figtree,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.hcerca svg{flex:none;color:#2bd47d}.hcerca[hidden]{display:none}
 .lst>.hrow>span.hi.stop,.hi.stop{background:light-dark(#e6f7ee,#173a28);color:light-dark(#11804a,#2bd47d)}
 .hrow{min-height:60px}.hrow>.ht{flex:1;min-width:0}.hrow>svg{flex:none;color:var(--mute)}
 .lst>.hrow>span.hi,.hi{flex:none;width:36px;height:36px;border-radius:18px;display:grid;place-items:center;background:var(--bg);color:var(--mute)}.hi.home{background:var(--soft);color:var(--redtx)}
 .hadd{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:0 14px;border:1.5px dashed light-dark(#c9c9d1,#44444c);border-radius:16px;background:transparent;color:var(--ink);font:inherit;text-align:left}
 .hadd b{display:block;font-size:16px}.hadd small{display:block;font-size:13px;color:var(--mute)}
 .hadd i,.dadd.sv i{flex:none;width:36px;height:36px;border-radius:18px;background:#2bd47d;color:#0f2a44;display:grid;place-items:center}
-.svin{min-height:52px;border-radius:14px;border:1.5px solid var(--red);background:var(--card);color:var(--ink);font:700 17px Figtree,system-ui,sans-serif;padding:0 14px;width:100%}
+.svin{min-height:52px;border-radius:14px;border:1.5px solid var(--red);background:var(--card);color:var(--ink);font:700 17px Torre,Figtree,system-ui,sans-serif;padding:0 14px;width:100%}
 .svin:focus,.svin:focus-visible{outline:none;border-width:2.5px;box-shadow:0 0 0 3px light-dark(rgba(200,16,46,.18),rgba(255,120,140,.28))} /* un solo anillo (antes amarillo + rojo en oscuro) */
 .svq{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0}
-.svq button{min-height:44px;padding:0 16px;border-radius:22px;border:0;background:var(--bg);color:var(--ink);font:700 15px Figtree,system-ui,sans-serif}
+.svq button{min-height:44px;padding:0 16px;border-radius:22px;border:0;background:var(--bg);color:var(--ink);font:700 15px Torre,Figtree,system-ui,sans-serif}
 .svq button[aria-pressed=true]{background:var(--ink);color:var(--card)}
 #svsheet{z-index:35}
-.hzlink{justify-self:center;min-height:40px;padding:0 12px;margin:-4px 0 -6px;border:0;background:none;color:var(--redtx);font:700 14px Figtree,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #hzsheet{z-index:38}#hzsheet .pane{gap:10px;padding-top:8px}
-.hzdays{display:flex;gap:6px;flex-wrap:wrap}.hzdays button,.hzdays label{min-height:40px;padding:0 14px;border-radius:20px;border:0;background:var(--bg);color:var(--ink);font:700 14px Figtree,system-ui,sans-serif;display:inline-flex;align-items:center;gap:6px}
+.hzdays{display:flex;gap:6px;flex-wrap:wrap}.hzdays button,.hzdays label{min-height:40px;padding:0 14px;border-radius:20px;border:0;background:var(--bg);color:var(--ink);font:700 14px Torre,Figtree,system-ui,sans-serif;display:inline-flex;align-items:center;gap:6px}
 .hzdays{flex-direction:column;align-items:stretch}.hzchips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.hzchips button{flex:none}.hzdays label{align-self:flex-start}.hzdays label.on{background:var(--ink);color:var(--card)}
 .hzdays button[aria-pressed=true]{background:var(--ink);color:var(--card)}.hzdays input{border:0;background:transparent;color:inherit;font:inherit;max-width:130px}
-#hzmode button{flex:1;min-height:44px;font:700 14px Figtree,system-ui,sans-serif;color:var(--mute);border:0;border-radius:9px;background:transparent}#hzmode button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.1)}
-.hztime{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);border-radius:14px;padding:6px 6px 6px 14px;font-weight:700}.hztime input{min-height:44px;border:0;border-radius:10px;background:var(--card);color:var(--ink);font:800 20px Figtree,system-ui,sans-serif;padding:0 10px;min-width:150px}
+#hzmode button{flex:1;min-height:44px;font:700 14px Torre,Figtree,system-ui,sans-serif;color:var(--mute);border:0;border-radius:9px;background:transparent}#hzmode button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.hztime{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);border-radius:14px;padding:6px 6px 6px 14px;font-weight:700}.hztime input{min-height:44px;border:0;border-radius:10px;background:var(--card);color:var(--ink);font:800 20px Torre,Figtree,system-ui,sans-serif;padding:0 10px;min-width:150px}
 .hzr{display:flex;align-items:center;gap:12px;background:var(--bg);border-radius:14px;padding:10px 12px;margin-top:6px}.hzr .chip{min-width:44px;height:32px;font-size:15px;border-radius:9px;flex:none}.hzr b{display:block;font-size:17px}.hzr small{display:block;font-size:13px;color:var(--mute)}
 .hzc{display:flex;flex-direction:column;gap:4px;flex:none}
 #lnsheet{z-index:36}#lnsheet .pane{gap:10px;padding-top:8px;display:flex;flex-direction:column;overflow:hidden}#lnsheet .pane>*{flex:none}
@@ -104,20 +104,20 @@ h1.brand svg{flex:none;margin:-2px 0 -4px -3px}
 #lnlist.lst>.ini>span.hi,#lnlist.lst>.fin>span.hi{width:20px;height:20px;margin:0 8px;border-radius:10px;background:var(--card);border:5px solid var(--lc);box-sizing:border-box}
 .lnst .tag{font-weight:800;color:var(--ink)}
 .lnh{display:flex;align-items:center;gap:12px}.lnh .chip{min-width:48px;height:36px;font-size:18px;border-radius:10px;flex:none}
-#lnseg button{flex:1;min-height:44px;padding:0 8px;font:700 13px Figtree,system-ui,sans-serif;color:var(--mute);border:0;border-radius:9px;background:transparent}
+#lnseg button{flex:1;min-height:44px;padding:0 8px;font:700 13px Torre,Figtree,system-ui,sans-serif;color:var(--mute);border:0;border-radius:9px;background:transparent}
 #lnseg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.1)}
 .lnst{background:var(--bg)}.lst.lnst>.hrow>span.hi{width:14px;height:14px;border-radius:7px;background:var(--lc);margin:0 11px;flex:none}.lnst .near{background:var(--soft)}.lnst .near small{color:var(--redtx);font-weight:700}
 #stsheet{z-index:37}#pbsheet{z-index:37}#pbsheet .pane{gap:10px;padding-top:8px}
 #paysheet{z-index:39}#paysheet .pane{gap:10px;padding-top:8px}
 #shsheet{z-index:39}#shsheet .pane{gap:10px;padding-top:8px}
 .shqr{margin:4px auto 0;width:min(240px,62vw);box-sizing:border-box;aspect-ratio:1;background:#fff;border-radius:16px;padding:10px;display:grid;place-items:center;color:#0f2a44;font-size:14px}.shqr svg,.shqr img{display:block;width:100%;height:100%}
-.shurl{text-align:center;font:700 15px Figtree,system-ui,sans-serif;color:var(--ink);overflow-wrap:anywhere;margin:0}.shurl small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.shurl{text-align:center;font:700 15px Torre,Figtree,system-ui,sans-serif;color:var(--ink);overflow-wrap:anywhere;margin:0}.shurl small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
 .shtip{background:var(--bg);border-radius:14px;padding:12px 14px;font-size:14px;color:var(--mute)}.shtip b{display:block;font-size:15px;color:var(--ink);margin-bottom:2px}
 .paylink.sharelink{display:flex;align-items:center;justify-content:center;gap:8px}.sharelink svg{flex:none;margin-right:2px}.foot2{display:grid;gap:0}.foot2 .paylink{margin-top:0}
 .pay{list-style:none;margin:0;padding:0;display:grid;gap:8px}.pay li{background:var(--bg);border-radius:14px;padding:12px 14px}.pay b{display:block;font-size:16px}.pay span{display:block;font-size:14px;color:var(--mute);margin-top:2px}
-.paylink{display:block;margin:6px auto 0;min-height:44px;padding:0 12px;border:0;background:none;color:var(--redtx);font:700 14px Figtree,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}
+.paylink{display:block;margin:6px auto 0;min-height:44px;padding:0 12px;border:0;background:none;color:var(--redtx);font:700 14px Torre,Figtree,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}
 .a2hs{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:16px;padding:10px 10px 10px 14px}.a2hs>span{flex:1;min-width:0}.a2hs b{display:block;font-size:15px}.a2hs small{display:block;font-size:13px;color:var(--mute)}
-.a2hs button{flex:none;min-height:40px;padding:0 14px;border:0;border-radius:20px;background:var(--red);color:#fff;font:700 14px Figtree,system-ui,sans-serif}.a2hs button.x{background:transparent;color:var(--mute);padding:0 10px}
+.a2hs button{flex:none;min-height:40px;padding:0 14px;border:0;border-radius:20px;background:var(--red);color:#fff;font:700 14px Torre,Figtree,system-ui,sans-serif}.a2hs button.x{background:transparent;color:var(--mute);padding:0 10px}
 .pbact{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}.pbact .pbgo{flex:1 1 auto;justify-content:center}
 .shd .sx+.sx{margin-left:-10px}.pbstar svg{width:24px;height:24px}.pbstar[aria-pressed=true]{color:#e0a100}.pbstar[aria-pressed=true] svg{fill:currentColor}
 .pbmine{background:var(--soft);border-radius:16px;padding:12px 14px 14px;display:grid;gap:10px}.pbmr{display:flex;align-items:center;justify-content:space-between;gap:12px}.pbmr .lab{margin:0}
@@ -126,18 +126,18 @@ h1.brand svg{flex:none;margin:-2px 0 -4px -3px}
 #pbbody .lab.pbol{display:block;margin:16px 2px 8px}
 .shd .pbstar[aria-pressed=true]{color:#e0a100}
 .pbhint{margin:0 0 8px}
-.pbback{align-self:flex-start;justify-self:start;border:0;background:none;color:var(--redtx);font:700 15px Figtree,system-ui,sans-serif;padding:6px 0;margin:-4px 0 -6px}
+.pbback{align-self:flex-start;justify-self:start;border:0;background:none;color:var(--redtx);font:700 15px Torre,Figtree,system-ui,sans-serif;padding:6px 0;margin:-4px 0 -6px}
 .toast.top{width:max-content;bottom:auto;top:max(14px,env(safe-area-inset-top))}
 .pbl .chip{border:0;font:inherit;cursor:pointer}.pbl .ln.hl .chip{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
 .mphead{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:-8px}.mphead .lab{margin:0}
-.mped{border:0;background:none;color:var(--redtx);font:700 14px Figtree,system-ui,sans-serif;padding:8px 4px;margin:-8px -4px}
-.mprow{gap:6px}.mpb{flex:none;width:40px;height:40px;border:0;border-radius:12px;background:var(--bg);color:var(--ink);font:700 17px Figtree,system-ui,sans-serif}.mpb:disabled{opacity:.3}.mpb.del{color:var(--redtx)}
-.mpn{font:800 14px Figtree,system-ui,sans-serif}.mpt{color:var(--ink);font-weight:600}
-.pbsave,.pbgo{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:20px;border:0;background:var(--bg);color:var(--ink);font:700 14px Figtree,system-ui,sans-serif;text-decoration:none}
+.mped{border:0;background:none;color:var(--redtx);font:700 14px Torre,Figtree,system-ui,sans-serif;padding:8px 4px;margin:-8px -4px}
+.mprow{gap:6px}.mpb{flex:none;width:40px;height:40px;border:0;border-radius:12px;background:var(--bg);color:var(--ink);font:700 17px Torre,Figtree,system-ui,sans-serif}.mpb:disabled{opacity:.3}.mpb.del{color:var(--redtx)}
+.mpn{font:800 14px Torre,Figtree,system-ui,sans-serif}.mpt{color:var(--ink);font-weight:600}
+.pbsave,.pbgo{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:20px;border:0;background:var(--bg);color:var(--ink);font:700 14px Torre,Figtree,system-ui,sans-serif;text-decoration:none}
 .pbl{background:var(--bg);border-radius:14px;overflow:hidden}.pbl .ln:first-child{border-top:0}.pbl .ln.hl{background:var(--soft)}
 .pbl .none{border-top:0;padding:6px 0;font-size:13px}
 .lst>.hrow2{padding:0;gap:0;align-items:stretch}.hrow2>.hrow{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:12px 14px;border:0;background:none;color:var(--ink);font:inherit;text-align:left}.hrow2>.hrow>.ht{flex:1;min-width:0}
-.pbb{flex:none;align-self:center;margin-right:10px;min-height:40px;padding:0 12px;border-radius:20px;border:0;background:var(--soft);color:var(--redtx);font:700 13px Figtree,system-ui,sans-serif;white-space:nowrap}
+.pbb{flex:none;align-self:center;margin-right:10px;min-height:40px;padding:0 12px;border-radius:20px;border:0;background:var(--soft);color:var(--redtx);font:700 13px Torre,Figtree,system-ui,sans-serif;white-space:nowrap}
 .svlab{font-size:13px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin:6px 4px 0}
 .sheet{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end}
 .sheet[hidden]{display:none}
@@ -155,25 +155,25 @@ h1.brand svg{flex:none;margin:-2px 0 -4px -3px}
 .dsel .dl{display:flex;align-items:center;gap:4px;min-width:0}.dsel .chip{flex:none;min-width:28px;height:22px;font-size:12px;padding:0 5px}
 .dsel small{margin-left:4px;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tedit{flex:none;align-self:center;display:grid;place-items:center;width:44px;height:44px;margin-right:6px;border:0;border-radius:12px;background:transparent;color:var(--mute)}
-.tedit.armed{width:auto;height:36px;margin-right:10px;padding:0 14px;border-radius:18px;background:var(--red);color:#fff;font:800 14px Figtree,system-ui,sans-serif}
-.dadd{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 14px;border:0;border-radius:16px;background:var(--card);color:var(--ink);font:800 16px Figtree,system-ui,sans-serif;text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.tedit.armed{width:auto;height:36px;margin-right:10px;padding:0 14px;border-radius:18px;background:var(--red);color:#fff;font:800 14px Torre,Figtree,system-ui,sans-serif}
+.dadd{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 14px;border:0;border-radius:16px;background:var(--card);color:var(--ink);font:800 16px Torre,Figtree,system-ui,sans-serif;text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.05)}
 .dadd i{flex:none;width:36px;height:36px;border-radius:18px;background:#2bd47d;color:#0f2a44;display:grid;place-items:center}
-.act{min-height:48px;border:0;background:transparent;color:var(--ink);font:700 16px Figtree,system-ui,sans-serif;text-align:left;padding:0 12px;border-radius:12px}
+.act{min-height:48px;border:0;background:transparent;color:var(--ink);font:700 16px Torre,Figtree,system-ui,sans-serif;text-align:left;padding:0 12px;border-radius:12px}
 .act.red{color:var(--redtx);font-weight:800}.act.danger{color:var(--redtx);font-weight:600;font-size:14px}
 .acts{display:grid;border-top:1px solid var(--line);margin-top:6px;padding-top:6px}
 .wiz{position:fixed;inset:0;z-index:30;background:var(--bg);overflow:auto;display:flex;flex-direction:column}
 .wiz[hidden]{display:none}
-.wnav{border:0;background:transparent;color:#fff;font:700 15px Figtree,system-ui,sans-serif;min-height:44px;padding:0}
+.wnav{border:0;background:transparent;color:#fff;font:700 15px Torre,Figtree,system-ui,sans-serif;min-height:44px;padding:0}
 .wstep{font-size:13px;font-weight:700}
 .prog{display:flex;gap:6px;max-width:640px;margin:6px auto 2px}.prog i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.35)}.prog i.on{background:#fff}
 .wb{max-width:640px;width:100%;margin:0 auto;padding:20px 16px 28px;display:grid;gap:16px;align-content:start}
 .wb h2{font-size:26px;line-height:1.15;margin:0;font-weight:800}
 .lead{margin:4px 0 0;color:var(--mute);font-size:15px}
-.bigbtn{min-height:54px;border-radius:14px;border:0;background:var(--red);color:#fff;font:800 17px Figtree,system-ui,sans-serif;width:100%}
+.bigbtn{min-height:54px;border-radius:14px;border:0;background:var(--red);color:#fff;font:800 17px Torre,Figtree,system-ui,sans-serif;width:100%}
 .bigbtn:disabled{opacity:.45}
 /* Botón principal del asistente siempre a la vista, pegado abajo aunque la lista sea larga */
 .wfoot{position:sticky;bottom:0;z-index:2;margin:0 -16px -28px;padding:14px 16px max(16px,env(safe-area-inset-bottom));background:linear-gradient(to bottom,transparent,var(--bg) 14px)}
-.ghost{min-height:44px;border:0;background:transparent;color:var(--ink);font:700 15px Figtree,system-ui,sans-serif}
+.ghost{min-height:44px;border:0;background:transparent;color:var(--ink);font:700 15px Torre,Figtree,system-ui,sans-serif}
 .lab{font-size:13px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin-bottom:-8px}
 .lst{background:var(--card);border-radius:16px;overflow:hidden}
 .lst>*{display:flex;align-items:center;gap:12px;padding:12px 14px;border:0;border-top:1px solid var(--line);width:100%;background:none;color:var(--ink);font:inherit;text-align:left}
@@ -182,12 +182,12 @@ h1.brand svg{flex:none;margin:-2px 0 -4px -3px}
 .lc{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;flex:none;max-width:50%}.lc .chip{min-width:30px;height:24px;font-size:13px;padding:0 6px}
 .here{background:var(--card);border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:12px}
 .here>span{flex:1;min-width:0}.here b{display:block}.here small{color:var(--mute);font-size:13px}
-.here button{border:0;background:transparent;color:var(--redtx);font:700 15px Figtree,system-ui,sans-serif;min-height:44px}
+.here button{border:0;background:transparent;color:var(--redtx);font:700 15px Torre,Figtree,system-ui,sans-serif;min-height:44px}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .pop{display:flex;align-items:center;gap:10px;min-height:64px;padding:10px 12px;border-radius:14px;background:var(--card);border:0;color:var(--ink);text-align:left;font:inherit}
 .pop .hi{width:30px;background:none;color:var(--ink)}.pop .hi svg{width:30px;height:30px;stroke-width:1.8}.pop b{display:block;font-size:15px}.pop small{color:var(--mute);font-size:13px}
 .srch{display:flex;align-items:center;gap:10px;min-height:54px;padding:0 14px;border-radius:14px;background:var(--card);border:1.5px solid var(--red)}
-.srch input{flex:1;border:0;outline:0;background:transparent;color:var(--ink);font:17px Figtree,system-ui,sans-serif;min-height:50px}
+.srch input{flex:1;border:0;outline:0;background:transparent;color:var(--ink);font:17px Torre,Figtree,system-ui,sans-serif;min-height:50px}
 .opts{display:grid;gap:8px}
 .opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;padding:12px 14px;border-radius:16px;background:var(--card);color:var(--ink);border:2px solid var(--line);font:inherit}
 .opt[aria-pressed=true]{border-color:var(--redtx)}
@@ -196,7 +196,7 @@ h1.brand svg{flex:none;margin:-2px 0 -4px -3px}
 .box{width:24px;height:24px;border-radius:7px;flex:none;border:2px solid #b9b9c0;display:grid;place-items:center;margin-top:2px;color:#fff}
 .opt[aria-pressed=true] .box{background:var(--red);border-color:var(--redtx)}
 .wtabs{display:flex;gap:4px;background:light-dark(#e3e3e8,#26262c);border-radius:12px;padding:3px}
-.wtabs button{flex:1;height:44px;border:0;border-radius:9px;background:none;font:600 15px Figtree,system-ui,sans-serif;color:var(--mute)}
+.wtabs button{flex:1;height:44px;border:0;border-radius:9px;background:none;font:600 15px Torre,Figtree,system-ui,sans-serif;color:var(--mute)}
 .wtabs button[aria-selected=true]{background:var(--card);color:var(--ink);font-weight:800;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .wdir{font-size:14px;color:var(--mute);margin:-4px 0 0}.wdir b{color:var(--ink)}
 .optl{background:var(--card);border-radius:16px;overflow:hidden;display:grid}
@@ -213,7 +213,7 @@ h1.brand svg{flex:none;margin:-2px 0 -4px -3px}
 .wcard{background:var(--card);border-radius:16px;padding:12px 14px;display:grid;gap:10px}
 .lcard .lhead{display:flex;align-items:center;gap:12px}.lcard .chip{min-width:44px;height:32px;font-size:16px;border-radius:9px;flex:none}.lcard b{display:block;font-size:16px}.lcard small{display:block;font-size:13px;color:var(--mute)}.lcard .note{margin:0}
 .wnm{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:10px}.wnm label{font-size:14px;color:var(--mute);flex:none;min-width:80px}
-.wnm input{flex:1;min-height:42px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 16px Figtree,system-ui,sans-serif;padding:0 12px}
+.wnm input{flex:1;min-height:42px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 16px Torre,Figtree,system-ui,sans-serif;padding:0 12px}
 .toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);background:#111114;color:#fff;border-radius:14px;padding:12px 16px;font-size:14px;z-index:40;max-width:calc(100% - 28px)}
 .toast.off{clip-path:inset(50%);width:1px;height:1px;overflow:hidden;padding:0;white-space:nowrap} /* fuera de la vista, pero el lector lo oye */
 .live{display:flex;align-items:center;gap:4px}
@@ -222,7 +222,7 @@ h1.brand svg{flex:none;margin:-2px 0 -4px -3px}
 .live button.upd{width:auto;height:auto;display:inline;border-radius:0;color:#fff}
 .upd:not(:disabled){text-decoration:underline;cursor:pointer;padding:8px 2px}
 .live button{width:40px;height:40px;border:0;border-radius:12px;background:transparent;color:#fff;display:grid;place-items:center}
-.lang,.live button.lang{width:auto;min-width:44px;height:32px;padding:0 10px;border:1.5px solid rgba(255,255,255,.45);border-radius:16px;background:transparent;color:#fff;font:800 13px Figtree,system-ui,sans-serif;letter-spacing:.04em;display:inline-grid;place-items:center;cursor:pointer}
+.lang,.live button.lang{width:auto;min-width:44px;height:32px;padding:0 10px;border:1.5px solid rgba(255,255,255,.45);border-radius:16px;background:transparent;color:#fff;font:800 13px Torre,Figtree,system-ui,sans-serif;letter-spacing:.04em;display:inline-grid;place-items:center;cursor:pointer}
 .htopr{display:flex;align-items:center;gap:14px}
 main{max-width:640px;margin:0 auto;padding:10px 10px 14px;display:grid;gap:10px}
 .card{background:var(--card);border-radius:18px;padding:12px 14px 4px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(0,0,0,.05)}
@@ -237,20 +237,20 @@ main{max-width:640px;margin:0 auto;padding:10px 10px 14px;display:grid;gap:10px}
 .pf{display:grid;grid-template-columns:108px minmax(0,1fr) auto;gap:8px;align-items:center;margin:8px 0}
 .pf label{font-size:14px;font-weight:700;grid-column:1/-1;margin-bottom:-2px}
 /* «Cambiar» cuánto antes llegar a la parada: junto al «Sal en» y bajo «¿Qué bus cojo?» */
-.mgch{flex:none;min-height:44px;padding:0 8px;margin:-6px -6px -6px auto;border:0;border-radius:10px;background:transparent;color:inherit;font:800 14px Figtree,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}
+.mgch{flex:none;min-height:44px;padding:0 8px;margin:-6px -6px -6px auto;border:0;border-radius:10px;background:transparent;color:inherit;font:800 14px Torre,Figtree,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}
 .mgline{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);margin-top:4px;padding-top:4px;font-size:13px;color:var(--mute)}.mgline .mgch{color:var(--redtx);margin:0 -8px 0 auto}
-.mgopts{display:flex;gap:8px;margin:6px 0 4px}.mgopts button{flex:1;min-width:0;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:800 15px Figtree,system-ui,sans-serif;padding:0 4px}
+.mgopts{display:flex;gap:8px;margin:6px 0 4px}.mgopts button{flex:1;min-width:0;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:800 15px Torre,Figtree,system-ui,sans-serif;padding:0 4px}
 .mgopts button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
 #mgsheet .pane{gap:10px;padding-left:18px;padding-right:18px}#mgsheet .pane h2{margin:0;line-height:1.2}#mgsheet .sub{font-size:14px;margin:-4px 0 0}#mgsheet .note{font-size:12px}
-.pf input,.pf select{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:16px Figtree,system-ui,sans-serif;padding:0 8px}
-.pf button{min-height:40px;border:0;border-radius:10px;background:var(--red);color:#fff;font:700 14px Figtree,system-ui,sans-serif;padding:0 12px}
+.pf input,.pf select{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:16px Torre,Figtree,system-ui,sans-serif;padding:0 8px}
+.pf button{min-height:40px;border:0;border-radius:10px;background:var(--red);color:#fff;font:700 14px Torre,Figtree,system-ui,sans-serif;padding:0 12px}
 @media(max-width:380px){.pf{grid-template-columns:1fr 1fr}.pf label{grid-column:1/-1}}
 .pr .min{font-size:18px}.pr .min .k{font-size:13px;font-weight:700;color:var(--mute);margin-right:5px}
 .fav{color:#e0a100;font-size:13px;margin-left:4px}
 .other .chip{opacity:.8}.other .min{font-size:18px}
 .sec{font-size:12px;font-weight:700;color:var(--mute);padding:10px 0 4px;border-top:1px solid var(--line)}
 .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -2px;padding:0 2px}.chips::-webkit-scrollbar{display:none}
-.chips button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;height:34px;padding:0 13px;font:700 13px Figtree,system-ui,sans-serif}
+.chips button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;height:34px;padding:0 13px;font:700 13px Torre,Figtree,system-ui,sans-serif}
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .chip{box-shadow:inset 0 -2px 0 rgba(0,0,0,.15)}.stp{font-size:12px;color:var(--mute);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stp::before{content:"";display:inline-block;width:13px;height:13px;margin-right:4px;vertical-align:-2px;background:currentColor;-webkit-mask:var(--pin) center/contain no-repeat;mask:var(--pin) center/contain no-repeat}
 .at{text-align:right;white-space:nowrap}
@@ -290,7 +290,7 @@ main{max-width:640px;margin:0 auto;padding:10px 10px 14px;display:grid;gap:10px}
 .leave.bad{background:light-dark(#fde8ea,#3a1218);color:light-dark(#9e0c24,#ff9aa8)}
 .vq{font-size:13px;font-weight:700;color:var(--mute);margin-bottom:-6px}
 .vseg{display:flex;gap:4px;padding:4px;border-radius:12px;background:light-dark(#ececf0,#26262c)}
-.vseg button{flex:1;min-height:48px;border:0;border-radius:9px;background:transparent;color:var(--mute);display:flex;align-items:center;justify-content:center;gap:6px;font:700 13px Figtree,system-ui,sans-serif}
+.vseg button{flex:1;min-height:48px;border:0;border-radius:9px;background:transparent;color:var(--mute);display:flex;align-items:center;justify-content:center;gap:6px;font:700 13px Torre,Figtree,system-ui,sans-serif}
 .vseg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .vseg .chip,.vleg .chip{min-width:30px;height:22px;font-size:12px;border-radius:6px}.vseg .wk{display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 7px 0 5px;border-radius:6px;background:light-dark(#e6e6eb,#33333a);color:light-dark(#4a4a52,#c4c4cc)}
 .vseg .ar{color:var(--mute);font-weight:800}.vseg button.off{opacity:.45}
@@ -319,7 +319,7 @@ main{max-width:640px;margin:0 auto;padding:10px 10px 14px;display:grid;gap:10px}
 :root{--clk:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='8.7'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E");--pin:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2'%3E%3Ccircle cx='12' cy='8.5' r='6'/%3E%3Cpath d='M12 14.5V22M12 8.5v.01'/%3E%3C/svg%3E")}
 .pinb{flex:none;width:44px;height:44px;margin:-10px -10px -10px -2px;border:0;border-radius:12px;background:transparent;color:var(--mute);display:grid;place-items:center}
 .pinb[aria-pressed=true]{color:var(--redtx)}.pinb[aria-pressed=true] svg{fill:currentColor}
-.savb{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:6px 12px;border:1.5px solid var(--line);border-radius:14px;background:transparent;color:var(--ink);font:700 15px Figtree,system-ui,sans-serif;width:100%;cursor:pointer}.savb svg{flex:none;width:20px;height:20px;color:var(--redtx)}
+.savb{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:6px 12px;border:1.5px solid var(--line);border-radius:14px;background:transparent;color:var(--ink);font:700 15px Torre,Figtree,system-ui,sans-serif;width:100%;cursor:pointer}.savb svg{flex:none;width:20px;height:20px;color:var(--redtx)}
 .savs{flex:none;width:44px;height:44px;margin:-10px -6px -10px -11px;border:0;border-radius:12px;background:none;color:#e0a100;display:grid;place-items:center;cursor:pointer}.savs svg{width:24px;height:24px;fill:currentColor}.savs+.lbl{flex:1}
 .stop.pinned{box-shadow:0 0 0 2px var(--red)}
 /* «Ver parada»: la parada se toca (tarjeta grande y cabecera de cada parada) y abre la hoja con el mapa */
@@ -339,25 +339,25 @@ main{max-width:640px;margin:0 auto;padding:10px 10px 14px;display:grid;gap:10px}
 .smsg{position:absolute;inset:0;z-index:600;display:grid;place-items:center;color:var(--mute);font-size:14px;text-align:center;padding:20px;background:light-dark(#eef0f2,#2a2d33)}
 .smsg[hidden]{display:none}
 .mm-tapa{position:absolute;inset:0;z-index:450;border:0;background:transparent;display:flex;align-items:flex-end;justify-content:center;padding-bottom:12px;cursor:pointer}
-.mm-tapa span{font:700 13px Figtree,system-ui,sans-serif;color:#fff;background:rgba(20,20,24,.72);padding:7px 12px;border-radius:16px}
+.mm-tapa span{font:700 13px Torre,Figtree,system-ui,sans-serif;color:#fff;background:rgba(20,20,24,.72);padding:7px 12px;border-radius:16px}
 .shd{display:flex;align-items:flex-start;gap:10px}.shd>div{flex:1;min-width:0}.shd h2{margin:0;font-size:22px;line-height:1.15}.shd .sub{font-size:14px;margin:2px 0 0}
 .shd .sx{flex:none;width:44px;height:44px;margin:-6px -8px 0 0;border:0;border-radius:12px;background:transparent;color:var(--mute);display:grid;place-items:center}
 .schips{display:flex;gap:6px;flex-wrap:wrap}.schips:empty{display:none}
 .schips span{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:999px;background:light-dark(#f4f4f6,#26262c);font-size:14px;font-weight:700}.schips span b{font-weight:800}.schips .ic{width:16px;height:16px}
 #stleave .leave .chip{min-width:40px;height:30px;font-size:15px;border-radius:8px;flex:none}
 a.bigbtn{display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none}a.bigbtn .ic{width:20px;height:20px}
-.bigbtn.sec{background:light-dark(#f4f4f6,#26262c);color:var(--ink);font:800 17px Figtree,system-ui,sans-serif}
+.bigbtn.sec{background:light-dark(#f4f4f6,#26262c);color:var(--ink);font:800 17px Torre,Figtree,system-ui,sans-serif}
 #stnote{text-align:center;margin-top:-6px;font-size:13px}
 .mm-stop{background:none;border:0}.mm-stop svg{display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
-.mm-chips{position:absolute;bottom:44px;left:50%;transform:translateX(-50%);display:flex;gap:3px}.mm-chips span{min-width:26px;height:18px;padding:0 4px;border-radius:5px;color:#fff;font:800 12px/18px Figtree,system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff}
+.mm-chips{position:absolute;bottom:44px;left:50%;transform:translateX(-50%);display:flex;gap:3px}.mm-chips span{min-width:26px;height:18px;padding:0 4px;border-radius:5px;color:#fff;font:800 12px/18px Torre,Figtree,system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px #fff}
 .wmapw{position:relative;height:170px;border-radius:16px;overflow:hidden;background:light-dark(#eef0f2,#2a2d33)}.wmapw[hidden]{display:none}.wmap{position:absolute;inset:0}
-.wl{width:22px;height:22px;border-radius:50%;background:#6e6e76;color:#fff;font:800 12px/22px Figtree,system-ui,sans-serif;text-align:center;flex:none}.wl.on{background:var(--red)}
-.mm-lbl{position:absolute;left:50%;top:22px;transform:translateX(-50%);background:#fff;color:#1a56b8;border-radius:999px;padding:1px 7px;font:800 11px/16px Figtree,system-ui,sans-serif;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.2)}
-.mm-bus{background:none;border:0}.mm-bus span{display:inline-flex;align-items:center;gap:3px;height:26px;padding:0 7px;border-radius:8px;color:#fff;font:800 13px Figtree,system-ui,sans-serif;box-shadow:0 0 0 2px #fff,0 2px 6px rgba(0,0,0,.35);white-space:nowrap}
+.wl{width:22px;height:22px;border-radius:50%;background:#6e6e76;color:#fff;font:800 12px/22px Torre,Figtree,system-ui,sans-serif;text-align:center;flex:none}.wl.on{background:var(--red)}
+.mm-lbl{position:absolute;left:50%;top:22px;transform:translateX(-50%);background:#fff;color:#1a56b8;border-radius:999px;padding:1px 7px;font:800 11px/16px Torre,Figtree,system-ui,sans-serif;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.mm-bus{background:none;border:0}.mm-bus span{display:inline-flex;align-items:center;gap:3px;height:26px;padding:0 7px;border-radius:8px;color:#fff;font:800 13px Torre,Figtree,system-ui,sans-serif;box-shadow:0 0 0 2px #fff,0 2px 6px rgba(0,0,0,.35);white-space:nowrap}
 .mm-me{background:none;border:0}.mm-me i{display:block;width:16px;height:16px;margin:3px;border-radius:50%;background:#1a73e8;box-shadow:0 0 0 3px #fff,0 1px 4px rgba(0,0,0,.3)}
 .leave.nt{background:light-dark(#f3f3f6,#26262c);color:var(--ink)}.leave.nt small{color:var(--mute)}
 .smap.oscuro .leaflet-tile-pane,.wmap.oscuro .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.9) saturate(.6)}
-.smap.leaflet-container{font-family:Figtree,system-ui,sans-serif;background:light-dark(#eef0f2,#2a2d33)}.leaflet-control-attribution{font-size:10px}
+.smap.leaflet-container{font-family:Torre,Figtree,system-ui,sans-serif;background:light-dark(#eef0f2,#2a2d33)}.leaflet-control-attribution{font-size:10px}
 @media (prefers-color-scheme:dark){.smap .leaflet-control-attribution,.wmap .leaflet-control-attribution{background:rgba(27,27,32,.8);color:#9d9da6}.smap .leaflet-control-attribution a,.wmap .leaflet-control-attribution a{color:#8ab4f8}}
 .then{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.then>span{font-size:13px;color:var(--mute);font-weight:600;margin-right:2px}
 .t.gone{opacity:.7}.t.gone::before{animation:none}
@@ -375,7 +375,7 @@ a.bigbtn{display:flex;align-items:center;justify-content:center;gap:10px;text-de
 .err{color:var(--redtx);font-size:14px;padding:6px 0}
 .edit{display:none;border-top:1px solid var(--line);padding:10px 0;gap:8px;flex-wrap:wrap;align-items:center}
 body.editing .edit{display:flex}
-.tg{border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;min-height:40px;padding:0 14px;font:700 14px Figtree,system-ui,sans-serif}
+.tg{border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;min-height:40px;padding:0 14px;font:700 14px Torre,Figtree,system-ui,sans-serif}
 .tg[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .tg.rm{color:var(--redtx);border-color:var(--redtx);margin-left:auto}
 .tg.fv{display:inline-flex;align-items:center;gap:6px;padding:0 12px}
@@ -383,7 +383,7 @@ body.editing .edit{display:flex}
 .tg.fv[aria-pressed=true]{background:light-dark(#fff6d6,#3a2f08);color:var(--ink);border-color:#e0a100}
 .tg.fv[aria-pressed=true] .st{color:#e0a100}
 .ed{padding-bottom:6px}.ed .lab{margin:10px 0 2px}.ed .note{padding:8px 0}
-.sw{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:6px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:600 15px Figtree,system-ui,sans-serif;text-align:left;cursor:pointer}
+.sw{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:6px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:600 15px Torre,Figtree,system-ui,sans-serif;text-align:left;cursor:pointer}
 .sw .chip{flex:none}.sw .why{flex:1;min-width:0;color:var(--mute);font-weight:600;font-size:14px}
 .sw .why b{display:block;color:var(--ink);font-size:15px}.sw .why small{display:block;font-weight:500;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sw .knob{flex:none;width:46px;height:28px;border-radius:14px;background:var(--line);position:relative;transition:background .15s}
@@ -394,29 +394,29 @@ body.editing .edit{display:flex}
 .nogo summary{list-style:none;display:flex;align-items:center;gap:6px;min-height:44px;color:var(--mute);font-size:14px;font-weight:600;cursor:pointer}
 .nogo summary::-webkit-details-marker{display:none}.nogo[open] .chev{transform:rotate(90deg)}
 .edfoot{display:flex;justify-content:flex-end;border-top:1px solid var(--line);margin-top:4px}
-.rmlink{display:inline-flex;align-items:center;gap:6px;min-height:44px;border:0;background:none;color:var(--redtx);font:700 14px Figtree,system-ui,sans-serif;padding:0 2px;cursor:pointer}
+.rmlink{display:inline-flex;align-items:center;gap:6px;min-height:44px;border:0;background:none;color:var(--redtx);font:700 14px Torre,Figtree,system-ui,sans-serif;padding:0 2px;cursor:pointer}
 .tools{max-width:640px;margin:0 auto;padding:0 10px 20px;display:grid;gap:10px}
-.tools>button{min-height:42px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 16px Figtree,system-ui,sans-serif}
+.tools>button{min-height:42px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 16px Torre,Figtree,system-ui,sans-serif}
 .add{display:none;gap:8px}
 body.editing .add{display:grid}
-.add input{min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:16px Figtree,system-ui,sans-serif;padding:0 14px}
+.add input{min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:16px Torre,Figtree,system-ui,sans-serif;padding:0 14px}
 .res{display:grid;gap:14px}.res .lab{margin:4px 2px -6px}
-.res .lst button{min-height:56px;font:16px Figtree,system-ui,sans-serif;cursor:pointer}
-.res .plus{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--red);color:#fff;font:800 19px/1 Figtree,system-ui,sans-serif}
+.res .lst button{min-height:56px;font:16px Torre,Figtree,system-ui,sans-serif;cursor:pointer}
+.res .plus{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--red);color:#fff;font:800 19px/1 Torre,Figtree,system-ui,sans-serif}
 .res .ghost{display:flex;align-items:center;gap:8px;justify-content:center;border:1.5px dashed var(--line);border-radius:12px}
 .res .ghost.back{justify-content:flex-start;border:0;padding:0 2px;min-height:36px}
-.toast{display:flex;align-items:center;gap:14px}.toast button{border:0;background:none;color:#ffb400;font:800 14px Figtree,system-ui,sans-serif;min-height:32px;padding:0}
+.toast{display:flex;align-items:center;gap:14px}.toast button{border:0;background:none;color:#ffb400;font:800 14px Torre,Figtree,system-ui,sans-serif;min-height:32px;padding:0}
 .about{max-width:620px;margin:0 auto 18px;margin-inline:max(10px,calc(50% - 310px))}.about p{margin:6px 0 12px}.about a{color:var(--redtx);display:inline-block;padding:10px 0}.about .alines{display:flex;flex-wrap:wrap;gap:5px}.about .lab{margin:0 0 6px}
 #hq-t:focus,.hero .lbl:focus{outline:none} /* títulos que reciben el foco por código, no por teclado */
 .hlines{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px 4px;scroll-padding-inline:16px;overscroll-behavior-x:contain}.hlines::-webkit-scrollbar{display:none}.hlines .chip{flex:none;min-width:44px;height:36px;font-size:15px;padding:0 8px;border:0;cursor:pointer;font-family:inherit}.about .chip{min-width:44px;height:36px;font-size:14px;padding:0 8px;border:0;cursor:pointer;font-family:inherit}
 footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 28px}
 #usono{background:none;border:0;padding:12px 6px;margin:-12px 0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
-.vozb{display:flex;align-items:center;gap:14px;width:100%;max-width:640px;margin:12px auto 0;min-height:64px;padding:8px 18px;border:0;border-radius:16px;background:#fff;color:#0f2a44;font-family:Figtree,system-ui,sans-serif;text-align:left;cursor:pointer}.vozb svg{flex:none}.vozb span{display:grid}.vozb b{font-size:19px;line-height:1.2}.vozb small{font-size:14px}
+.vozb{display:flex;align-items:center;gap:14px;width:100%;max-width:640px;margin:12px auto 0;min-height:64px;padding:8px 18px;border:0;border-radius:16px;background:#fff;color:#0f2a44;font-family:Torre,Figtree,system-ui,sans-serif;text-align:left;cursor:pointer}.vozb svg{flex:none}.vozb span{display:grid}.vozb b{font-size:19px;line-height:1.2}.vozb small{font-size:14px}
 .vozb.grande{margin:0;min-height:96px;background:var(--red);color:#fff;justify-content:center}.vozb.grande b{font-size:25px}.vozb.grande svg{width:34px;height:34px}
 #vzsheet{z-index:39}#vzsheet .pane{gap:14px;padding-top:16px;max-height:94vh;max-height:94dvh}
 .vztxt{margin:0;font-size:18px;line-height:1.45}.vztxt:empty{display:none}#vzbody{display:grid;gap:14px}#vzbody:empty{display:none}#vzbody ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}#vzbody h3{margin:0;font-size:16px}
 .vzl{display:grid;gap:10px;background:var(--bg);border-radius:14px;padding:12px 14px}.vzl p{margin:0;display:grid;gap:2px}.vzl b{font-size:20px;line-height:1.25}.vzl span{font-size:16px}
-.vzl button,.vzp{min-height:52px;border-radius:12px;border:2px solid var(--ink);background:var(--card);color:var(--ink);font:700 17px/1.25 Figtree,system-ui,sans-serif;padding:8px 14px;width:100%}.vzl button.on{background:var(--ink);color:var(--card)}.vzp{text-align:left}
+.vzl button,.vzp{min-height:52px;border-radius:12px;border:2px solid var(--ink);background:var(--card);color:var(--ink);font:700 17px/1.25 Torre,Figtree,system-ui,sans-serif;padding:8px 14px;width:100%}.vzl button.on{background:var(--ink);color:var(--card)}.vzp{text-align:left}
 #vzquien{display:grid;gap:10px}#vzquien[hidden]{display:none}#vzquien h3{margin:0;font-size:20px;line-height:1.3}#vzquien h3:focus{outline:none}#vzsheet .pane.pregunta>:not(.shd):not(#vzquien){display:none}
 #vzbuscar{justify-content:center;min-height:52px;font-size:17px}.vzsw{display:flex;gap:12px;align-items:flex-start;min-height:44px}.vzsw input{flex:none;width:26px;height:26px;margin:0;accent-color:var(--red)}.vzsw small{display:block;font-size:14px;color:var(--mute)}
 /* Efecto cristal, solo en lo que no es el dato: botones de la cabecera, paneles que suben y avisos. La tarjeta del bus
@@ -448,12 +448,12 @@ header{background:#0f2a44}.pane{background:var(--card);-webkit-backdrop-filter:n
 #splash .ring{animation:sp-draw .35s .72s cubic-bezier(.65,0,.35,1) both}#splash .pole{transform-origin:top;animation:sp-pole .25s .85s cubic-bezier(.2,.8,.2,1) both}
 #splash .halo{animation:sp-halo .25s .95s ease-out both}#splash .pl{opacity:0;animation:sp-pulse 1s 1s cubic-bezier(.1,.6,.3,1) infinite}#splash .p2{animation-delay:1.45s}
 #splash .txt{position:absolute;left:0;right:0;top:412px;display:flex;flex-direction:column;align-items:center;gap:12px}
-#splash .word{margin:0;font:700 46px/1 'DM Sans',Figtree,sans-serif;letter-spacing:-.03em;color:#fff;animation:sp-up .35s .95s cubic-bezier(.2,.8,.2,1) both}
-#splash .tag{margin:0;font:500 17px Figtree,system-ui,sans-serif;color:#a9bdd1;animation:sp-up .35s 1.07s cubic-bezier(.2,.8,.2,1) both}
+#splash .word{margin:0;font:700 46px/1 Torre,Figtree,sans-serif;letter-spacing:-.03em;color:#fff;animation:sp-up .35s .95s cubic-bezier(.2,.8,.2,1) both}
+#splash .tag{margin:0;font:500 17px Torre,Figtree,system-ui,sans-serif;color:#a9bdd1;animation:sp-up .35s 1.07s cubic-bezier(.2,.8,.2,1) both}
 #splash .load{position:absolute;left:0;right:0;bottom:76px;display:flex;flex-direction:column;align-items:center;gap:14px;animation:sp-in .3s 1.6s both}
 #splash .load i{display:block;width:112px;height:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}
 #splash .load b{display:block;width:40%;height:100%;border-radius:2px;background:#2bd47d;animation:sp-bar 1.3s cubic-bezier(.45,0,.55,1) infinite}
-#splash .load span{font:500 13px Figtree,system-ui,sans-serif;color:#8fa6bd}
+#splash .load span{font:500 13px Torre,Figtree,system-ui,sans-serif;color:#8fa6bd}
 @keyframes sp-go{from{offset-distance:0%}to{offset-distance:100%}}@keyframes sp-pop{0%{transform:scale(1)}40%{transform:scale(1.45);box-shadow:0 0 0 7px rgba(43,212,125,.25)}100%{transform:scale(1.12);box-shadow:0 0 0 0 rgba(43,212,125,0)}}
 @keyframes sp-hit{0%{border-color:#4a6580;transform:scale(1)}40%{border-color:#2bd47d;transform:scale(1.4)}100%{border-color:#2bd47d;transform:scale(1)}}
 @keyframes sp-fade{to{opacity:0}}@keyframes sp-in{from{opacity:0}}@keyframes sp-draw{from{stroke-dashoffset:1.01;opacity:0}1%{opacity:1}to{stroke-dashoffset:0;opacity:1}}
@@ -461,7 +461,10 @@ header{background:#0f2a44}.pane{background:var(--card);-webkit-backdrop-filter:n
 @keyframes sp-pulse{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(3.2)}}@keyframes sp-up{from{opacity:0;transform:translateY(14px)}}
 @keyframes sp-bar{from{transform:translateX(-110%)}to{transform:translateX(260%)}}
 @media (prefers-reduced-motion:reduce){#splash *{animation:none!important}#splash .trk,#splash .done,#splash .st,#splash .pl{display:none}#splash .bus{offset-distance:100%;transform:scale(1.12);box-shadow:none}}
-</style></head><body>
+</style>
+<link rel="stylesheet" href="faro.css">
+<script defer src="faro.js"></script>
+</head><body>
 <!-- Iconos propios (brand/README.md): el anillo y el punto del logo. Se usan con <use href="#i-…"/>; el trazo lo pone cada <svg>. -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <symbol id="i-parada" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="6"/><path d="M12 14.5V22"/><circle cx="12" cy="8.5" r="2" class="pto"/></symbol>
@@ -504,8 +507,8 @@ header{background:#0f2a44}.pane{background:var(--card);-webkit-backdrop-filter:n
 <g transform="translate(115 236) scale(1.6)"><circle class="pl" cx="50" cy="40" r="13" fill="none" stroke="#2bd47d" stroke-width="1.4"/><circle class="pl p2" cx="50" cy="40" r="13" fill="none" stroke="#2bd47d" stroke-width="1.4"/><rect class="pole" x="45.5" y="60" width="9" height="24" rx="4.5" fill="#fff"/><circle class="ring" cx="50" cy="40" r="22" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" pathLength="1" stroke-dasharray="1 2" transform="rotate(90)"/><circle class="halo" cx="50" cy="40" r="12.5" fill="none" stroke="#2bd47d" stroke-width="2.5" opacity=".45"/></g>
 </svg>
 <i class="mv st" style="offset-distance:22%;--d:.29s"></i><i class="mv st" style="offset-distance:52%;--d:.41s"></i><i class="mv st" style="offset-distance:80%;--d:.52s"></i><i class="mv bus"></i>
-<div class="txt"><p class="word">corunauta</p><p class="tag">No hace falta saber tu parada.</p></div>
-<div class="load"><i><b></b></i><span>Buscando buses en vivo…</span></div>
+<div class="txt"><p class="word">c<i></i>orunauta</p><p class="tag">No hace falta saber tu parada.</p></div>
+<div class="load"><i><b></b></i><span>Buscando tu bus…</span></div>
 </div></div>
 <script>
 // Splash de arranque (solo al abrir en frío): se va cuando hay datos y la animación terminó (1,35 s), o a los 4 s como mucho.
@@ -519,19 +522,43 @@ header{background:#0f2a44}.pane{background:var(--card);-webkit-backdrop-filter:n
   setTimeout(go, 4000);
 })();
 </script>
+<!-- La cabecera es el mar (faro.css, faro.js): el haz del faro lleva los minutos y la placa de cristal, el trayecto. -->
+<script>
+// El faro encoge para que «Luego» quepa en la primera pantalla (Yomer, 27 dic: «se pierden datos si se hace scroll»):
+// .corta en casi todos los móviles, .mini además en los bajos. Se mide una vez y al girar, no al deslizar.
+(function () {
+  var r = document.documentElement, w = 0;
+  function mide() {
+    if (r.clientWidth === w) return; w = r.clientWidth;
+    var e = document.createElement('div'); e.style.cssText = 'position:absolute;visibility:hidden;height:100vh;height:100svh'; document.body.appendChild(e);
+    var alto = e.offsetHeight / Math.min(1.15, Math.max(.82, w / 390)); e.remove();
+    r.classList.toggle('corta', alto < 900); r.classList.toggle('mini', alto < 760 && w <= 480);
+  }
+  mide(); addEventListener('resize', mide);
+})();
+</script>
+<div class="mar" id="mar"><canvas id="faro" aria-hidden="true"></canvas>
 <header>
-  <div class="top"><h1 class="brand"><button class="brandb" data-inicio aria-label="corunauta: ir al inicio"><svg width="30" height="30" viewBox="10 10 80 80" aria-hidden="true"><rect x="45.5" y="60" width="9" height="24" rx="4.5" fill="#fff"/><circle cx="50" cy="40" r="22" fill="none" stroke="#fff" stroke-width="9"/><circle cx="50" cy="40" r="12.5" fill="none" stroke="#2bd47d" stroke-width="2.5" opacity=".45"/><circle cx="50" cy="40" r="7" fill="#2bd47d"/></svg>corunauta</button></h1><div class="live"><button class="lang" data-lang translate="no">EN</button><button id="upd" class="upd" disabled>Cargando…</button><button id="refresh" aria-label="Actualizar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-actualiza"/></svg></button></div></div>
-  <div class="acc">
-    <button class="godest" id="godest"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><use href="#i-busca"/></svg><span>¿A dónde vas?</span></button>
-    <button class="vozb" data-voz="1" aria-haspopup="dialog"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-voz"/></svg><span><b>¿Qué bus viene?</b></span></button>
-  </div>
+  <div class="top"><h1 class="brand"><button class="brandb" data-inicio aria-label="corunauta: ir al inicio">c<i></i>orunauta</button></h1><div class="live"><button class="lang" data-lang translate="no">EN</button><button id="upd" class="upd" disabled>Cargando…</button><button id="refresh" aria-label="Actualizar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-actualiza"/></svg></button></div></div>
+</header>
+<section class="prox" id="prox"></section>
+<svg class="placa" viewBox="0 0 390 560" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="pl-c" x1="0" y1="428" x2="0" y2="556" gradientUnits="userSpaceOnUse"><stop offset="0" class="c0"/><stop offset=".62" class="c1"/><stop offset="1" class="c2"/></linearGradient><linearGradient id="pl-b"><stop offset="0" class="b0"/><stop offset=".3" class="b1"/><stop offset=".55" class="b0"/><stop offset=".8" class="b1"/><stop offset="1" class="b0"/></linearGradient></defs><path d="M-20 456C70 428 130 432 200 446C270 460 330 454 410 428V560H0Z" fill="url(#pl-c)"/><path class="so" d="M-20 456C70 428 130 432 200 446C270 460 330 454 410 428"/><path d="M-20 456C70 428 130 432 200 446C270 460 330 454 410 428" transform="translate(0 7)" fill="none" stroke="url(#pl-b)" stroke-width="14"/><path class="fi" d="M-20 456C70 428 130 432 200 446C270 460 330 454 410 428" transform="translate(0 14.5)"/><path d="M-20 456C70 428 130 432 200 446C270 460 330 454 410 428" transform="translate(0 1)" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="2"/></svg>
+</div>
+<div class="acc">
+  <button class="godest" id="godest"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><use href="#i-busca"/></svg><span>¿A dónde vas?</span></button>
+  <button class="vozb" data-voz="1" aria-haspopup="dialog"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-voz"/></svg><span><b>¿Qué bus viene?</b></span></button>
+</div>
+<!-- Repiten lo que ya está en la página, para no perderlo al deslizar: el lector de pantalla no los necesita. -->
+<div class="fijo" id="fijo" aria-hidden="true" translate="no"></div>
+<button class="asoma" id="asoma" aria-hidden="true" tabindex="-1" translate="no" hidden></button>
+<div class="hoja" id="hoja">
   <div class="trip">
     <div class="route" id="route"></div>
     <button class="swap" id="swap"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-vuelta"/></svg><span id="swaplbl">Ver la vuelta</span></button>
   </div>
   <p class="where" id="where" hidden></p>
   <div class="drow" id="drow" role="group" aria-label="Tus destinos"></div>
-</header>
+</div>
 <main id="list"></main>
 <div class="tools">
   <section class="card" id="plan">
@@ -544,7 +571,7 @@ header{background:#0f2a44}.pane{background:var(--card);-webkit-backdrop-filter:n
     </div>
     <div id="pr"></div>
     <div class="mgline"><span id="mgtxt">«Sal»: llegas a la parada 3 min antes del bus</span><button class="mgch" id="mgplan" aria-haspopup="dialog">Cambiar</button></div>
-    <p class="sub">«Llegada»: contando lo que andas desde que bajas. Horario programado de iTranvías; puede variar con el tráfico.</p>
+    <p class="sub">«Llegada»: contando lo que andas desde que bajas. Son las horas del horario de Tranvías; con tráfico pueden cambiar.</p>
   </section>
   <div class="add">
     <input id="q" type="search" placeholder="Añadir parada: calle, sitio o nombre" aria-label="Buscar parada por calle, sitio o nombre" autocomplete="off">
@@ -601,7 +628,7 @@ header{background:#0f2a44}.pane{background:var(--card);-webkit-backdrop-filter:n
     <div class="vseg" id="hzmode" role="group" aria-label="Cómo"><button data-m="llegar" aria-pressed="true">Llegar a las</button><button data-m="salir" aria-pressed="false">Salir a las</button></div>
     <label class="hztime"><span id="hz-tl">Hora</span><input type="time" id="hztime" value="10:00" step="300"></label>
     <div id="hzres" aria-live="polite"></div>
-    <p class="note">Horario programado de Tranvías, sin tiempo real. Ese día, mira la app un rato antes.</p>
+    <p class="note">Son las horas del horario de Tranvías. Ese día, mira la app un rato antes por si cambian.</p>
     </div>
   </div>
 <div class="sheet" id="lnsheet" hidden>
@@ -643,7 +670,7 @@ header{background:#0f2a44}.pane{background:var(--card);-webkit-backdrop-filter:n
       <button class="sx" id="pbx" aria-label="Cerrar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div id="pbbody"></div><p id="pbvivo" class="vh" aria-live="polite"></p>
     <div class="pbact"><button class="pbgo" id="pbmap">Ver en el mapa</button><a class="pbgo" id="pbgo" target="_blank" rel="noopener">Cómo llegar</a><button class="pbgo" id="pbvoz" aria-haspopup="dialog">Escuchar y avisarme</button></div>
-    <p class="legend" role="list" aria-label="Leyenda"><span class="t live" role="listitem">en vivo</span><span class="t old" role="listitem">bus sin señal</span><span class="t sched" role="listitem">horario programado</span></p>
+    <p class="legend" role="list" aria-label="Leyenda"><span class="t live" role="listitem">hora real</span><span class="t old" role="listitem">hora aproximada</span><span class="t sched" role="listitem">según el horario</span></p>
   </div>
 </div>
 <div class="wiz" id="wiz" hidden role="dialog" aria-modal="true" aria-labelledby="wt">
@@ -655,12 +682,13 @@ header{background:#0f2a44}.pane{background:var(--card);-webkit-backdrop-filter:n
 </div>
 <div class="wiz home" id="home" hidden role="dialog" aria-modal="true" aria-labelledby="hq-t">
   <header>
-    <div class="top"><h1 class="brand"><button class="brandb" data-inicio aria-label="corunauta: ir al inicio"><svg width="30" height="30" viewBox="10 10 80 80" aria-hidden="true"><rect x="45.5" y="60" width="9" height="24" rx="4.5" fill="#fff"/><circle cx="50" cy="40" r="22" fill="none" stroke="#fff" stroke-width="9"/><circle cx="50" cy="40" r="12.5" fill="none" stroke="#2bd47d" stroke-width="2.5" opacity=".45"/><circle cx="50" cy="40" r="7" fill="#2bd47d"/></svg>corunauta</button></h1><span class="htopr"><button class="lang" data-lang translate="no">EN</button><button class="wnav" id="hclose" hidden>✕ Cerrar</button></span></div>
+    <div class="top"><h1 class="brand"><button class="brandb" data-inicio aria-label="corunauta: ir al inicio">c<i></i>orunauta</button></h1><span class="htopr"><button class="lang" data-lang translate="no">EN</button><button class="wnav" id="hclose" hidden>✕ Cerrar</button></span></div>
     <p class="hwhere" id="hwhere" aria-live="polite"></p>
     <h1 class="hq" id="hq-t" tabindex="-1">¿A dónde vas?</h1>
     <label class="srch"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><use href="#i-busca"/></svg><input id="hq" type="search" autocomplete="off" enterkeyhint="search" aria-label="A dónde vas" placeholder="Calle, sitio, parada o línea…"></label><p id="hcount" class="vh" aria-live="polite"></p>
     <button class="vozb" data-voz="1" aria-haspopup="dialog"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-voz"/></svg><span><b>¿Qué bus viene?</b><small>Te lo decimos en voz alta</small></span></button>
     <button class="hcerca" id="hmipar" data-h="parada"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-parada"/></svg><span>Paradas cerca de ti</span></button>
+    <button class="hcerca" id="hhz" data-hz="1" aria-haspopup="dialog" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span></span></button>
   </header>
   <div class="wb" id="hbody"></div>
 </div>
@@ -714,9 +742,9 @@ header{background:#0f2a44}.pane{background:var(--card);-webkit-backdrop-filter:n
   <h2 id="about-t">Bus urbano de A Coruña en tiempo real</h2>
   <p class="sub">Dinos a dónde vas: te damos la parada buena, en el sentido correcto, y cuándo salir para no perder el bus. No hace falta saber tu parada.</p>
   <p class="sub"><a href="lineas/">Todas las líneas, con paradas y horarios</a><br><a href="bus-personas-ciegas/">Bus en voz alta para personas ciegas o con baja visión</a><br><a href="asistentes-ia/">Usarlo desde Claude o ChatGPT</a></p>
-  <h3 class="lab" id="alines-t">Líneas</h3><div class="alines" role="group" aria-labelledby="alines-t"><button type="button" class="chip" data-linea="1" style="background:#982135" aria-label="Línea 1">1</button><button type="button" class="chip" data-linea="1A" style="background:#E46078" aria-label="Línea 1A">1A</button><button type="button" class="chip" data-linea="2" style="background:#FDB515" aria-label="Línea 2">2</button><button type="button" class="chip" data-linea="2A" style="background:#FDCB5A" aria-label="Línea 2A">2A</button><button type="button" class="chip" data-linea="3" style="background:#C0910F" aria-label="Línea 3">3</button><button type="button" class="chip" data-linea="3A" style="background:#D3B255" aria-label="Línea 3A">3A</button><button type="button" class="chip" data-linea="4" style="background:#00B17A" aria-label="Línea 4">4</button><button type="button" class="chip" data-linea="5" style="background:#6792BC" aria-label="Línea 5">5</button><button type="button" class="chip" data-linea="6" style="background:#F96B09" aria-label="Línea 6">6</button><button type="button" class="chip" data-linea="6A" style="background:#FC9751" aria-label="Línea 6A">6A</button><button type="button" class="chip" data-linea="7" style="background:#019FA2" aria-label="Línea 7">7</button><button type="button" class="chip" data-linea="11" style="background:#F94F8E" aria-label="Línea 11">11</button><button type="button" class="chip" data-linea="12" style="background:#019F02" aria-label="Línea 12">12</button><button type="button" class="chip" data-linea="12A" style="background:#4DB94C" aria-label="Línea 12A">12A</button><button type="button" class="chip" data-linea="14" style="background:#025BBF" aria-label="Línea 14">14</button><button type="button" class="chip" data-linea="17" style="background:#A15011" aria-label="Línea 17">17</button><button type="button" class="chip" data-linea="20" style="background:#982135" aria-label="Línea 20">20</button><button type="button" class="chip" data-linea="21" style="background:#355787" aria-label="Línea 21">21</button><button type="button" class="chip" data-linea="22" style="background:#934165" aria-label="Línea 22">22</button><button type="button" class="chip" data-linea="23" style="background:#8E47AD" aria-label="Línea 23">23</button><button type="button" class="chip" data-linea="23A" style="background:#AE7FC5" aria-label="Línea 23A">23A</button><button type="button" class="chip" data-linea="24" style="background:#056E74" aria-label="Línea 24">24</button><button type="button" class="chip" data-linea="BUH" style="background:#35264F" aria-label="Línea BUH">BUH</button><button type="button" class="chip" data-linea="UDC" style="background:#D61D3F" aria-label="Línea UDC">UDC</button></div>
+  <h3 class="lab" id="alines-t">Líneas</h3><div class="alines" role="group" aria-labelledby="alines-t"><button type="button" class="chip" data-linea="1" style="--lc:#982135" aria-label="Línea 1">1</button><button type="button" class="chip" data-linea="1A" style="--lc:#E46078" aria-label="Línea 1A">1A</button><button type="button" class="chip" data-linea="2" style="--lc:#FDB515" aria-label="Línea 2">2</button><button type="button" class="chip" data-linea="2A" style="--lc:#FDCB5A" aria-label="Línea 2A">2A</button><button type="button" class="chip" data-linea="3" style="--lc:#C0910F" aria-label="Línea 3">3</button><button type="button" class="chip" data-linea="3A" style="--lc:#D3B255" aria-label="Línea 3A">3A</button><button type="button" class="chip" data-linea="4" style="--lc:#00B17A" aria-label="Línea 4">4</button><button type="button" class="chip" data-linea="5" style="--lc:#6792BC" aria-label="Línea 5">5</button><button type="button" class="chip" data-linea="6" style="--lc:#F96B09" aria-label="Línea 6">6</button><button type="button" class="chip" data-linea="6A" style="--lc:#FC9751" aria-label="Línea 6A">6A</button><button type="button" class="chip" data-linea="7" style="--lc:#019FA2" aria-label="Línea 7">7</button><button type="button" class="chip" data-linea="11" style="--lc:#F94F8E" aria-label="Línea 11">11</button><button type="button" class="chip" data-linea="12" style="--lc:#019F02" aria-label="Línea 12">12</button><button type="button" class="chip" data-linea="12A" style="--lc:#4DB94C" aria-label="Línea 12A">12A</button><button type="button" class="chip" data-linea="14" style="--lc:#025BBF" aria-label="Línea 14">14</button><button type="button" class="chip" data-linea="17" style="--lc:#A15011" aria-label="Línea 17">17</button><button type="button" class="chip" data-linea="20" style="--lc:#982135" aria-label="Línea 20">20</button><button type="button" class="chip" data-linea="21" style="--lc:#355787" aria-label="Línea 21">21</button><button type="button" class="chip" data-linea="22" style="--lc:#934165" aria-label="Línea 22">22</button><button type="button" class="chip" data-linea="23" style="--lc:#8E47AD" aria-label="Línea 23">23</button><button type="button" class="chip" data-linea="23A" style="--lc:#AE7FC5" aria-label="Línea 23A">23A</button><button type="button" class="chip" data-linea="24" style="--lc:#056E74" aria-label="Línea 24">24</button><button type="button" class="chip" data-linea="BUH" style="--lc:#35264F" aria-label="Línea BUH">BUH</button><button type="button" class="chip" data-linea="UDC" style="--lc:#D61D3F" aria-label="Línea UDC">UDC</button></div>
 </section>
-<footer>Tiempos en vivo de iTranvías (Compañía de Tranvías de A Coruña). Se actualiza cada 30 s. Visitas y botones pulsados contados de forma anónima, sin cookies. <button type="button" id="usono">No contar mi uso</button></footer>
+<footer>Horas reales de iTranvías (Compañía de Tranvías de A Coruña). Se actualiza cada 30 s. Visitas y botones pulsados contados de forma anónima, sin cookies. <button type="button" id="usono">No contar mi uso</button></footer>
 <script>
 {
 
@@ -827,7 +855,7 @@ function capa(id, ver) {
   const capas = [...document.querySelectorAll('.sheet, .wiz')], z = (e) => Number(getComputedStyle(e).zIndex) || 0;
   let top = null;
   for (const e of capas) if (!e.hidden && (!top || z(e) >= z(top))) top = e;
-  for (const e of document.querySelectorAll('body > header, #list, body > .tools, body > .about, body > footer, .sheet, .wiz')) e.inert = !!top && e !== top;
+  for (const e of document.querySelectorAll('body > .mar, body > .acc, body > .asoma, body > .hoja, #list, body > .tools, body > .about, body > footer, .sheet, .wiz')) e.inert = !!top && e !== top;
 }
 // Cambia solo lo que ha cambiado, en vez de rehacer el HTML entero: al repintar cada pocos segundos, VoiceOver y
 // TalkBack perdían el sitio por el que iban leyendo. Un nodo se conserva si es el mismo tipo con los mismos data-*
@@ -972,11 +1000,69 @@ function lineInfo(id) {
   return { n: n, c: ok(m.c) ? m.c : (ok(f.c) ? f.c : '#5b5b66') };
 }
 
+// Lo que va sobre el haz del faro: la línea, los minutos y la hora. min también mueve el mar (faro.js).
+function proxPinta(html, min) {
+  pinta($('prox'), html);
+  if (window.Faro) window.Faro.minutos(min);
+  asoma();
+}
+// Al deslizar no se pierde nada: los minutos se quedan en una tira arriba cuando el haz ya no se ve, y sobre la barra de
+// abajo una línea dice lo primero que queda tapado (dónde bajas, los de «Luego»…); al tocarla, baja hasta ahí.
+let asomaA = null, asomaEn = 0;
+function asoma() {
+  if (asomaEn) return;
+  asomaEn = requestAnimationFrame(() => {
+    asomaEn = 0;
+    const p = $('prox'), n = p.querySelector('.nu .n, .pasa.llega .big'), tira = $('fijo'), b = $('asoma');
+    const fuera = !!n && p.offsetParent && n.getBoundingClientRect().bottom < 24;
+    tira.classList.toggle('on', !!fuera);
+    if (fuera) {
+      const c = p.querySelector('.chip'), h = p.querySelector('.big [aria-hidden], .big[aria-hidden]'), s = p.querySelector('.st');
+      const html = (c ? c.outerHTML + '<b>' + esc(n.textContent) + ' min</b>' : '<span>' + esc(p.querySelector('.lbl').firstChild.data) + '</span>') + '<b class="h">' + esc(h.textContent) + '</b>' + s.outerHTML;
+      if (tira.innerHTML !== html) tira.innerHTML = html;
+    }
+    const barra = document.querySelector('.acc'), tope = getComputedStyle(barra).position === 'fixed' ? barra.getBoundingClientRect().top : Infinity;
+    const filas = [...$('list').querySelectorAll('.hero .fila, .hero .vleg, .hero .ride, .hero .luego')];
+    const tapada = (y) => filas.find((f) => { const r = f.getBoundingClientRect(); return (f.matches('.luego') ? r.bottom - 10 : r.top + 26) > y; }); // con el título a la vista, basta
+    asomaA = tapada(tope) && tapada(tope - 34);
+    // «Tu parada» cortada por la barra, con solo el borde a la vista: baja entera y la línea de abajo dice que está.
+    // El hueco que deja se reparte entre las filas del viaje.
+    const gh = $('list').querySelector('.gh'), tj = gh && gh.nextElementSibling, he = $('list').querySelector('.hero');
+    if (gh && tj && he) {
+      const n = he.children.length - (he.querySelector('.lgh') ? 2 : 1), aire = parseFloat(he.style.getPropertyValue('--aire')) || 0;
+      const y0 = gh.getBoundingClientRect().top + scrollY - (parseFloat(gh.style.marginTop) || 10) - n * aire;
+      const falta = tope < Infinity ? tope + 14 - y0 : 0, alto = tj.getBoundingClientRect().top - gh.getBoundingClientRect().top;
+      const corta = falta > 24 && y0 + 10 + alto + 110 > tope, a = corta ? Math.min(14, Math.max(0, Math.floor((falta - 64) / n))) : 0;
+      const mt = corta ? Math.ceil(falta - n * a) + 'px' : '';
+      if (a !== aire) he.style.setProperty('--aire', a + 'px');
+      if (gh.style.marginTop !== mt) gh.style.marginTop = mt;
+      if (!asomaA && gh.getBoundingClientRect().top > tope - 34 && he.getBoundingClientRect().bottom < tope - 26) asomaA = gh;
+    }
+    b.hidden = !asomaA;
+    if (!asomaA) return;
+    const lg = asomaA.matches('.luego');
+    const t = lg ? '<span>' + esc($('lg-t').textContent) + '</span>' + [...asomaA.children].slice(0, 2).map((x) => x.querySelector('.chip').outerHTML + '<b>' + esc(x.querySelector('b').textContent) + '</b>').join('') : (asomaA.matches('.vleg') ? asomaA.querySelector('.chip').outerHTML : '') + '<b>' + esc((asomaA.querySelector('b') || asomaA).textContent) + '</b>';
+    if (b.dataset.t !== t) { b.dataset.t = t; b.innerHTML = '<span class="tx">' + t + '</span>' + ICON.chev; }
+  });
+}
+addEventListener('scroll', asoma, { passive: true }); addEventListener('resize', asoma);
+$('asoma').onclick = () => {
+  if (!asomaA) return;
+  const y = asomaA.matches('.gh') ? asomaA.getBoundingClientRect().top - 70 : asomaA.getBoundingClientRect().bottom - document.querySelector('.acc').getBoundingClientRect().top + 48;
+  scrollBy({ top: y, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+};
+function prox(b, titulo) {
+  const li = lineInfo(b.linea), n = String(b.left);
+  return '<h2 class="lbl" tabindex="-1"><span class="vh">' + titulo + '</span> <span>Línea</span> <span class="chip" style="--lc:' + li.c + '">' + esc(li.n) + '</span></h2>' +
+    '<p class="nu' + (n.length > 2 ? ' tres' : n === '11' ? ' once' : '') + '"><span class="vh">en ' + n + ' min</span><b class="n" aria-hidden="true" translate="no">' + n + '</b><b class="m" aria-hidden="true">min</b></p>' +
+    '<p class="pasa"><span>Pasa a las</span> ' + (b.left <= 1 && !b.prog && !b.old ? '<span class="st live now">Llegando</span>' : badge(b)) + '<b class="big ' + src(b) + '"><span class="vh">' + hhmm(b.at) + '</span><span aria-hidden="true">' + hhmm(b.at) + '</span></b></p>';
+}
 function render() {
   if (render.tab !== tab + cfg.id) { render.tab = tab + cfg.id; planLabel(); }
   renderTrip();
   // Con un resultado en pantalla, el buscador de arriba es para otro destino (Yomer, 30 nov: «no hay forma de ver otro destino»).
   $('godest').querySelector('span').textContent = store.trips.length || cfg.temp ? 'Otro destino…' : '¿A dónde vas?';
+  if (!cfg[tab].length || document.body.classList.contains('editing')) proxPinta('', null);
   if (!store.trips.length && !cfg.temp) { $('list').innerHTML = '<section class="card" style="padding-bottom:14px"><h2>¿A dónde vas?</h2><p class="sub">Dinos a dónde vas y te damos la parada y el bus.</p><button class="bigbtn" data-a="wizard">Buscar destino</button></section>'; return; }
   const stops = cfg[tab];
   if (!stops.length) { $('list').innerHTML = '<div class="card"><p class="sub">' + (cfg.temp ? 'No hay bus de vuelta desde ' + esc(cfg.destino.nombre) + '.' : document.body.classList.contains('editing') ? 'No hay paradas. Añade una abajo.' : 'No hay paradas. Pulsa «Editar paradas» para añadir una.') + '</p></div>'; if (document.body.classList.contains('editing') && AD.key !== tab + cfg.id) renderAdd(); return; }
@@ -1027,10 +1113,10 @@ function renderEdit(stops) {
     const row = (l, g) => {
       const li = lineInfo(l), t = g ? goTxt(g) : null;
       return '<button class="sw" role="switch" data-i="' + i + '" data-l="' + l + '" aria-checked="' + on(l) + '" aria-label="Línea ' + esc(li.n) + (t ? ', ' + esc(t.aria) : '') + '">' +
-        '<span class="chip" style="background:' + li.c + '">' + esc(li.n) + '</span><span class="why">' + (t ? '<b>' + esc(t.big) + '</b><small>' + esc(t.small) + '</small>' : '') + '</span><span class="knob" aria-hidden="true"></span></button>';
+        '<span class="chip" style="--lc:' + li.c + '">' + esc(li.n) + '</span><span class="why">' + (t ? '<b>' + esc(t.big) + '</b><small>' + esc(t.small) + '</small>' : '') + '</span><span class="knob" aria-hidden="true"></span></button>';
     };
     let body;
-    if (!all.length) body = '<p class="note">' + (data[s.id] ? 'No sabemos qué líneas paran aquí.' : 'Consultando…') + '</p>';
+    if (!all.length) body = '<p class="note">' + (data[s.id] ? 'No sabemos qué líneas paran aquí.' : 'Mirando…') + '</p>';
     else if (!go) body = '<div class="lab">Líneas</div>' + all.map((l) => row(l, null)).join(''); // sin GTFS o sin destino: sin separar
     else {
       const yes = all.filter((l) => go[l] != null), no = all.filter((l) => go[l] == null);
@@ -1053,7 +1139,7 @@ const ICON_TRASH = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" 
 function src(b) { return b.prog ? 'sched' : b.old ? 'old' : 'live'; }
 // Bajo la hora solo va el aviso de la fuente; los metros del bus no se muestran (confundían).
 // Estado del bus grande, en la esquina de la tarjeta.
-function badge(b) { const k = src(b); return '<span class="st ' + k + '">' + (k === 'sched' ? 'Horario programado' : k === 'old' ? 'Bus sin señal' : 'En vivo') + '</span>'; }
+function badge(b) { const k = src(b); return '<span class="st ' + k + '">' + (k === 'sched' ? 'Según el horario' : k === 'old' ? 'Hora aproximada' : 'Hora real') + '</span>'; }
 function shortName(id) { return stopName(id).replace(/^(Rda\.|Av\.) (de|da|do|das|dos) /, ''); }
 // «Av. da Pasaxe, San Rafael» → «Pasaxe, San Rafael»: sin el tipo de calle y con él su «de/da/do» (ronda 3, P3:
 // se quitaba «Av.» y quedaba «Bajas en da Pasaxe»).
@@ -1078,33 +1164,25 @@ const ICON = {
   chev: '<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>'
 };
 const ICON_CHEVR = '<svg class="sc" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
-// «📍 Ronda de Nelle 109 · 160 m · el bus pone «Av. da Pasaxe» ›» en la tarjeta grande: abre el mapa.
-// El cartel del bus va aquí, donde esperas y lo miras; sin ese dato, «sentido» y el destino.
-function stopBtn(id, hacia) {
-  const q = posOf(id), me = walkBase();
-  const m = q && me ? Math.round(km(me.p, q) * 1000 * RODEO / 10) * 10 : null;
-  // «sentido» con el sitio de verdad, no con tu etiqueta («sentido Clase» no decía nada).
-  const fin = tab === 'ida' ? cfg.destino : cfg.origen;
-  const d = m != null && m <= 2500 ? m + ' m · ' : '';
-  const sub = d + (hacia ? (d ? 'el' : 'El') + ' bus pone «' + hacia + '»' : 'sentido ' + ((fin && fin.lugar) || names(cfg).to));
-  return '<button class="stpb" data-map="' + id + '" aria-haspopup="dialog"><span class="pi">' + ICON.pin + '</span><span><b>' + esc(stopName(id)) + '</b><small>' + esc(sub) + '</small></span>' +
+// «📍 Ronda de Nelle 109 ›» en la tarjeta grande: abre el mapa, con los metros y lo que pone el bus (Yomer, 27 dic: menos texto).
+function stopBtn(id) {
+  return '<button class="stpb" data-map="' + id + '" aria-haspopup="dialog"><span class="pi">' + ICON.pin + '</span><span><span class="vh">Subes en </span><b>' + esc(stopName(id)) + '</b></span>' +
     '<span class="vh">Ver parada</span>' + ICON.chev + '</button>';
 }
-// «🏁 Bajas en Torre de Hércules · 9 min en bus + 4 andando · llegas ≈ 12:00» bajo la parada de la tarjeta grande.
+// «🏁 Bajas en Torre de Hércules · Llegas sobre las 12:00» bajo la parada de la tarjeta grande. Lo que dura el bus, lo que andas
+// después y por qué esta línea (pq) salen al tocarla.
 // Usabilidad (30 nov): nadie sabía dónde bajarse ni cuánto dura el viaje, y la app ya lo sabía (directFrom).
 // Sin planner.js todavía, o si esa línea no va directa al destino, no sale nada.
-// conCartel: con transbordo no hay fila de la parada, así que lo que pone el bus va en esta.
-function rideRow(b, conCartel) {
+function rideRow(b, pq) {
   if (!LIB) { ensureLibs().then(render).catch(() => {}); return ''; }
   const g = (directFrom(b.stop) || {})[Number(b.linea)];
   if (!g) return '';
   const llega = hhmm(b.at + (g.bus + g.pie) * 60000);
-  const how = g.bus + ' min en bus' + (g.pie ? ' + ' + g.pie + ' min andando' : '');
   // Ronda 2 (n.º 10): se toca para ver en el mapa dónde bajas y lo que andas hasta el destino; y qué pone el bus delante.
   const e = tripEnds();
-  return '<button class="ride" data-baja="' + esc(g.bajaId) + '" data-bl="' + esc(b.linea) + '" data-pie="' + g.pie + '" aria-haspopup="dialog">' +
-    '<span class="pi">' + ICON.flag + '</span><span><b>Bajas en ' + esc(g.baja) + '</b><small>' + esc(how) + ' · llegas ≈ ' + llega + '</small>' +
-    (conCartel && g.hacia ? '<small>El bus pone «' + esc(g.hacia) + '»</small>' : '') + '</span>' + ICON.chev + '</button>';
+  return '<button class="ride" data-baja="' + esc(g.bajaId) + '" data-bl="' + esc(b.linea) + '" data-pie="' + g.pie + '" data-bus="' + g.bus + '" data-hacia="' + esc(g.hacia || '') + '"' + (pq ? ' data-pq="' + esc(pq) + '"' : '') + ' aria-haspopup="dialog">' +
+    '<span class="pi">' + ICON.flag + '</span><span><b>Bajas en ' + esc(g.baja) + '</b><small>Llegas sobre las ' + llega + '</small>' +
+    '</span>' + ICON.chev + '</button>';
 }
 // Cuándo salir para el bus grande: con ubicación, «Sal en X min»; sin ella, botón que la pide explicando para qué.
 function leaveBox(b) {
@@ -1113,10 +1191,13 @@ function leaveBox(b) {
     return '<button class="locbtn" data-a="loc">' + ICON.nav + '<span><b>¿Cuándo tengo que salir?</b><small>Activa la ubicación y te lo digo</small></span></button>';
   }
   if (b.miss) return '<div class="leave bad">' + ICON.walk + '<span><b>No llegas andando</b><small>Es el próximo, pero no da tiempo</small></span></div>';
-  if (b.walk === 0) return '<div class="leave ok">' + ICON.walk + '<span><b>Ya estás en la parada</b></span></div>';
-  const s = b.left - b.walk, base = walkBase(), desde = base && base.desde;
-  return '<div class="leave ' + (s < 5 ? 'bad' : s < 10 ? 'warn' : 'ok') + '">' + ICON.walk + '<span><b>' + (s <= 0 ? '¡Sal ya!' : 'Sal en ' + s + ' min') + '</b><small>' + leaveWhy(b.walk, b.left, desde) + '</small></span>' +
-    '<button class="mgch" data-a="mg" aria-haspopup="dialog" aria-label="Cambiar margen: ahora llegas ' + margen() + ' minutos antes a la parada">Cambiar margen</button></div>';
+  if (b.walk === 0) return '<div class="leave ok">' + ICON.walk + '<span><b>' + (b.left === 0 && b.linea != null && !b.prog && !b.old ? 'Ya está aquí' : 'Ya estás en la parada') + '</b></span></div>';
+  // Con tiempo, solo lo que andas: el margen con el que llegas está en «Cambiar» (Yomer, 27 dic). Si ya vas justo
+  // («¡Sal ya!») sí se cuenta entero, que es cuando hace falta saber si llegas.
+  // «desde Casa» sobra si es lo que pone justo encima, en el trayecto.
+  const s = b.left - b.walk, base = walkBase(), desde = base && base.desde !== names(cfg).from ? base.desde : null;
+  return '<div class="leave ' + (s < 5 ? 'bad' : s < 10 ? 'warn' : 'ok') + '">' + ICON.walk + '<span><b>' + (s <= 0 ? '¡Sal ya!' : 'Sal en ' + s + ' min') + '</b><small>' + (s > 0 ? '<span>' + Math.max(0, b.walk - margen()) + ' min andando</span>' + (desde ? ' desde ' + esc(desde) : '') : leaveWhy(b.walk, b.left, desde).replace(/ \(no da para[^)]*\)/, '')) + '</small></span>' +
+    '<button class="mgch" data-a="mg" aria-haspopup="dialog" aria-label="Cambiar margen: ahora llegas ' + margen() + ' minutos antes a la parada">Cambiar<span class="vh"> margen</span></button></div>';
 }
 // «4 min andando · llegas 3 min antes del bus»: walk ya lleva el margen dentro.
 // Si ya no da tiempo a salir con todo el margen («¡Sal ya!»), cuenta lo que de verdad te queda saliendo ahora.
@@ -1137,8 +1218,14 @@ function goShort(b) {
   return '<span class="go walk">' + ICON.walk + Math.max(1, b.walk - margen()) + ' min</span>';
 }
 function tchip(b) {
-  const why = (b.miss ? '<span class="vh"> (pasa antes del que te da tiempo)</span>' : '') + (b.prog ? '<span class="vh"> (horario programado)</span>' : b.ghost || b.old ? '<span class="vh"> (bus sin señal)</span>' : '<span class="vh"> (en vivo)</span>');
+  const why = (b.miss ? '<span class="vh"> (pasa antes del que te da tiempo)</span>' : '') + (b.prog ? '<span class="vh"> (según el horario)</span>' : b.ghost || b.old ? '<span class="vh"> (hora aproximada)</span>' : '<span class="vh"> (hora real)</span>');
   return '<span class="t ' + src(b) + (b.miss ? ' gone' : '') + '">' + (b.left <= 1 && !b.prog ? '<span class="now">Llegando</span>' : hhmm(b.at) + '<small> ' + b.left + ' min</small>') + why + '</span>';
+}
+// Un bus de «Si pierdes este»: «el (14) a las 04:28», que se lee como una frase (solo el número y la hora parecían
+// números sueltos; Yomer, 27 dic).
+function luegoLi(b) {
+  const li = lineInfo(b.linea), k = src(b);
+  return '<li class="lg ' + k + '"><small>el</small><span class="chip" style="--lc:' + li.c + '">' + esc(li.n) + '</span><small>a las</small><span><b>' + hhmm(b.at) + '</b><span class="vh"> en ' + b.left + ' min</span></span><span class="vh">' + (k === 'sched' ? ' (según el horario)' : k === 'old' ? ' (hora aproximada)' : ' (hora real)') + '</span></li>';
 }
 const tli = (b) => tchip(b).replace('<span class="t ', '<span role="listitem" class="t '); // dentro de una lista
 // ---------- Trayecto con un cambio (p. ej. 14 → 11) ----------
@@ -1203,14 +1290,15 @@ function viaHero(s) {
   if (mode === 'bus' && !bus) mode = 'pie'; if (mode === 'pie' && !pie) mode = 'bus';
   const o = mode === 'bus' ? bus : pie, b2 = o.b2;
   const l1 = lineInfo(s.lines && s.lines[0]), l2 = lineInfo(V.lines[0]);
-  const chip = (li) => '<span class="chip" style="background:' + li.c + '">' + esc(li.n) + '</span>';
+  const chip = (li) => '<span class="chip" style="--lc:' + li.c + '">' + esc(li.n) + '</span>';
   const real = (w) => (w == null ? null : Math.max(1, w - m));
   const at = (b) => '<b class="' + src(b) + '">' + hhmm(b.at) + '</b><i class="' + src(b) + '" aria-hidden="true"></i>';
   // Dónde bajarse del segundo bus (ronda 3, P2: Rosa tuvo que buscar «CHUAC, glorieta» en la lista del 17).
   // Es la misma bajada que en un viaje directo desde esa parada; la llegada sale de ahí para que cuadre.
   const g2 = LIB ? (directFrom(V.id) || {})[Number(b2.linea)] : null;
   const arrive = b2.at + (g2 ? g2.bus + g2.pie : (V.bus2 || 0) + (V.fin || 0)) * 60000;
-  let h = '<section class="hero via"><div class="htop"><h2 class="lbl" tabindex="-1">Llegas a las ' + hhmm(arrive) + '</h2>' + badge(b2) + '</div>' +
+  viaHero.prox = { html: '<h2 class="lbl" tabindex="-1">Llegas a las<span class="vh"> ' + hhmm(arrive) + '</span></h2><p class="pasa llega"><b class="big" aria-hidden="true">' + hhmm(arrive) + '</b>' + badge(b2) + '</p>', min: (mode === 'bus' ? o.b1 : b2).left };
+  let h = '<section class="hero via">' +
     '<div class="vq" id="vq">¿Cómo quieres ir?</div><div class="vseg" role="group" aria-labelledby="vq">' +
     '<button data-via="bus" aria-pressed="' + (mode === 'bus') + '"' + (bus ? '' : ' class="off"') + ' aria-label="En el ' + esc(l1.n) + ' y luego el ' + esc(l2.n) + (bus ? '' : ', no llega') + '">' + chip(l1) + '<span class="ar" aria-hidden="true">›</span>' + chip(l2) + '</button>' +
     '<button data-via="pie" aria-pressed="' + (mode === 'pie') + '" aria-label="Andando y luego el ' + esc(l2.n) + '"><span class="wk">' + ICON_WALK + (w2 != null ? real(w2) + ' min' : '') + '</span><span class="ar" aria-hidden="true">›</span>' + chip(l2) + '</button></div>';
@@ -1234,11 +1322,11 @@ function viaHero(s) {
   } else {
     h += (w2 != null ? '<div class="vlink" style="padding-top:0">' + ICON.walk + '<span>' + real(w2) + ' min a pie hasta ' + esc(shortName(V.id)) + '</span></div>' : '');
   }
-  h += '<div class="vleg">' + chip(lineInfo(b2.linea)) + at(b2) + '<span class="n">' + esc(shortName(V.id)) + '</span></div></div>' + (g2 ? rideRow(b2, true) : '');
+  h += '<div class="vleg">' + chip(lineInfo(b2.linea)) + at(b2) + '<span class="n">' + esc(shortName(V.id)) + '</span></div></div>' + (g2 ? rideRow(b2) : '');
   const next = b2s.find((x) => x.at > b2.at);
   if (next) h += '<div class="vfoot">Si lo pierdes, el siguiente ' + esc(l2.n) + ' pasa a las <b>' + hhmm(next.at) + '</b></div>';
   heroBus = null;
-  return h + '<button class="hzlink" data-hz="1">¿Otro día u hora?</button></section>';
+  return h + '</section>';
 }
 // Lista agrupada por parada: el «sal en» depende de la parada (lo que tardas andando), así que va una vez por parada
 // y dentro cada línea con sus próximas horas. Paradas en orden de su primer bus (la del grande, primero).
@@ -1270,7 +1358,7 @@ function mejorVivo(first, list) {
     .filter((b) => b.linea === first.linea || (t1 != null && llega(b) != null && llega(b) - t1 <= 5 * 60000))
     .sort((a, b) => a.at - b.at)[0] || null;
 }
-// «Elegimos el 20: llegas antes (13:56). El 12 llegaría a las 14:20.» (ronda 2, n.º 10: Carmen no sabía por qué el 20 y no su 1).
+// «Elegimos el 20: con el 12 llegas a las 14:20.» (ronda 2, n.º 10: Carmen no sabía por qué el 20 y no su 1).
 // Solo si otra línea que alcanzas te dejaría más tarde; con el dato de bajada de las dos.
 function porQue(list, first) {
   if (!first || !LIB) return '';
@@ -1283,7 +1371,7 @@ function porQue(list, first) {
   }
   if (!alt || ta - t1 < 60000) return '';
   const n1 = lineInfo(first.linea).n, n2 = lineInfo(alt.linea).n;
-  return '<p class="porque">Elegimos el ' + esc(n1) + ': llegas antes (' + hhmm(t1) + '). El ' + esc(n2) + ' llegaría a las ' + hhmm(ta) + '.</p>';
+  return 'Elegimos el ' + n1 + ': con el ' + n2 + ' llegas a las ' + hhmm(ta) + '.';
 }
 // La parada fijada de este trayecto y sentido: la primera de Mis paradas que sea una de sus paradas.
 // Yomer (1 dic): «fijar» y «Mi parada» eran dos cosas para lo mismo. Ahora solo hay guardar: la parada guardada
@@ -1294,10 +1382,10 @@ function pinDe(stops) {
 }
 // Guardar o quitar una parada desde los resultados (tarjeta grande o cabecera de parada), con su línea.
 const guardada = (id) => Array.isArray(store.paradas) && store.paradas.some((x) => String(x.id) === String(id));
-// Sin guardar: botón con su texto (que se vea que se puede guardar). Guardada: solo la estrella llena, junto al título
+// Sin guardar: botón con su texto, al lado de la parada (abajo del todo se perdía; Yomer, 27 dic). Guardada: solo la estrella llena, junto al título
 // de la tarjeta; ahí ya no hay nada que explicar y el bloque entero le quitaba sitio al bus.
 function guardarBtn(id, linea) {
-  return '<button class="savb" data-save="' + esc(id) + '"' + (linea != null ? ' data-sl="' + esc(linea) + '"' : '') + ' aria-pressed="false">' + ICON.star + '<b>Guardar esta parada</b></button>';
+  return '<button class="savb" data-save="' + esc(id) + '"' + (linea != null ? ' data-sl="' + esc(linea) + '"' : '') + ' aria-pressed="false">' + ICON.star + '<b>Guardar<span class="vh"> esta parada</span></b></button>';
 }
 function estrellaBtn(id) {
   return '<button class="savs" data-save="' + esc(id) + '" aria-pressed="true" aria-label="Quitar de Mis paradas ' + esc(stopName(id)) + '">' + ICON.star + '</button>';
@@ -1355,28 +1443,28 @@ function renderList(stops) {
   // Ronda 3 (P1): si el elegido es solo del horario y un bus en vivo igual de bueno pasa poco después, va ese.
   const first = (first0 && first0.prog && !first0.miss && mejorVivo(first0, (atPin[0] ? atPin : favs).filter((b) => !b.miss))) || first0;
   heroBus = first || null;
-  // Si aun así es del horario y hay buses en vivo de esa línea, se dice: «Según horario, sin confirmar».
+  // Si aun así es del horario y hay buses en vivo de esa línea, se dice.
   const sigVivo = first && first.prog ? all.find((b) => !b.prog && !b.miss && b.linea === first.linea && b.stop === first.stop && b.at > first.at) : null;
   const fromPin = !!atPin[0];
-  // Después del grande, las siguientes de la misma línea en la misma parada.
-  const then = first ? all.filter((b) => b !== first && !b.miss && b.at >= first.at && b.linea === first.linea && b.stop === first.stop).slice(0, 3) : [];
+  // Después del grande, los siguientes en la misma parada.
+  // Yomer (27 dic): «Luego debería tener más opciones». Las de cualquier línea que te lleve, en la misma parada.
+  const van = first && LIB ? directFrom(first.stop) : null;
+  const then = first ? all.filter((b) => b !== first && !b.miss && b.at >= first.at && b.stop === first.stop && (b.linea === first.linea || (b.fav && van && van[Number(b.linea)]))).slice(0, 6) : [];
   // El que está a punto de pasar y no te da tiempo: se ve como referencia (por si ya estás en la parada o lo ves llegar).
   const gone = first && !first.miss ? all.filter((b) => b.miss && b.linea === first.linea && b.stop === first.stop && b.at < first.at).pop() : null;
   const hereOn = all.some((b) => b.walk != null);
-  let hero = viaS ? viaHero(viaS) : '';
+  let hero = viaS ? viaHero(viaS) : '', sobre = hero ? viaHero.prox.html : '', minProx = hero ? viaHero.prox.min : null;
   if (first && !hero) {
-    const li = lineInfo(first.linea);
-    const sv = guardada(first.stop), g1 = LIB ? (directFrom(first.stop) || {})[Number(first.linea)] : null;
-    hero = '<section class="hero"><div class="htop">' + (sv ? estrellaBtn(first.stop) : '') + '<h2 class="lbl" tabindex="-1">' + (fromPin ? 'Próximo en tu parada guardada' : hereOn && !first.miss ? 'Próximo al que llegas' : 'Próximo bus') + '</h2>' + badge(first) + '</div>' +
-      '<div class="hm"><div class="chip" style="background:' + li.c + '">' + esc(li.n) + '</div>' +
-      '<div class="when"><small>Pasa a las</small><b class="big">' + hhmm(first.at) + '</b></div>' +
-      (first.left <= 1 && !first.prog ? '<span class="in now">Llegando</span>' : '<span class="in">en ' + first.left + ' min</span>') + '</div>' +
-      leaveBox(first) + stopBtn(first.stop, g1 && g1.hacia) + rideRow(first) + (atPin[0] ? '' : porQue(favs.filter((b) => !b.miss), first)) +
+    const sv = guardada(first.stop);
+    minProx = first.left;
+    sobre = prox(first, fromPin ? 'Próximo en tu parada guardada' : hereOn && !first.miss ? 'Próximo al que llegas' : 'Próximo bus');
+    hero = '<section class="hero">' + leaveBox(first) + '<div class="fila">' + stopBtn(first.stop) + (sv ? estrellaBtn(first.stop) : guardarBtn(first.stop, first.linea)) + '</div>' + rideRow(first, atPin[0] ? '' : porQue(favs.filter((b) => !b.miss), first)) +
       (gone ? '<div class="then"><span>' + (gone.left <= 3 ? 'Está llegando, no te da tiempo:' : 'Antes pasa uno, no te da tiempo:') + '</span>' + tchip(gone) + '</div>' : '') +
-      (then.length ? '<div class="then"><span>Luego</span>' + then.map(tchip).join('') + '</div>' : '') +
-      (sigVivo ? '<div class="vnote">Según horario, sin confirmar. El siguiente en vivo: ' + hhmm(sigVivo.at) + '</div>' : '') + (sv ? '' : guardarBtn(first.stop, first.linea)) +
-      '<button class="hzlink" data-hz="1">¿Otro día u hora?</button></section>';
+      (sigVivo ? '<div class="vnote">Esta hora es la del horario y puede variar. El siguiente con hora real: ' + hhmm(sigVivo.at) + '</div>' : '') +
+      (then.length ? '<h3 class="lgh" id="lg-t">Si pierdes este</h3><ul class="luego" role="list" tabindex="0" aria-labelledby="lg-t">' + then.map(luegoLi).join('') + '</ul>' : '') + '</section>';
   }
+  if (!sobre) sobre = '<h2 class="lbl solo" tabindex="-1">' + (pending ? 'Mirando…' : errs.length === stops.length ? 'Sin datos ahora mismo' : 'Sin buses próximos') + '</h2>';
+  proxPinta(sobre, minProx);
   const shown = new Set(gone ? [gone] : []);
   const groups = stops.map((s) => {
     const bs = all.filter((b) => b.stop === s.id && !b.miss && b.fav); // las líneas apagadas en «Editar paradas» no salen
@@ -1393,13 +1481,13 @@ function renderList(stops) {
   const card = (g) => {
     const d = data[g.s.id];
     let body;
-    if (!d) body = '<div class="none">Consultando…</div>';
+    if (!d) body = '<div class="none">Mirando…</div>';
     else if (d.err && !(d.lineas || []).length) body = '<div class="none err">Sin datos de iTranvías ahora mismo.</div>';
     else if (!g.lines.length) body = '<div class="none">' + (g.missed ? 'Nada a tiempo' : 'Sin buses próximos') + '</div>';
     else body = g.lines.map((x) => {
       const li = lineInfo(x.l);
       // Cada línea, una lista con su nombre (ronda 3, P10: el lector leía todas las horas seguidas).
-      return '<div class="ln' + (x.fav ? '' : ' other') + '"><div class="chip" style="background:' + li.c + '" aria-hidden="true">' + esc(li.n) + '</div><div class="ts" role="list" aria-label="Línea ' + esc(li.n) + '">' + x.list.map(tli).join('') + '</div></div>';
+      return '<div class="ln' + (x.fav ? '' : ' other') + '"><div class="chip" style="--lc:' + li.c + '" aria-hidden="true">' + esc(li.n) + '</div><div class="ts" role="list" aria-label="Línea ' + esc(li.n) + '">' + x.list.map(tli).join('') + '</div></div>';
     }).join('');
     const on = g.s.id === pinned;
     return '<section class="stop' + (on ? ' pinned' : '') + '"><h3><button class="stopb" data-map="' + g.s.id + '" aria-haspopup="dialog" aria-label="Ver ' + esc(stopName(g.s.id)) + ' en el mapa">' + ICON.pin + '<span class="nm">' + esc(shortName(g.s.id)) + '</span>' + ICON_CHEVR + '</button>' + goShort(g.lead && g.lead.fav ? g.lead : null) +
@@ -1418,12 +1506,13 @@ function renderList(stops) {
     (cfg.temp && cfg.andar && tab === 'ida' ? '<p class="note">Andando tardarías ' + cfg.andar + ' min.</p>' : '');
   const empty = !all.length && !pending ? '<div class="card"><p class="sub">' + (errs.length === stops.length ? 'No se pudo conectar con iTranvías. Prueba a actualizar.' : 'Sin buses próximos ahora mismo.') + '</p></div>' : '';
   // Se repinta cada 15 s: sin esto, el lector de pantalla perdía el foco (se iba al principio de la página).
-  const fa = document.activeElement, fl = fa && $('list').contains(fa) ? (fa.matches('.hero .lbl') ? '.hero .lbl' : ['data-map', 'data-a', 'data-pay', 'data-share', 'data-baja', 'data-hz', 'data-via', 'data-pb'].filter((k) => fa.hasAttribute(k)).map((k) => '[' + k + '="' + fa.getAttribute(k) + '"]')[0]) : null;
+  const fa = document.activeElement, fl = fa && $('list').contains(fa) ? ['data-map', 'data-a', 'data-pay', 'data-share', 'data-baja', 'data-save', 'data-via', 'data-pb'].filter((k) => fa.hasAttribute(k)).map((k) => '[' + k + '="' + fa.getAttribute(k) + '"]')[0] : null;
   pinta($('list'), hero + (cfg.temp ? SAVE_BTN : '') + a2hsHtml() + note + empty + '<h2 class="gh">' + (stops.length > 1 ? 'Tus paradas' : 'Tu parada') + '</h2>' + groups.map(card).join('') + missHtml +
-    '<p class="legend" role="list" aria-label="Leyenda"><span class="t live" role="listitem">en vivo</span><span class="t old" role="listitem">bus sin señal</span><span class="t sched" role="listitem">horario programado</span></p><button class="paylink" data-pay="1">¿Cómo se paga el bus?</button>' + SHARE_BTN);
+    '<p class="legend" role="list" aria-label="Leyenda"><span class="t live" role="listitem">hora real</span><span class="t old" role="listitem">hora aproximada</span><span class="t sched" role="listitem">según el horario</span></p><button class="paylink" data-pay="1">¿Cómo se paga el bus?</button>' + SHARE_BTN);
   if (fl) { const e = $('list').querySelector(fl); if (e) e.focus({ preventScroll: true }); }
-  if (focoRes && Date.now() - focoRes < 15000) { const h = $('list').querySelector('.hero .lbl'); if (h) { focoRes = 0; h.focus({ preventScroll: true }); } }
+  if (focoRes && Date.now() - focoRes < 15000) { const h = $('prox').querySelector('.lbl'); if (h) { focoRes = 0; h.focus({ preventScroll: true }); } }
   if (ST) stUpdate();
+  asoma();
 }
 
 // «Añadir a pantalla de inicio», una vez, cuando ya tienes un destino guardado (usabilidad, 30 nov: el estudiante
@@ -1612,11 +1701,11 @@ function tick() {
     // El estado de cada bus va en su tarjeta; aquí solo si la app está recibiendo datos.
     // Naranja a partir de 180 s (STALE_SHOW del Worker): con su caché de 60 s y el refresco de 30 s, 60–90 s es lo normal.
     const age = s < 5 ? 'ahora' : 'hace ' + (s < 120 ? s + ' s' : Math.round(s / 60) + ' min');
-    const u = $('upd'), txt = busy ? 'Actualizando…' : liveFail === 1 ? 'Sin tiempo real · reintentando…' : liveFail === 2 ? 'Sin tiempo real · Reintentar' : prog ? 'Sin tiempo real' : age;
+    const u = $('upd'), txt = busy ? 'Actualizando…' : liveFail === 1 ? 'Sin hora real · probando otra vez…' : liveFail === 2 ? 'Sin hora real · Reintentar' : prog ? 'Sin hora real' : age;
     u.className = 'upd' + (prog || err || liveFail || s >= 180 ? ' old' : '');
     u.disabled = liveFail !== 2;
     if (u.textContent !== txt) u.textContent = txt;
-    u.setAttribute('aria-label', liveFail === 2 ? 'Sin datos en tiempo real. Reintentar' : busy ? 'Actualizando' : prog || liveFail ? 'Sin datos en tiempo real' : 'Datos actualizados ' + age);
+    u.setAttribute('aria-label', liveFail === 2 ? 'No llegan las horas reales. Reintentar' : busy ? 'Actualizando' : prog || liveFail ? 'No llegan las horas reales' : 'Datos actualizados ' + age);
   }
 }
 
@@ -1635,7 +1724,7 @@ function openSheet() {
     const lines = [].concat(...t[tab].map((s) => s.lines || [])).map(lineInfo).filter((li) => !seen.has(li.n) && seen.add(li.n));
     const sub = t[tab].map((s) => shortName(s.id)).join(' · ');
     return '<div class="drw' + (on ? ' on' : '') + '"><button class="dsel" data-trip="' + esc(t.id) + '" aria-pressed="' + on + '"><b>' + esc(t.destino.nombre) + '</b>' +
-      '<span class="dl">' + lines.map((li) => '<span class="chip" style="background:' + li.c + '">' + esc(li.n) + '</span>').join('') +
+      '<span class="dl">' + lines.map((li) => '<span class="chip" style="--lc:' + li.c + '">' + esc(li.n) + '</span>').join('') +
       '<small>' + esc((one ? '' : 'desde ' + t.origen.nombre + ' · ') + (sub || 'Sin paradas')) + '</small></span></button>' +
       '<button class="tedit" data-del="' + esc(t.id) + '" aria-label="Eliminar ' + esc(t.destino.nombre) + '">' + TRASH + '</button></div>';
   }).join('');
@@ -1678,7 +1767,7 @@ $('newtrip').onclick = () => { capa('sheet', false); openHome(); };
 $('list').onclick = (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.map) { openStop(Number(b.dataset.map), b); return; }
-  if (b.dataset.baja) { const e = tripEnds(); openStop(Number(b.dataset.baja), b, { libre: true, linea: b.dataset.bl, baja: { to: e.to, dest: e.dest, pie: Number(b.dataset.pie) } }); return; }
+  if (b.dataset.baja) { const e = tripEnds(); openStop(Number(b.dataset.baja), b, { libre: true, linea: b.dataset.bl, baja: { to: e.to, dest: e.dest, pie: Number(b.dataset.pie), bus: Number(b.dataset.bus), hacia: b.dataset.hacia, pq: b.dataset.pq } }); return; }
   if (b.dataset.a === 'wizard') { openHome(); return; }
   if (b.dataset.a === 'savetemp') { openSave('dest', b); return; }
   if (b.dataset.a === 'loc') { locDenied = false; autoTab(); return; }
@@ -1949,11 +2038,15 @@ function stUpdate() {
     chips += '<span>' + ICON.walk + '<b>' + Math.max(1, Math.ceil(m / ANDAR_M_MIN)) + ' min</b> · ' + Math.round(m / 10) * 10 + ' m</span>';
   }
   // Abierta desde una parada suelta (Mis paradas, «Ver en el mapa»): sin el sentido de tu trayecto; su próximo bus (de tu línea, si la guardaste).
-  if (!ST.libre) chips += '<span>' + ICON.arrow + 'Sentido ' + esc(n.to) + '</span>';
   // Desde la tarjeta grande, su mismo bus (antes la hoja enseñaba otro: «pasa a las 13:39» frente a «el de las 14:09»).
   const b = ST.libre ? (ST.linea != null && busesOf(id, [ST.linea])[0]) || busesOf(id, null)[0]
     : (heroBus && Number(heroBus.stop) === Number(id) && !heroBus.miss ? busesAll.find((x) => x.stop === heroBus.stop && x.linea === heroBus.linea && x.at === heroBus.at) || heroBus : null) ||
       busesAll.find((x) => x.stop === id && x.fav && !x.miss) || busesAll.find((x) => x.stop === id && !x.miss);
+  // Lo que pone el bus delante, para no subir al del otro sentido; sin ese dato, «Sentido» y el destino.
+  if (!ST.libre) {
+    const g = b && LIB ? (directFrom(id) || {})[Number(b.linea)] : null;
+    chips += '<span>' + ICON.arrow + (g && g.hacia ? 'El bus pone «' + esc(g.hacia) + '»' : 'Sentido ' + esc(n.to)) + '</span>';
+  }
   // Por dónde va, aproximado desde su hora de llegada en vivo (sin pedir nada más a iTranvías).
   // Solo con dato en vivo: con el horario programado no sabemos si el bus va o no.
   let busPos = null;
@@ -1972,8 +2065,8 @@ function stUpdate() {
   let box = '';
   if (b) {
     const li = lineInfo(b.linea), k = src(b);
-    const when = 'pasa a las ' + hhmm(b.at) + (b.left <= 1 && !b.prog ? ' · llegando' : ' · en ' + b.left + ' min') + (k === 'sched' ? ' · horario programado' : k === 'old' ? ' · bus sin señal' : ' · en vivo');
-    const chip = '<div class="chip" style="background:' + li.c + '">' + esc(li.n) + '</div>';
+    const when = 'pasa a las ' + hhmm(b.at) + (b.left <= 1 && !b.prog ? ' · llegando' : ' · en ' + b.left + ' min') + (k === 'sched' ? ' · según el horario' : k === 'old' ? ' · hora aproximada' : ' · hora real');
+    const chip = '<div class="chip" style="--lc:' + li.c + '">' + esc(li.n) + '</div>';
     let cls = 'nt', big = 'Pasa a las ' + hhmm(b.at), small = when.replace(/^pasa a las \d\d:\d\d · /, '');
     if (cerca || b.walk === 0) { cls = 'ok'; big = 'Ya estás en la parada'; small = when; }
     else if (b.walk != null) { const s = b.left - b.walk; cls = s < 5 ? 'bad' : s < 10 ? 'warn' : 'ok'; big = s <= 0 ? '¡Sal ya!' : 'Sal en ' + s + ' min'; small = when; }
@@ -2004,8 +2097,10 @@ function stUpdate() {
 function stBaja() {
   const id = ST.id, q = posOf(id) || (LIB && LIB.meta.pos[id]), B = ST.baja, d = B.dest || 'tu destino';
   $('st-sub').textContent = 'Parada nº ' + id + ' · aquí bajas';
-  $('stchips').innerHTML = '<span>' + ICON.walk + (B.pie ? '<b>' + B.pie + ' min</b> andando hasta ' + esc(d) : 'Bajas en ' + esc(d)) + '</span>';
-  $('stleave').innerHTML = '';
+  $('stchips').innerHTML = (B.bus ? '<span>' + ICON_BUS.replace(/width="12" height="12"/, 'width="16" height="16"') + '<b>' + B.bus + ' min</b> en bus</span>' : '') +
+    (B.hacia ? '<span>' + ICON.arrow + 'El bus pone «' + esc(B.hacia) + '»</span>' : '') +
+    '<span>' + ICON.walk + (B.pie ? '<b>' + B.pie + ' min</b> andando hasta ' + esc(d) : 'Bajas en ' + esc(d)) + '</span>';
+  $('stleave').innerHTML = B.pq ? '<p class="porque">' + esc(B.pq) + '</p>' : '';
   $('stok').hidden = true; $('stnote').hidden = true; $('stgo').hidden = !(q && B.to);
   if (q && B.to) {
     const a = q[0] + ',' + q[1], z = B.to[0] + ',' + B.to[1];
@@ -2114,7 +2209,7 @@ async function hzRun() {
     // Sin buses: decimos cuál es el último (o el primero) de ese día, que es lo que hace falta saber de noche.
     const ex = window.MiBusPlanner.extremoDelDia(cands.filter((c) => !c.cambio), horas0, HZ.mode === 'llegar' ? 'primero' : 'ultimo'), li = ex && lineInfo(Number(ex.linea));
     box.innerHTML = '<p class="note" style="margin:0">' + esc(tipo) + '</p><p class="note">' + (HZ.mode === 'llegar' ? 'Ningún bus llega antes de esa hora.' : 'No hay ningún bus después de esa hora.') + '</p>' +
-      (ex ? '<div class="hzr"><span class="chip" style="background:' + li.c + '">' + esc(li.n) + '</span><span><b>' + (HZ.mode === 'llegar' ? 'Primer bus ese día: llega a las ' + hmMin(ex.llega) : 'Último bus ese día: ' + hmMin(ex.pasa)) + '</b><small>' + esc('En ' + shortName(ex.parada)) + '</small></span></div>' : '') +
+      (ex ? '<div class="hzr"><span class="chip" style="--lc:' + li.c + '">' + esc(li.n) + '</span><span><b>' + (HZ.mode === 'llegar' ? 'Primer bus ese día: llega a las ' + hmMin(ex.llega) : 'Último bus ese día: ' + hmMin(ex.pasa)) + '</b><small>' + esc('En ' + shortName(ex.parada)) + '</small></span></div>' : '') +
       // De noche, el búho (ronda 3, N5): el planificador mira un solo día y no ve sus horas de después de medianoche.
       (HZ.mode !== 'llegar' && hh >= 21 ? '<p class="note">Las noches de viernes, sábado y vísperas de festivo pasa el búho (línea BUH), más o menos cada hora hasta las 05:40. Búscalo en Líneas.</p>' : '');
     return;
@@ -2122,7 +2217,7 @@ async function hzRun() {
   box.innerHTML = '<p class="note" style="margin:0">' + esc(tipo) + '</p>' + ops.map((o) => {
     const li = lineInfo(Number(o.linea)), c = cands.find((x) => x.parada === o.parada && x.linea === o.linea && !x.cambio === !o.cambio);
     const l2 = o.cambio && lineInfo(Number(o.cambio.linea));
-    const chips = '<span class="chip" style="background:' + li.c + '">' + esc(li.n) + '</span>' + (l2 ? '<span class="chip" style="background:' + l2.c + '">' + esc(l2.n) + '</span>' : '');
+    const chips = '<span class="chip" style="--lc:' + li.c + '">' + esc(li.n) + '</span>' + (l2 ? '<span class="chip" style="--lc:' + l2.c + '">' + esc(l2.n) + '</span>' : '');
     const det = (o.sal != null ? 'El ' + li.n + ' de las ' + hmMin(o.pasa) + ' en ' : 'En ') + shortName(o.parada) +
       (l2 ? ' · cambias al ' + l2.n + ' de las ' + hmMin(o.cambio.pasa) + ' en ' + shortName(o.cambio.parada) : ' · bajas en ' + c.baja);
     return '<div class="hzr' + (l2 ? ' dos' : '') + '"><span class="hzc">' + chips + '</span><span><b>' + (o.sal != null ? 'Sal a las ' + hmMin(o.sal) : 'Pasa a las ' + hmMin(o.pasa)) + ' · llegas ' + hmMin(o.llega) + '</b><small>' + esc(det) + '</small>' + (o.pasa >= 1440 ? '<small>De madrugada, ya el día siguiente</small>' : '') + '</span></div>';
@@ -2269,7 +2364,7 @@ function pbRender() {
   $('pbgo').hidden = !q; if (q) $('pbgo').href = mapsLink(q);
   $('pbmap').hidden = !q;
   let h;
-  if (!d) h = '<div class="none">Consultando…</div>';
+  if (!d) h = '<div class="none">Mirando…</div>';
   else if (d.err && !(d.lineas || []).length) h = '<div class="none err">Sin datos de iTranvías ahora mismo. Lo volvemos a intentar en 30 s.</div>';
   else if (!ls.length) h = '<div class="none">Sin buses próximos ahora mismo.</div>';
   else {
@@ -2280,11 +2375,11 @@ function pbRender() {
   h = '';
   if (mine != null) {
     const li = lineInfo(mine);
-    h += '<div class="pbmine"><div class="pbmr"><span class="lab">Tu línea</span><button class="chip" data-mia="' + mine + '" style="background:' + li.c + '" aria-pressed="true" aria-label="Línea ' + esc(li.n) + ', tu línea">' + esc(li.n) + '</button></div><div class="pbmt" role="list" aria-label="Línea ' + esc(li.n) + '">' + horas(mine, 3) + '</div></div>';
+    h += '<div class="pbmine"><div class="pbmr"><span class="lab">Tu línea</span><button class="chip" data-mia="' + mine + '" style="--lc:' + li.c + '" aria-pressed="true" aria-label="Línea ' + esc(li.n) + ', tu línea">' + esc(li.n) + '</button></div><div class="pbmt" role="list" aria-label="Línea ' + esc(li.n) + '">' + horas(mine, 3) + '</div></div>';
   } else if (PB.linea == null && ls.length > 1) h += '<p class="note pbhint">¿Cuál es tu línea? Toca su número y la guardamos con la parada.</p>';
   if (otras.length) h += (mine != null ? '<div class="lab pbol">Otras líneas en esta parada</div>' : '') + '<div class="pbl">' + otras.map((l) => {
     const li = lineInfo(l);
-    return '<div class="ln"><button class="chip" data-mia="' + l + '" style="background:' + li.c + '" aria-pressed="false" aria-label="Línea ' + esc(li.n) + ', marcar como tu línea">' + esc(li.n) + '</button><div class="ts" role="list" aria-label="Línea ' + esc(li.n) + '">' + horas(l, mine != null ? 1 : 2) + '</div></div>';
+    return '<div class="ln"><button class="chip" data-mia="' + l + '" style="--lc:' + li.c + '" aria-pressed="false" aria-label="Línea ' + esc(li.n) + ', marcar como tu línea">' + esc(li.n) + '</button><div class="ts" role="list" aria-label="Línea ' + esc(li.n) + '">' + horas(l, mine != null ? 1 : 2) + '</div></div>';
   }).join('') + '</div>';
   }
   pinta($('pbbody'), h);
@@ -2521,7 +2616,7 @@ function openLine(id, from) {
   const pn = o && o.pos && o.nombre && !o.aqui && o.nombre !== 'Aquí' ? o.nombre : null;
   LN = { id: String(id), rec, sel, p, pn, from: from || null };
   const li = lineInfo(Number(id));
-  $('ln-c').textContent = li.n; $('ln-c').style.background = li.c;
+  $('ln-c').textContent = li.n; $('ln-c').style.setProperty('--lc', li.c);
   $('ln-t').textContent = 'Línea ' + li.n;
   // «BUH» no dice nada a quien no es de aquí (ronda 2). Días y horas del GTFS (ronda 3): solo tipos de día sábado,
   // domingo o festivo, de 00:05 a 05:40 (test/i18n.test.js comprueba que el GTFS sigue diciendo eso).
@@ -2639,7 +2734,7 @@ async function runPlan() {
     $('pr').innerHTML = (p.tipo ? '<div class="sub">' + esc(p.tipo) + '</div>' : '') + opts.map((o) => {
       const li = lineInfo(o.lineId);
       // Lo grande es cuándo salir; debajo, cuándo pasa el bus y dónde; a la derecha, la llegada puerta a puerta.
-      return '<div class="row pr" aria-label="' + esc('Sal a las ' + o.leave + ', el ' + li.n + ' pasa a las ' + o.bus + ' por ' + o.stop + ', llegada a las ' + o.arrive) + '"><div class="chip" style="background:' + li.c + '">' + esc(li.n) + '</div><div class="mid"><div class="min"><span class="k">Sal</span>' + esc(o.leave) + (o.main ? '<span class="fav">★</span>' : '') + '</div>' +
+      return '<div class="row pr" aria-label="' + esc('Sal a las ' + o.leave + ', el ' + li.n + ' pasa a las ' + o.bus + ' por ' + o.stop + ', llegada a las ' + o.arrive) + '"><div class="chip" style="--lc:' + li.c + '">' + esc(li.n) + '</div><div class="mid"><div class="min"><span class="k">Sal</span>' + esc(o.leave) + (o.main ? '<span class="fav">★</span>' : '') + '</div>' +
         '<div class="stp">Pasa ' + esc(o.bus) + ' · ' + esc(o.stop) + '</div></div><div class="at"><b>' + esc(o.arrive) + '</b><span>llegada</span></div></div>';
     }).join('');
   } catch (e) { $('pr').innerHTML = '<div class="err">No se pudo consultar el horario. Prueba otra vez.</div>'; }
@@ -2675,7 +2770,7 @@ const lineColor = (l) => { const m = W && W.lib && W.lib.meta.lines[l]; return m
 // «Parada nº 119» ya dice que es una parada: sin «Parada · Parada 119».
 const tipoTxt = (r) => (r.tipo === 'parada' ? r.detalle || '' : (TIPO[r.tipo] || '') + (r.detalle ? ' · ' + r.detalle : ''));
 const TIPO = { popular: 'Sitio', sitio: 'Sitio', direccion: 'Dirección', calle: 'Calle', parada: 'Parada' };
-const chipsOf = (ids) => '<span class="lc">' + ids.map((l) => { const m = W && W.lib && W.lib.meta.lines[l]; const li = m ? { n: m.n, c: /^#[0-9a-f]{3,8}$/i.test(m.c || '') ? m.c : lineInfo(Number(l)).c } : lineInfo(Number(l)); return '<span class="chip" style="background:' + li.c + '">' + esc(li.n) + '</span>'; }).join('') + '</span>';
+const chipsOf = (ids) => '<span class="lc">' + ids.map((l) => { const m = W && W.lib && W.lib.meta.lines[l]; const li = m ? { n: m.n, c: /^#[0-9a-f]{3,8}$/i.test(m.c || '') ? m.c : lineInfo(Number(l)).c } : lineInfo(Number(l)); return '<span class="chip" style="--lc:' + li.c + '">' + esc(li.n) + '</span>'; }).join('') + '</span>';
 
 function openWizard(o) {
   W = { step: 1, mode: 'loc', origen: null, destino: null, q: '', res: [], locating: false, err: '', opts: null, ida: null, vta: null, nombre: '', trip: o.trip || null, lib: null };
@@ -2990,7 +3085,7 @@ function wRender() {
       if (nOpts(D)) h += '<div class="wmapw" id="wmapw"></div>';
       if (D.list.length) h += (hasVia ? '<div class="lab">Directo</div>' : '') + '<div class="optl">' + D.list.map((x) => (hasVia ? dcard : card)(tab, x)).join('') + '</div>';
       if (hasVia) h += '<div class="lab">Con un cambio</div><div class="optl">' + D.via.list.map((x) => vcard(tab, x)).join('') + '</div>' +
-        '<p class="note">El tiempo de las opciones con cambio cuenta lo que esperas de media al segundo bus. La espera real te la decimos en vivo.</p>';
+        '<p class="note">El tiempo de las opciones con cambio cuenta lo que esperas de media al segundo bus. Cuando vayas, te decimos la de verdad.</p>';
       if (!nOpts(D)) h += '<p class="note">No hay bus de vuelta; la vuelta quedará vacía.</p>';
       h += '</div>';
       h += '<div class="wcard"><div class="wnm" style="border:0;padding:0"><label for="worig">Sales desde</label><input id="worig" maxlength="40" value="' + esc(W.origen.nombre || 'Casa') + '"></div>' +
@@ -3213,7 +3308,7 @@ function mpHtml() {
     const x = o.x, t = i < MP_VIVAS ? mpTimes(x) : null;
     const sub = t || (i < MP_VIVAS ? 'Parada nº ' + x.id + ' · consultando…' : 'Parada nº ' + x.id + ' · toca para ver');
     const li = x.linea != null ? lineInfo(Number(x.linea)) : null;
-    return '<button class="hrow" data-pb="' + esc(x.id) + '"' + (x.linea != null ? ' data-pbl="' + esc(x.linea) + '"' : '') + '><span class="hi"' + (li ? ' style="background:' + li.c + ';color:#fff"' : '') + '>' + (li ? '<b class="mpn">' + esc(li.n) + '</b>' : bus) + '</span><span class="ht"><b>' + esc(x.nombre) + '</b><small' + (t ? ' class="mpt"' : '') + '>' + esc(sub) + '</small></span>' + ICON.chev + '</button>';
+    return '<button class="hrow" data-pb="' + esc(x.id) + '"' + (x.linea != null ? ' data-pbl="' + esc(x.linea) + '"' : '') + '><span class="hi' + (li ? ' aro' : '') + '"' + (li ? ' style="--lc:' + li.c + '"' : '') + '>' + (li ? '<b class="mpn">' + esc(li.n) + '</b>' : bus) + '</span><span class="ht"><b>' + esc(x.nombre) + '</b><small' + (t ? ' class="mpt"' : '') + '>' + esc(sub) + '</small></span>' + ICON.chev + '</button>';
   }).join('') + '</div>';
 }
 // Consulta las primeras paradas y repinta; se llama al abrir «¿A dónde vas?» y cada 30 s mientras está abierta.
@@ -3296,6 +3391,9 @@ function hBody() {
   if (H.busy) { pinta(box, '<div class="here">' + ICON_PIN + '<span><b>Buscando cómo llegar a ' + esc(H.busy) + '…</b><small>Paradas y buses desde ' + esc(o && o.nombre !== 'Aquí' ? o.nombre : 'donde estás') + '</small></span></div>'); return; }
   // Un solo buscador (Yomer, 1 dic): sin «Mi parada» aparte. Si no tienes paradas guardadas, «Paradas cerca de ti».
   $('hmipar').hidden = H.parada || H.pick || H.casa || !!store.paradas.length || !!H.q.trim();
+  // El viaje que tienes abierto, otro día u hora: estaba en la pantalla del bus y allí distraía (Yomer, 27 dic).
+  $('hhz').hidden = H.parada || H.pick || H.casa || !!H.q.trim() || !(cfg.temp || store.trips.length) || !(cfg[tab] || []).length;
+  $('hhz').lastElementChild.textContent = 'A ' + names(cfg).to + ', otro día u hora';
   if (H.parada) { pinta(box, hParadaHtml()); return; }
   let h = '';
   if (H.msg) h += '<div class="wcard"><b id="hmsg" tabindex="-1">' + esc(H.msg.t) + '</b>' + (H.msg.s ? '<p class="note">' + esc(H.msg.s) + '</p>' : '') + (H.msg.anyway ? '<button class="bigbtn" data-h="anyway">Ver los buses igualmente</button>' : '') + '</div>';
@@ -3306,7 +3404,7 @@ function hBody() {
     if (paga) h += '<div class="lst"><button class="hrow" data-pay="1"><span class="hi">€</span><span class="ht"><b>Cómo pagar el bus</b><small>1,30 € en efectivo · 0,45 € con Millennium</small></span>' + ICON.chev + '</button></div>';
     h += ls.map((l) => {
       const li = lineInfo(Number(l.id)), ex = LIB.P.extremos(l.id);
-      return '<div class="wcard lcard"><div class="lhead"><span class="chip" style="background:' + li.c + '">' + esc(l.n) + '</span><span><b>Línea ' + esc(l.n) + '</b>' + (ex ? '<small>' + esc(ex[0]) + ' ⇄ ' + esc(ex[1]) + '</small>' : '') + '</span></div>' +
+      return '<div class="wcard lcard"><div class="lhead"><span class="chip" style="--lc:' + li.c + '">' + esc(l.n) + '</span><span><b>Línea ' + esc(l.n) + '</b>' + (ex ? '<small>' + esc(ex[0]) + ' ⇄ ' + esc(ex[1]) + '</small>' : '') + '</span></div>' +
         '<button class="bigbtn" data-ln="' + esc(l.id) + '">Ver paradas del ' + esc(l.n) + '</button>' +
         '<p class="note">Elige tu parada y te decimos cuándo pasa. O dinos a dónde vas y te decimos si el ' + esc(l.n) + ' te lleva.</p></div>';
     }).join('');
@@ -3511,7 +3609,7 @@ function closeSave() {
   capa('svsheet', false); const f = SV && SV.from; SV = null;
   if (f && document.contains(f)) { f.focus(); return; }
   // El botón que la abrió ya no está (se repintó al guardar): al título de lo que se ve (ronda 3, P10).
-  const t = !$('home').hidden ? $('hq-t') : $('list').querySelector('.hero .lbl') || $('list').querySelector('h2');
+  const t = !$('home').hidden ? $('hq-t') : $('prox').querySelector('.lbl') || $('list').querySelector('h2');
   if (t) t.focus({ preventScroll: true });
 }
 $('svname').oninput = svCheck;
