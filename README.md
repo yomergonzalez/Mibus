@@ -87,6 +87,8 @@ El Worker expone un servidor [MCP](https://modelcontextprotocol.io) en `POST /mc
 | `planificar_viaje` | Qué bus coger para llegar a una hora (`ida`) o al salir a una hora (`vuelta`) |
 | `buses_a_una_hora` | Buses programados en tus paradas alrededor de una hora |
 
+**Tarjeta en el chat.** `UI_HTML` en `cloudflare/worker.js`, la misma para los dos MCP. Usa la letra y los colores de la web (la letra se pide a corunauta.es) y nunca los colores que manda el chat: llegan como `light-dark()` y de noche no se leían. Si no hay buses a la vista, dice cuándo pasa el siguiente según el horario.
+
 **Autenticación.** Sin secrets, `/mcp` queda abierto (los datos de iTranvías son públicos), y sirve para conectarlo como conector personalizado en Claude u otro cliente. Para Alexa+ define los secrets `MCP_CLIENT_ID` y `MCP_CLIENT_SECRET` (Cloudflare → Workers → mibus → Settings → Variables and Secrets): entonces `/mcp` exige un token OAuth 2.1 `client_credentials` (scope `mcp:service`, 1 h) que emite `POST /oauth/token`. Metadatos en `/.well-known/oauth-protected-resource` y `/.well-known/oauth-authorization-server`.
 
 **Diagnóstico.** `/debug/upstream?id=40` muestra la respuesta cruda de iTranvías al Worker. Es privado: define el secret `DEBUG_KEY` y llama con `curl -H 'x-debug-key: <DEBUG_KEY>' https://mibus.ygmessiah.workers.dev/debug/upstream?id=40`. Sin el secret, o con otra clave, devuelve 404.
