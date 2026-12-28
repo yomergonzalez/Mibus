@@ -126,7 +126,7 @@ main,.hero{grid-template-columns:minmax(0,1fr)}
 .vlink{margin-left:16px;border:0;padding-left:25px;background:var(--puntos)}
 .porque{margin:0;font-size:15px}.then>span{font-size:16px;font-weight:400;color:var(--ink)}.then .cual{display:inline-flex;align-items:center;gap:8px}.then .t.gone{opacity:1}
 /* En los móviles más estrechos, solo la estrella (el texto sigue para el lector de pantalla): así los nombres no se parten. */
-@media (max-width:340px){.hero .fila .savb{font-size:0;gap:0;min-width:44px;margin-right:-10px}.hero .sb>span:first-child{min-width:0;font-size:13px}.hero .stpb,.hero .ride{gap:8px}}
+@media (max-width:340px){.stopb .sc{display:none}.hero .fila .savb{font-size:0;gap:0;min-width:44px;margin-right:-10px}.hero .sb>span:first-child{min-width:0;font-size:13px}.hero .stpb,.hero .ride{gap:8px}}
 /* «Si pierdes este» ya no es el viaje: lo separa una línea de lado a lado, y otra entre cada bus (Yomer, 28 dic: «más división a las otras horas»). */
 .hero>.lgh{margin:4px -22px calc(-2px - var(--aire,0px)/2);padding:10px 22px 0!important;font-size:16px;font-weight:400;color:var(--mute)}.hero>.luego{border:0;padding-top:0!important}
 .luego{position:relative;list-style:none;display:flex;gap:0;margin:0 -22px;padding:2px 22px 8px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:22px;scrollbar-width:none}.luego::-webkit-scrollbar{display:none}
