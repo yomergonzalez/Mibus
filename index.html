@@ -515,7 +515,7 @@ header{background:#0f2a44}.pane{background:var(--card);-webkit-backdrop-filter:n
 <section class="prox" id="prox"></section>
 </div>
 <div class="acc">
-  <button class="godest" id="godest"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><use href="#i-busca"/></svg><span>¿A dónde vas?</span></button>
+  <button class="godest" id="godest"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-casa"/></svg><span>Inicio</span></button>
   <button class="vozb" data-voz="1" aria-haspopup="dialog"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-voz"/></svg><span><b>¿Qué bus viene?</b></span></button>
 </div>
 <!-- Repiten lo que ya está en la página, para no perderlo al deslizar: el lector de pantalla no los necesita. -->
@@ -587,6 +587,7 @@ header{background:#0f2a44}.pane{background:var(--card);-webkit-backdrop-filter:n
     <a class="bigbtn" id="stgo" target="_blank" rel="noopener"></a>
     <button class="bigbtn sec" id="stok" hidden>Listo</button>
     <p class="note" id="stnote">Se abre en tu app de mapas</p>
+    <div class="pie"><button class="godest" data-inicio><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-casa"/></svg><span>Inicio</span></button></div>
   </div>
 </div>
 <div class="sheet" id="hzsheet" hidden>
@@ -613,6 +614,7 @@ header{background:#0f2a44}.pane{background:var(--card);-webkit-backdrop-filter:n
     <p class="lnfar" id="lnfar" hidden></p>
     <p class="note lnbuh" id="lnbuh" hidden>Solo de madrugada los sábados, domingos y festivos (las noches de viernes, sábado y vísperas de festivo), más o menos cada hora entre las 00:05 y las 05:40.</p>
     <div class="lst lnst" id="lnlist"></div>
+    <div class="pie"><button class="godest" data-inicio><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-casa"/></svg><span>Inicio</span></button></div>
   </div>
 </div>
 <div class="sheet" id="paysheet" hidden>
@@ -640,8 +642,9 @@ header{background:#0f2a44}.pane{background:var(--card);-webkit-backdrop-filter:n
       <button class="sx" id="pbshare" aria-label="Compartir parada"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-comparte"/></svg></button>
       <button class="sx" id="pbx" aria-label="Cerrar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div id="pbbody"></div><p id="pbvivo" class="vh" aria-live="polite"></p>
-    <div class="pbact"><button class="pbgo" id="pbmap">Ver en el mapa</button><a class="pbgo" id="pbgo" target="_blank" rel="noopener">Cómo llegar</a><button class="pbgo" id="pbvoz" aria-haspopup="dialog">Escuchar y avisarme</button></div>
+    <div class="pbact"><button class="pbgo" id="pbmap">Ver en el mapa</button><a class="pbgo" id="pbgo" target="_blank" rel="noopener">Cómo llegar</a></div>
     <p class="legend" role="list" aria-label="Leyenda"><span class="t live" role="listitem">hora real</span><span class="t old" role="listitem">hora aproximada</span><span class="t sched" role="listitem">según el horario</span></p>
+    <div class="pie"><button class="godest" data-inicio><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-casa"/></svg><span>Inicio</span></button><button class="vozb" id="pbvoz" aria-haspopup="dialog"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-voz"/></svg><span><b>Escuchar y avisarme</b></span></button></div>
   </div>
 </div>
 <div class="wiz" id="wiz" hidden role="dialog" aria-modal="true" aria-labelledby="wt">
@@ -822,12 +825,91 @@ const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toL
 // Abre o cierra una hoja y deja inerte todo lo que no sea la de encima: con el lector de pantalla se podía deslizar
 // el dedo a lo de detrás (aria-modal solo no basta en TalkBack). Va en la misma llamada, no en un observador:
 // al cerrar, el foco vuelve enseguida al botón que la abrió y un elemento inerte no lo admite.
+function capaArriba() {
+  const z = (e) => Number(getComputedStyle(e).zIndex) || 0;
+  let top = null;
+  for (const e of document.querySelectorAll('.sheet, .wiz')) if (!e.hidden && (!top || z(e) >= z(top))) top = e;
+  return top;
+}
 function capa(id, ver) {
   $(id).hidden = !ver;
-  const capas = [...document.querySelectorAll('.sheet, .wiz')], z = (e) => Number(getComputedStyle(e).zIndex) || 0;
-  let top = null;
-  for (const e of capas) if (!e.hidden && (!top || z(e) >= z(top))) top = e;
+  const top = capaArriba();
+  histSigue();
   for (const e of document.querySelectorAll('body > .mar, body > .acc, body > .asoma, body > .hoja, #list, body > .tools, body > .about, body > footer, .sheet, .wiz')) e.inert = !!top && e !== top;
+}
+// Volver atrás (el gesto del iPhone, el botón de Android) cierra lo de encima en vez de salir de Corunauta (Yomer, 28 dic:
+// «salir de la parada no es tan simple»). El historial lleva una entrada por cada cosa abierta, y al cerrarla con ✕ se quita.
+// En setTimeout: pasar de un panel a otro cierra y abre seguido, y así la entrada se queda.
+try { history.scrollRestoration = 'manual'; } catch (e) {} // si no, al quitar la entrada la página saltaba a donde estaba antes
+const histAhora = () => (history.state && history.state.capas) || 0;
+let histN = histAhora(), histYendo = 0, histT = 0;
+function capasN() {
+  let n = document.querySelectorAll('.sheet:not([hidden])').length;
+  if (!$('pbsheet').hidden && PB && PB.back) n++; // la línea de la que viene
+  if (!$('wiz').hidden) n += !W || (W.trip && W.step === 3) ? 1 : W.step;
+  if (!$('home').hidden) n += ($('hclose').hidden ? 0 : 1) + ($('hwhere').querySelector('[data-h=cancel]') ? 1 : 0); // sin nada guardado, el inicio es la base
+  return n;
+}
+function histSigue() { if (!histT) histT = setTimeout(() => { histT = 0; histAjusta(); }, 0); }
+function histAjusta() {
+  if (histYendo) return;
+  const n = capasN();
+  while (histN < n) history.pushState({ capas: ++histN }, '');
+  if (histN > n) {
+    histYendo = setTimeout(() => { histYendo = 0; histN = histAhora(); }, 1000); // por si el navegador no avisa
+    history.go(n - histN);
+  }
+}
+addEventListener('popstate', () => {
+  const nuestro = histYendo; clearTimeout(histYendo); histYendo = 0;
+  histN = histAhora();
+  if (!nuestro) for (let i = 0; i < 9 && capasN() > histN; i++) atras();
+  histSigue();
+});
+// Un paso atrás: de la parada a su línea, del paso 2 al 1… o cierra lo de encima.
+function atras() {
+  const t = capaArriba(); if (!t) return;
+  if (t.id === 'pbsheet' && PB && PB.back) $('pbback').click();
+  else if (t.id === 'wiz') $('wback').click();
+  else if (t.id === 'home') { const c = $('hwhere').querySelector('[data-h=cancel]'); if (c) c.click(); else closeHome(); }
+  else cierraHoja(t.id);
+}
+function cierraHoja(id) {
+  ({ sheet: closeSheet, mgsheet: closeMg, stsheet: closeStop, hzsheet: closeHz, lnsheet: closeLine, paysheet: closePay, pbsheet: closePanel, shsheet: closeShare, svsheet: closeSave, vzsheet: closeVoz })[id]();
+}
+// Los paneles se cierran arrastrándolos hacia abajo: la rayita de arriba lo prometía y no hacía nada. Solo si lo de dentro
+// ya está arriba del todo (si no, es deslizar), y nunca desde el mapa ni un campo. «¿Qué bus viene?» no lleva rayita ni arrastre.
+const ARRASTRE_PX = 90;
+for (const hoja of document.querySelectorAll('.sheet')) {
+  const pane = hoja.querySelector('.pane'); if (!pane.querySelector('.grab')) continue;
+  let x0 = 0, y0 = 0, t0 = 0, dy = 0, fase = 0; // fase: 0 nada, 1 dedo puesto, 2 arrastrando
+  const suelta = (cierra) => {
+    if (fase === 2) {
+      pane.style.transition = cierra ? '' : 'transform .18s'; pane.style.transform = '';
+      if (cierra) cierraHoja(hoja.id);
+    }
+    fase = 0;
+  };
+  pane.addEventListener('touchstart', (e) => {
+    if (e.touches.length > 1) { suelta(false); return; }
+    fase = 0;
+    if (e.target.closest('.smapw, input, select')) return;
+    for (let n = e.target; n && n !== hoja; n = n.parentElement) if (n.scrollTop > 0) return;
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now(); dy = 0; fase = 1;
+  }, { passive: true });
+  pane.addEventListener('touchmove', (e) => {
+    if (!fase) return;
+    const dx = e.touches[0].clientX - x0; dy = e.touches[0].clientY - y0;
+    if (fase === 1) {
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+      if (dy <= Math.abs(dx) || !e.cancelable) { fase = 0; return; }
+      fase = 2; pane.style.transition = 'none';
+    }
+    e.preventDefault();
+    pane.style.transform = 'translateY(' + Math.max(0, dy) + 'px)';
+  }, { passive: false });
+  pane.addEventListener('touchend', () => suelta(dy > ARRASTRE_PX || (dy > 30 && dy / (Date.now() - t0) > .6)));
+  pane.addEventListener('touchcancel', () => suelta(false));
 }
 // Cambia solo lo que ha cambiado, en vez de rehacer el HTML entero: al repintar cada pocos segundos, VoiceOver y
 // TalkBack perdían el sitio por el que iban leyendo. Un nodo se conserva si es el mismo tipo con los mismos data-*
@@ -891,7 +973,7 @@ function endPos(t, which) { const e = t[which]; return (e && e.pos) || centre(wh
 function names(t, dir) { const a = t.origen.nombre, b = t.destino.nombre; return (dir || tab) === 'ida' ? { from: a, to: b } : { from: b, to: a }; }
 const CHEV = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 // Cabecera: «Casa → destino» con «Ver la vuelta», y debajo los destinos en chips en UNA línea, sin deslizar:
-// los que no caben pasan a «+N ⌄» (abre «Tus trayectos»). Un destino nuevo se busca en «Otro destino…».
+// los que no caben pasan a «+N ⌄» (abre «Tus trayectos»). Un destino nuevo se busca en «Inicio».
 // El abierto siempre está entre los visibles. Tocar el abierto también abre «Tus trayectos».
 // Si el único destino guardado es el abierto, el chip repetiría el título: no sale, y es el título el que abre «Tus trayectos».
 const PLUS = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
@@ -1033,8 +1115,6 @@ function prox(b, titulo) {
 function render() {
   if (render.tab !== tab + cfg.id) { render.tab = tab + cfg.id; planLabel(); }
   renderTrip();
-  // Con un resultado en pantalla, el buscador de arriba es para otro destino (Yomer, 30 nov: «no hay forma de ver otro destino»).
-  $('godest').querySelector('span').textContent = store.trips.length || cfg.temp ? 'Otro destino…' : '¿A dónde vas?';
   if (!cfg[tab].length || document.body.classList.contains('editing')) proxPinta('');
   if (!store.trips.length && !cfg.temp) { $('list').innerHTML = '<section class="card" style="padding-bottom:14px"><h2>¿A dónde vas?</h2><p class="sub">Dinos a dónde vas y te damos la parada y el bus.</p><button class="bigbtn" data-a="wizard">Buscar destino</button></section>'; return; }
   const stops = cfg[tab];
@@ -3012,6 +3092,7 @@ function wSearch() {
 
 function wRender() {
   if (!W) return;
+  histSigue();
   $('wstep').textContent = 'Paso ' + W.step + ' de 3';
   [...$('wprog').children].forEach((el, i) => el.classList.toggle('on', i < W.step));
   $('wback').textContent = W.step === 1 || (W.trip && W.step === 3) ? '✕ Cerrar' : '‹ Atrás';
@@ -3251,7 +3332,7 @@ function openHome() {
 function closeHome() {
   const was = !$('home').hidden;
   capa('home', false); document.body.style.overflow = '';
-  // Ronda 3 (P10): con Escape o «Cerrar», el foco se perdía; vuelve a lo que abrió el diálogo («Otro destino…»).
+  // Ronda 3 (P10): con Escape o «Cerrar», el foco se perdía; vuelve a lo que abrió el diálogo («Inicio»).
   const f = H.from; H.from = null;
   if (was) setTimeout(refreshSiViejo, 0);
   if (was && f && document.contains(f) && !focoRes) setTimeout(() => { if ($('home').hidden && (document.activeElement === document.body || !document.activeElement)) f.focus({ preventScroll: true }); }, 0);
@@ -3272,6 +3353,7 @@ function hRender() {
   q.placeholder = H.parada ? 'Número, nombre, calle o barrio…' : H.casa ? 'Calle y número…' : H.pick ? 'Tu calle, una parada…' : 'Calle, sitio, parada o línea…';
   q.setAttribute('aria-label', H.parada ? 'Tu parada: número, nombre, calle o barrio' : H.casa ? 'Dirección del sitio' : H.pick ? 'Desde dónde sales' : 'A dónde vas');
   $('hclose').hidden = !(cfg.temp || store.trips.length);
+  histSigue();
   hBody();
 }
 // ---------- Mis paradas de un vistazo (ronda 2, n.º 12) ----------
@@ -3687,6 +3769,7 @@ store.vistoAt = Date.now(); save();
 
 render();
 if (!store.trips.length) openHome();
+histSigue(); // al recargar con un panel abierto, su entrada sobra
 // Enlace compartido de una parada (?parada=109): su panel directamente, también sin nada guardado.
 { let pq = null; try { pq = new URLSearchParams(location.search).get('parada'); } catch (e) {} if (pq && /^\d{1,5}$/.test(pq)) openPanel(pq); }
 // ?voz=1 (acceso directo del icono y enlace para compartir): la hoja abierta. La voz espera a que toques: sin un toque el navegador no deja hablar.
