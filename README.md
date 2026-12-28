@@ -3,7 +3,7 @@
 Web-app ligera para ver en tiempo real cuándo llegan los buses urbanos de A Coruña. Dices a dónde vas y te da la parada, el bus, cuándo salir y dónde bajarte. Datos en vivo de iTranvías (Compañía de Tranvías de A Coruña) y horario programado del GTFS cuando no hay tiempo real.
 
 - `index.html`: la app (GitHub Pages, sin build). `planner.js`, `buscador.js`, `mapa.js`, `voz.js` e `i18n.js` se cargan desde ella.
-- `cloudflare/worker.js`: proxy a iTranvías (CORS y caché), servidor MCP y skill de Alexa. Su URL va en `const PROXY` de `index.html`; si falla, la app prueba proxies públicos.
+- `cloudflare/worker.js`: proxy a iTranvías (CORS y caché), servidor MCP y skill de Alexa. Su URL va en `const PROXY` de `index.html`. La app no prueba por otros proxies: sería saltarse el límite de iTranvías.
 - `gtfs/`: horario programado por parada, generado por `tools/gtfs_build.py`.
 
 Todo lo del usuario se guarda en su navegador (`localStorage`, clave `mibus-trips-v1`); no hay cuentas ni servidor con datos personales.
@@ -95,6 +95,8 @@ El Worker expone un servidor [MCP](https://modelcontextprotocol.io) en `POST /mc
 
 **Uso de iTranvías por día.** `/debug/uso` (mismo secret) devuelve las consultas hechas a iTranvías cada día (UTC) de los últimos 60 días, con los 429 y las veces que no se llamó por quedarse sin presupuesto propio (límite 1.950/día): `curl -H 'x-debug-key: <DEBUG_KEY>' https://mibus.ygmessiah.workers.dev/debug/uso?dias=7`. El historial empieza a guardarse con este cambio.
 
+**Cómo se reparte el cupo.** iTranvías admite 1 consulta por segundo, 4 por minuto, 199 por hora y 1.999 por día (lo dice su página de error 429). El Worker se queda un poco por debajo y hace una sola consulta por parada para todos los que la miran. Con poca gente, cada parada se refresca cada 60 s; con mucha, se espacian: primero las paradas principales con un bus a punto de llegar. Un dato de hasta 3 min sale como hora real, con los minutos descontados; más viejo, como hora aproximada; pasados 15 min, el horario. `node tools/simula-cupo.mjs` simula cuánta gente a la vez aguanta, sin llamar a iTranvías (con la ruta de otro `worker.js`, lo compara).
+
 **Conectar a Alexa+** (MCP Toolkit, necesita macOS o Ubuntu, Node 24+ y cuenta de AWS):
 
 ```sh
@@ -115,4 +117,4 @@ Versión para compartir con cualquiera: sin autenticación y sin datos personale
 - `proximos_buses` — llegadas en vivo en una parada (nombre o número), con filtro de línea opcional.
 - `horario_linea` — horario programado de salidas desde cabecera para una fecha.
 
-Caché en memoria (25 s por parada, 6 h para el catálogo y horarios; `caches.default` no funciona en `*.workers.dev`) y límite de 60 peticiones/min por IP. Conéctalo como conector personalizado con `https://mibus.<subdominio>.workers.dev/mcp/public`.
+Una respuesta compartida por parada (60 s o más, según la gente que haya; 6 h para el catálogo y horarios; `caches.default` no funciona en `*.workers.dev`) y tope de 600 peticiones por minuto en total. Conéctalo como conector personalizado con `https://mibus.<subdominio>.workers.dev/mcp/public`.
