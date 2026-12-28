@@ -365,6 +365,7 @@
   }
   /**
    * Tipos de día que rigen una fecha YYYYMMDD según gtfs/index.json: { pats, tipo, estimado }, o null.
+   * Los días con horario anunciado aparte (Nochevieja) llevan además `aviso` y `fuente`.
    * Hasta GTFS_GRACE días tras el final del GTFS se estima con el tipo habitual de ese día de la
    * semana (como el Worker: 1 y 6 de enero, festivo).
    */
@@ -373,7 +374,7 @@
     const pats = idx.dias && idx.dias[ymd];
     if (pats && pats.length) {
       const t = (idx.tipos || []).find((x) => x.id === pats[0]);
-      return { pats, tipo: (t && t.nombre) || '', estimado: false };
+      return { pats, tipo: (t && t.nombre) || '', estimado: false, aviso: (t && t.aviso) || '', fuente: (t && t.fuente) || '' };
     }
     if (!idx.hasta || ymd <= idx.hasta) return null;
     const d = (x) => Date.UTC(+x.slice(0, 4), +x.slice(4, 6) - 1, +x.slice(6, 8));

@@ -584,10 +584,10 @@ async function plan(trip, time, date) {
   // Primero el horario por parada del GTFS (exacto y sin gastar cupo de iTranvías).
   // Si no cubre la fecha, salidas desde cabecera (func=8) + desfase calibrado.
   const g = {};
-  let tipo = '';
+  let tipo = '', aviso = '';
   await Promise.all([...new Set(entries.map((e) => e.id))].map(async (id) => {
     const st = await gtfsStopTimes(id, date).catch(() => null);
-    if (st) { g[id] = st.lines; tipo = st.tipo; }
+    if (st) { g[id] = st.lines; tipo = st.tipo; aviso = st.aviso; }
   }));
   const lines = [...new Set(entries.filter((e) => !g[e.id]).map((e) => e.line))];
   const deps = {};
@@ -604,7 +604,7 @@ async function plan(trip, time, date) {
   else opts.sort((a, b) => a.arrive - b.arrive || a.leave - b.leave);
   if (!tipo) tipo = (deps[lines[0]] && deps[lines[0]].tipo) || '';
   return {
-    trip, date, tipo, time: fmt(time),
+    trip, date, tipo, aviso, time: fmt(time),
     options: opts.slice(0, 6).map((o) => ({ line: o.line, lineId: o.lineId, stop: o.stop, main: o.main, leave: fmt(o.leave), bus: fmt(o.bus), arrive: fmt(o.arrive) }))
   };
 }
@@ -629,18 +629,19 @@ async function alexaPlan(intent, trip) {
   }
   let p;
   try { p = await plan(trip, t, date.replace(/-/g, '')); } catch (e) { return alexaSay('No he podido consultar los horarios de iTranvías. Prueba en un momento.'); }
-  if (!p.options.length) return alexaSay('No encuentro buses para esa hora.');
+  const nota = p.aviso ? ' ' + p.aviso : '';
+  if (!p.options.length) return alexaSay('No encuentro buses para esa hora.' + nota);
   const best = p.options.find((o) => o.main) || p.options[0];
   if (trip === 'ida') {
     const prev = p.options.find((o) => o.lineId === best.lineId && o.stop === best.stop && o.bus < best.bus);
     let text = 'Para llegar a ' + say(fmt(t)) + ', coge el ' + best.line + ' en ' + best.stop + ' a ' + say(best.bus) + '; llegas sobre ' + say(best.arrive) + '.';
     if (prev) text += ' Si quieres ir con margen, el anterior pasa a ' + say(prev.bus) + '.';
-    return alexaSay(text + ' Es el horario programado; puede variar con el tráfico.');
+    return alexaSay(text + ' Es el horario programado; puede variar con el tráfico.' + nota);
   }
   const a = p.options[0], b = p.options[1];
   let text = 'Si sales a ' + say(fmt(t)) + ', lo mejor es el ' + a.line + ' en ' + a.stop + ' a ' + say(a.bus) + '; llegas a casa sobre ' + say(a.arrive) + '.';
   if (b) text += ' Si no, el ' + b.line + ' en ' + b.stop + ' a ' + say(b.bus) + '.';
-  return alexaSay(text + ' Es el horario programado.');
+  return alexaSay(text + ' Es el horario programado.' + nota);
 }
 
 // "¿Qué bus pasa a las 9?" -> buses programados por tus paradas entre 10 min antes y 20 min después
@@ -653,12 +654,14 @@ async function alexaPasa(intent, src = 'alexa') {
   const trip = defaultTrip(src, t);
   const ymd = date.replace(/-/g, '');
   const seen = new Set(), parts = [];
+  let nota = '';
   try {
     for (const e of PLAN[trip]) {
       const k = e.line + '|' + e.stop;
       if (seen.has(k) || parts.length >= 3) continue;
       seen.add(k);
       const st = await gtfsStopTimes(e.id, ymd).catch(() => null);
+      if (st && st.aviso) nota = ' ' + st.aviso;
       const all = st ? (st.lines[e.line] || []) : ((await pubDepartures(e.line, ymd))[e.dir] || []).map((d) => d + e.off);
       const times = all.filter((b) => b >= t - 10 && b <= t + 20).slice(0, 3);
       if (!times.length) continue;
@@ -667,8 +670,8 @@ async function alexaPasa(intent, src = 'alexa') {
       parts.push('el ' + (LINE_NAMES[e.line] || e.line) + ' por ' + e.stop + ' ' + joined);
     }
   } catch (e) { return alexaSay('No he podido consultar los horarios de iTranvías. Prueba en un momento.'); }
-  if (!parts.length) return alexaSay('No encuentro buses en tus paradas sobre ' + say(fmt(t)) + '.');
-  return alexaSay('Sobre ' + say(fmt(t)) + ' pasan ' + parts.join('; ') + '. Es el horario programado.');
+  if (!parts.length) return alexaSay('No encuentro buses en tus paradas sobre ' + say(fmt(t)) + '.' + nota);
+  return alexaSay('Sobre ' + say(fmt(t)) + ' pasan ' + parts.join('; ') + '. Es el horario programado.' + nota);
 }
 
 // ---------- Catálogo de líneas y paradas (cacheado 1 día) ----------
@@ -1258,7 +1261,7 @@ function lineColor(meta, id) { return (meta && meta.lines && meta.lines[id] && m
 // Horas programadas de una línea en una parada: GTFS por parada; si no cubre la fecha, cabecera + desfase.
 async function scheduleAt(e, ymd) {
   const st = await gtfsStopTimes(e.id, ymd).catch(() => null);
-  if (st) return { tipo: st.tipo, times: st.lines[e.line] || [] };
+  if (st) return { tipo: st.tipo, aviso: st.aviso, times: st.lines[e.line] || [] };
   const dep = await pubDepartures(e.line, ymd);
   return { tipo: dep.tipo || '', times: (dep[e.dir] || []).map((d) => d + e.off) };
 }
@@ -1367,14 +1370,14 @@ const MCP_TOOLS = [
       const rec = ida ? (top.find((o) => o.main) || top[0]) : top[0];
       const opts = top.slice().sort((x, y) => x.bus.localeCompare(y.bus)); // en orden de paso
       const titulo = ida ? 'Llegar al trabajo a las ' + fmt(t) : 'Volver a casa saliendo a las ' + fmt(t);
-      if (!opts.length) return { text: titulo + ' (' + date + '): no hay buses para esa hora.', structured: { titulo, fecha: date, tipo_dia: p.tipo, opciones: [] } };
+      if (!opts.length) return { text: titulo + ' (' + date + '): no hay buses para esa hora.' + (p.aviso ? '\n' + p.aviso : ''), structured: { titulo, fecha: date, tipo_dia: p.tipo, aviso: p.aviso, opciones: [] } };
       const text = [titulo + ' — ' + date + (p.tipo ? ' (' + p.tipo + ')' : '') + ', horario programado (puede variar con el tráfico):']
-        .concat(opts.map((o) => '- Línea ' + o.line + ' en ' + o.stop + ': salir ' + o.leave + ', pasa ' + o.bus + ', llegada ' + o.arrive + (o === rec ? '  ← recomendado' : '')))
+        .concat(opts.map((o) => '- Línea ' + o.line + ' en ' + o.stop + ': salir ' + o.leave + ', pasa ' + o.bus + ', llegada ' + o.arrive + (o === rec ? '  ← recomendado' : ''))).concat(p.aviso || [])
         .join('\n');
       return {
         text,
         structured: {
-          titulo, fecha: date, tipo_dia: p.tipo, trayecto: a.trayecto, hora: fmt(t),
+          titulo, fecha: date, tipo_dia: p.tipo, aviso: p.aviso, trayecto: a.trayecto, hora: fmt(t),
           opciones: opts.map((o) => ({ linea: o.line, color: lineColor(meta, o.lineId), parada: o.stop, sal: o.leave, pasa: o.bus, llegas: o.arrive, recomendado: o === rec }))
         }
       };
@@ -1403,21 +1406,22 @@ const MCP_TOOLS = [
       const trip = a.trayecto || defaultTrip('mcp', t);
       const meta = await pubMeta().catch(() => null);
       const seen = new Set(), filas = [];
-      let tipo = '';
+      let tipo = '', aviso = '';
       for (const e of PLAN[trip]) {
         const k = e.line + '|' + e.id;
         if (seen.has(k)) continue;
         seen.add(k);
         const sc = await scheduleAt(e, ymd);
         tipo = tipo || sc.tipo;
+        aviso = aviso || sc.aviso || '';
         const horas = sc.times.filter((b) => b >= t - 10 && b <= t + 20).slice(0, 4).map(fmt);
         if (horas.length) filas.push({ linea: LINE_NAMES[e.line] ? LINE_NAMES[e.line].replace(' ', '') : String(e.line / 100), color: lineColor(meta, e.line), parada: e.stop, horas });
       }
       const titulo = 'Buses sobre las ' + fmt(t) + ' · ' + (trip === 'ida' ? 'paradas de casa' : 'paradas del trabajo');
-      const text = filas.length
+      const text = (filas.length
         ? [titulo + ' — ' + date + (tipo ? ' (' + tipo + ')' : '') + ', horario programado:'].concat(filas.map((f) => '- Línea ' + f.linea + ' en ' + f.parada + ': ' + f.horas.join(', '))).join('\n')
-        : titulo + ' — ' + date + ': no hay buses entre ' + fmt(t - 10) + ' y ' + fmt(t + 20) + '.';
-      return { text, structured: { titulo, fecha: date, tipo_dia: tipo, filas } };
+        : titulo + ' — ' + date + ': no hay buses entre ' + fmt(t - 10) + ' y ' + fmt(t + 20) + '.') + (aviso ? '\n' + aviso : '');
+      return { text, structured: { titulo, fecha: date, tipo_dia: tipo, aviso, filas } };
     }
   }
 ];
@@ -2043,7 +2047,7 @@ var PUB_TOOLS = [
         }
         rows.sort((x, y) => x.first - y.first);
         out.push("Parada " + id + " — " + pubStopName(meta, id) + " · " + date + (st.tipo ? " (" + st.tipo + ")" : "") + ", desde las " + fmt(desde) + ", horario programado:\n" +
-          (rows.length ? rows.map((r) => "- Línea " + r.n + ": " + r.xs.map(fmt).join(", ")).join("\n") : "- No hay más buses" + (lineId ? " de la línea " + pubLineName(meta, lineId) : "") + " ese día."));
+          (rows.length ? rows.map((r) => "- Línea " + r.n + ": " + r.xs.map(fmt).join(", ")).join("\n") : "- No hay más buses" + (lineId ? " de la línea " + pubLineName(meta, lineId) : "") + " ese día.") + (st.aviso ? "\n" + st.aviso : ""));
       }
       return out.join("\n\n");
     }
@@ -2078,10 +2082,10 @@ var PUB_TOOLS = [
       };
       const ida = pick(dep.ida), vuelta = pick(dep.vuelta);
       const n = pubLineName(meta, lineId);
-      if (!ida.length && !vuelta.length) return "La línea " + n + " no tiene salidas" + (desde != null ? " a partir de las " + fmt(desde) : "") + " el " + date + ".";
+      if (!ida.length && !vuelta.length) return "La línea " + n + " no tiene salidas" + (desde != null ? " a partir de las " + fmt(desde) : "") + " el " + date + "." + (dep.aviso ? " " + dep.aviso : "");
       const block = (from, to, xs) => xs.length ? "Desde " + (from || "cabecera") + (to ? " hacia " + to : "") + ": " + xs.map(fmt).join(", ") : "";
       return ["Línea " + n + " — " + date + (dep.tipo ? " (" + dep.tipo + ")" : "") + ". Horas de salida desde cabecera:",
-        block(dep.oIda || info.o, dep.dIda || info.d, ida), block(dep.oVuelta || info.d, dep.dVuelta || info.o, vuelta)].filter(Boolean).join("\n");
+        block(dep.oIda || info.o, dep.dIda || info.d, ida), block(dep.oVuelta || info.d, dep.dVuelta || info.o, vuelta), dep.aviso].filter(Boolean).join("\n");
     }
   }
 ];
@@ -2320,12 +2324,23 @@ var GTFS_TTL = 24 * 3600e3;
 var PROG_NOTE = " Es el horario programado: iTranvías no responde ahora mismo.";
 var PROG_PART = " Alguna de esas horas es del horario programado, no del tiempo real.";
 
-function gtfsJSON(path) {
-  return pubMemo("gtfs:" + path, 10 * 60e3, () => sharedCache("gtfs:" + path, GTFS_TTL, async () => {
-    const r = await fetch(GTFS_BASE + path, { headers: { "Accept": "application/json" } });
+// Los números de tipo de día cambian en cada generación: index.json se mira cada hora y las paradas y líneas
+// se guardan con la versión («generado») del índice. Si no, un índice nuevo con una parada de ayer da «sin buses».
+var GTFS_IDX_TTL = 3600e3;
+async function gtfsJSON(path) {
+  const v = /^(stops|lines)\//.test(path) ? ((await gtfsJSON("index.json")) || {}).generado || "" : "";
+  const key = "gtfs:" + path + (v ? "@" + v : "");
+  return pubMemo(key, 10 * 60e3, () => sharedCache(key, path === "index.json" ? GTFS_IDX_TTL : GTFS_TTL, async () => {
+    const r = await fetch(GTFS_BASE + path + (v ? "?v=" + encodeURIComponent(v) : ""), { headers: { "Accept": "application/json" } });
     // Un 404 no se guarda: si el Worker se despliega antes que GitHub Pages, se vuelve a probar.
     if (!r.ok) throw new Error("GTFS " + r.status);
-    return r.json();
+    const j = await r.json();
+    // Con un índice nuevo, fuera las paradas y líneas guardadas con el anterior.
+    if (path === "index.json" && j.generado && await stateReady()) {
+      const fin = "@" + j.generado;
+      try { await ENV.DB.prepare("DELETE FROM state WHERE (k LIKE 'c:gtfs:stops/%' OR k LIKE 'c:gtfs:lines/%') AND substr(k, ?) <> ?").bind(-fin.length, fin).run(); } catch (e) {}
+    }
+    return j;
   }));
 }
 
@@ -2335,7 +2350,7 @@ async function gtfsDay(ymd) {
   const pats = idx && idx.dias && idx.dias[ymd];
   if (!pats || !pats.length) return gtfsEstimatedDay(idx, ymd);
   const t = (idx.tipos || []).find((x) => x.id === pats[0]);
-  return { pats, tipo: (t && t.nombre) || "" };
+  return { pats, tipo: (t && t.nombre) || "", aviso: (t && t.aviso) || "" };
 }
 
 // Tranvías publica el GTFS por tramos y a veces tarda en sacar el siguiente. Si la fecha cae
@@ -2384,7 +2399,7 @@ async function gtfsStopTimes(id, ymd) {
     for (const p of day.pats) for (const m of st.l[lid][p] || []) set.add(m);
     if (set.size) lines[lid] = sinParejas([...set].sort((a, b) => a - b));
   }
-  return { tipo: day.tipo, lines };
+  return { tipo: day.tipo, aviso: day.aviso || "", lines };
 }
 
 // Salidas desde cabecera de una línea (como func=8), del GTFS. null si no cubre la fecha.
@@ -2400,7 +2415,7 @@ async function gtfsDepartures(lineId, ymd) {
   };
   // Sentidos del GTFS (direction_id 0 y 1) con su cabecera y destino reales, para nombrarlos bien.
   const d0 = l.d["0"], d1 = l.d["1"];
-  return { tipo: day.tipo, ida: pick(d0), vuelta: pick(d1), oIda: d0 && d0.desde, dIda: d0 && d0.hacia, oVuelta: d1 && d1.desde, dVuelta: d1 && d1.hacia };
+  return { tipo: day.tipo, aviso: day.aviso || "", ida: pick(d0), vuelta: pick(d1), oIda: d0 && d0.desde, dIda: d0 && d0.hacia, oVuelta: d1 && d1.desde, dVuelta: d1 && d1.hacia };
 }
 
 // Próximos buses según horario, con la forma de pubStop. Solo para cuando iTranvías no responde.

@@ -163,12 +163,19 @@
     'Pasa por': 'Goes past', 'y': 'and', 'Salida': 'Start', 'Final': 'Last stop',
     'Calle, sitio, parada o línea…': 'Street, place, stop or line…', '¿Ya sabes tu línea?': 'Know your line?', 'O busca tu parada arriba, por su nombre o su número.': 'Or search your stop above, by its name or number.',
     'Ningún bus llega antes de esa hora.': 'No bus gets there by that time.', 'No hay ningún bus después de esa hora.': 'No bus after that time.', 'Aún no está publicado el horario de ese día.': 'That day’s timetable isn’t out yet.',
+    // Nochevieja y Año Nuevo: AVISOS en index.html y ESPECIALES en tools/gtfs_build.py
+    'Aviso de Tranvías': 'Notice from the bus company (in Spanish)',
+    'Horario especial de Nochevieja': 'New Year’s Eve timetable', 'Horario especial de Año Nuevo': 'New Year’s Day timetable',
+    'El 31, el último bus sale de cada cabecera a las 21:30. Búho de 00:30 a 07:30, cada 30 minutos. El 1 de enero, buses desde las 10:00 y menos de lo normal.': 'On the 31st, the last bus leaves each terminus at 21:30. Night bus (BUH) from 00:30 to 07:30, every 30 minutes. On 1 January, buses start at 10:00 and there are fewer than usual.',
+    'Búho hasta las 07:30, cada 30 minutos. Los demás buses salen de cocheras a las 10:00 y hay menos de lo normal.': 'Night bus (BUH) until 07:30, every 30 minutes. Other buses leave the depot at 10:00 and there are fewer than usual.',
+    'El 31 de diciembre el último bus sale de cada cabecera a las 21:30. El búho empieza a las 00:30.': 'On 31 December the last bus leaves each terminus at 21:30. The night bus (BUH) starts at 00:30.',
+    'El 1 de enero los buses salen de cocheras a las 10:00 y hay menos de lo normal: las horas son aproximadas. El búho circula de 00:30 a 07:30, cada 30 minutos; las horas de después de las 05:40 no están publicadas.': 'On 1 January buses leave the depot at 10:00 and there are fewer than usual, so times are approximate. The night bus (BUH) runs from 00:30 to 07:30, every 30 minutes; times after 05:40 haven’t been published.',
     'tu origen': 'your starting point', 'tu destino': 'your destination', 'donde estás': 'where you are', 'de allí': 'there',
   };
   // Nombres que pone la app (no los de las paradas): «Aquí → Marineda City», «Guardado: Casa»…
   var P = function (x) { return Object.prototype.hasOwnProperty.call(EN, x) ? EN[x] : x; };
   var MES = { enero: 'January', febrero: 'February', marzo: 'March', abril: 'April', mayo: 'May', junio: 'June', julio: 'July', agosto: 'August', septiembre: 'September', octubre: 'October', noviembre: 'November', diciembre: 'December' };
-  var DIA = { 'laborable': 'weekdays', 'día laborable': 'weekdays', 'sábado': 'Saturdays', 'domingo o festivo': 'Sundays and holidays' };
+  var DIA = { 'laborable': 'weekdays', 'día laborable': 'weekdays', 'sábado': 'Saturdays', 'domingo o festivo': 'Sundays and holidays', 'Nochevieja': 'New Year’s Eve', 'Año Nuevo': 'New Year’s Day' };
   // «1,2 km» → «1.2 km»; «250 metros» (lo que oye quien usa lector de pantalla) → «250 metres».
   function dist(d) { return d.replace(/^(\d+),(\d)/, '$1.$2').replace('kilómetro', 'kilometre').replace('metros', 'metres'); }
   var PAT = [

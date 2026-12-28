@@ -40,6 +40,30 @@ COLORS = {
 }
 
 
+# Días con un horario que Tranvías anuncia aparte y no mete en el GTFS. Se aplican al generar, viaje a
+# viaje, así que la actualización semanal no los pisa; pasada la fecha dejan de aplicarse solos.
+#   base    día cuyos viajes se copian
+#   vale    qué viajes de ese día circulan: (línea, minuto de salida de la cabecera) → bool
+#   buho    día del que se copia el búho, solo con los viajes que salen a partir de BUHO_DESDE
+#   aviso   lo que se le dice al usuario (app, páginas de línea y MCP); en inglés, en i18n.js
+AVISO_URL = 'https://tranviascoruna.com/horarios-de-salida-y-retirada-en-fechas-navidenas'
+BUHO = ('1800', '1801')
+# Empieza a las 00:30 y alterna los dos recorridos cada 30 min desde San Andrés: 00:30 y 01:00. Así no
+# entra el 1801 de las 00:05 ni su vuelta de las 00:40.
+BUHO_DESDE = {'1800': 30, '1801': 60}
+ESPECIALES = [
+    {'fecha': '20261231', 'nombre': 'Nochevieja', 'base': '20261231',
+     'vale': lambda linea, sale: sale <= 21 * 60 + 30,
+     'aviso': 'El 31 de diciembre el último bus sale de cada cabecera a las 21:30. El búho empieza a las 00:30.'},
+    # El aviso da el mismo servicio para el 25 de diciembre y el 1 de enero. El GTFS trae el del 25, con
+    # menos buses, pero no el retraso de la salida de cocheras a las 10:00.
+    {'fecha': '20270101', 'nombre': 'Año Nuevo', 'base': '20261225', 'buho': '20261227',
+     'vale': lambda linea, sale: linea not in BUHO and sale >= 10 * 60,
+     'aviso': 'El 1 de enero los buses salen de cocheras a las 10:00 y hay menos de lo normal: las horas son aproximadas. '
+              'El búho circula de 00:30 a 07:30, cada 30 minutos; las horas de después de las 05:40 no están publicadas.'},
+]
+
+
 def ymd(d):
     return d.strftime('%Y%m%d')
 
@@ -84,7 +108,8 @@ def build_routes(trips, seqs, max_variants=4, min_share=0.1):
     return out
 
 
-def main(path):
+def main(path, hoy=None):
+    hoy = hoy or ymd(dt.date.today())
     z = zipfile.ZipFile(path)
     cal = {r['service_id']: r for r in read(z, 'calendar.txt')}
     exc = defaultdict(list)
@@ -99,7 +124,7 @@ def main(path):
     end = max(r['end_date'] for r in cal.values())
     # Un feed ya caducado no aporta nada y puede haber perdido los días normales: se dejan los
     # datos que hay, que sirven para estimar hasta que Tranvías publique el siguiente.
-    if end < ymd(dt.date.today()):
+    if end < hoy:
         print(f'El feed acabó el {end}: se conservan los datos de gtfs/')
         return
 
@@ -153,6 +178,18 @@ def main(path):
         for d in ds:
             dias[d].add(renum[old])
 
+    # Días especiales que aún no han pasado: cada uno, un tipo de día propio.
+    especiales = [e for e in ESPECIALES if hoy <= e['fecha']]
+    for e in especiales:
+        for f in (e['base'], e.get('buho')):
+            if f and f not in dias:
+                print(f"El feed no trae el {f}, que hace falta para {e['nombre']}: se conservan los datos de gtfs/")
+                return
+    especiales = [dict(e, id=len(tipos) + i, de=dias[e['base']], de_buho=dias.get(e.get('buho'), set())) for i, e in enumerate(especiales)]
+    for e in especiales:
+        tipos.append({'id': e['id'], 'nombre': e['nombre'], 'fechas': 1, 'desde': e['fecha'], 'hasta': e['fecha'],
+                      'aviso': e['aviso'], 'fuente': AVISO_URL})
+
     times = defaultdict(lambda: defaultdict(lambda: defaultdict(set)))
     trip_pat = {}
     for tid, t in trips.items():
@@ -167,11 +204,27 @@ def main(path):
             if p is None:
                 continue
             h, m, _ = (int(x) for x in (r['departure_time'] or r['arrival_time']).split(':'))
-            times[r['stop_id']][trips[r['trip_id']]['route_id']][p].add(h * 60 + m)
             seq = int(r['stop_sequence'])
             seqs[r['trip_id']].append((seq, r['stop_id'], h * 60 + m))
             if r['trip_id'] not in first or seq < first[r['trip_id']][0]:
                 first[r['trip_id']] = (seq, r['stop_id'], h * 60 + m)
+
+    def tipos_del_viaje(tid):
+        p, linea, sale = trip_pat[tid], trips[tid]['route_id'], first[tid][2]
+        out = [p]
+        for e in especiales:
+            if (p in e['de'] and e['vale'](linea, sale)) or (p in e['de_buho'] and linea in BUHO and sale >= BUHO_DESDE[linea]):
+                out.append(e['id'])
+        return out
+    # Los especiales se han calculado desde los días tal como vienen en el feed; ahora mandan ellos.
+    for e in especiales:
+        dias[e['fecha']] = {e['id']}
+
+    viaje_tipos = {tid: tipos_del_viaje(tid) for tid in first}
+    for tid, lst in seqs.items():
+        for _, sid, mins in lst:
+            for p in viaje_tipos[tid]:
+                times[sid][trips[tid]['route_id']][p].add(mins)
 
     # Salidas desde cabecera por línea y sentido (para horario_linea, sin pedir func=8)
     deps = defaultdict(lambda: defaultdict(lambda: {'desde': defaultdict(int), 'hacia': defaultdict(int), 't': defaultdict(set)}))
@@ -180,7 +233,8 @@ def main(path):
         d = deps[t['route_id']][t['direction_id'] or '0']
         d['desde'][sid] += 1
         d['hacia'][(t.get('trip_headsign') or '').strip()] += 1
-        d['t'][trip_pat[tid]].add(mins)
+        for p in viaje_tipos[tid]:
+            d['t'][p].add(mins)
 
     out = os.path.abspath(OUT)
     for sub in ('stops', 'lines'):

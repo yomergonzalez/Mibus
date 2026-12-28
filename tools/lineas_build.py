@@ -119,6 +119,11 @@ def pagina(ruta, titulo, desc, cuerpo):
 
 def main(destino):
     meta, rutas, indice = lee('gtfs/meta.json'), lee('gtfs/routes.json'), lee('gtfs/index.json')
+    # Días sueltos con horario anunciado aparte (Nochevieja, Año Nuevo): ESPECIALES en gtfs_build.py.
+    avisos = [t for t in indice['tipos'] if t.get('aviso')]
+    especial = ''.join(f'<p><b>{escape(t["nombre"])}.</b> {escape(t["aviso"])}</p>\n' for t in avisos)
+    if avisos:
+        especial += f'<p><a href="{escape(avisos[0]["fuente"])}">Aviso de Tranvías</a></p>\n'
     nombre = lambda sid: escape(meta['stops'][str(sid)])
     vale = f"del {fecha(indice['desde'], True)} al {fecha(indice['hasta'], True)}"
 
@@ -199,7 +204,7 @@ def main(destino):
 <p>{"Une" if len(rids) == 1 else "Son dos recorridos:"} {viaje}. Aquí tienes sus paradas en orden, el primer y el último bus de cada sentido y cada cuánto pasa.</p>
 {noche}<a class="go" href="../../?linea={n}">Abrir la {"línea " + n if n != "BUH" else "línea del búho"} en vivo</a>
 <p>Horario previsto que publica Tranvías, {vale}. Después puede cambiar. Algunos festivos, como Navidad, tienen horario propio.</p>
-{chr(10).join(trozos)}
+{especial}{chr(10).join(trozos)}
 <h2>Otras líneas</h2>
 <ul class="lineas">{otras}</ul>
 <p><a href="../">Todas las líneas de bus de A Coruña</a></p>'''

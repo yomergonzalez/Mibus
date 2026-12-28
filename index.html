@@ -211,6 +211,7 @@ h1.brand svg{flex:none;margin:-2px 0 -4px -3px}
 .best{font-size:12px;font-weight:800;color:light-dark(#9e0c24,#ff9aa8);background:var(--soft);border-radius:999px;padding:3px 9px}
 .note{font-size:14px;color:var(--mute);margin:0}
 .wcard{background:var(--card);border-radius:16px;padding:12px 14px;display:grid;gap:10px}
+.avisol{font-size:14px;font-weight:700;color:var(--ink);justify-self:start;padding:6px 0}
 .lcard .lhead{display:flex;align-items:center;gap:12px}.lcard .chip{min-width:44px;height:32px;font-size:16px;border-radius:9px;flex:none}.lcard b{display:block;font-size:16px}.lcard small{display:block;font-size:13px;color:var(--mute)}.lcard .note{margin:0}
 .wnm{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:10px}.wnm label{font-size:14px;color:var(--mute);flex:none;min-width:80px}
 .wnm input{flex:1;min-height:42px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 16px Texto,system-ui,sans-serif;padding:0 12px}
@@ -1582,7 +1583,7 @@ function renderList(stops) {
   const empty = !all.length && !pending ? '<div class="card"><p class="sub">' + (errs.length === stops.length ? 'No se pudo conectar con iTranvías. Prueba a actualizar.' : 'Sin buses próximos ahora mismo.') + '</p></div>' : '';
   // Se repinta cada 15 s: sin esto, el lector de pantalla perdía el foco (se iba al principio de la página).
   const fa = document.activeElement, fl = fa && $('list').contains(fa) ? ['data-map', 'data-a', 'data-pay', 'data-share', 'data-baja', 'data-save', 'data-via', 'data-pb'].filter((k) => fa.hasAttribute(k)).map((k) => '[' + k + '="' + fa.getAttribute(k) + '"]')[0] : null;
-  pinta($('list'), hero + (cfg.temp ? SAVE_BTN : '') + a2hsHtml() + note + empty + '<h2 class="gh">' + (stops.length > 1 ? 'Tus paradas' : 'Tu parada') + '</h2>' + groups.map(card).join('') + missHtml +
+  pinta($('list'), hero + (cfg.temp ? SAVE_BTN : '') + a2hsHtml() + avisoHtml() + note + empty + '<h2 class="gh">' + (stops.length > 1 ? 'Tus paradas' : 'Tu parada') + '</h2>' + groups.map(card).join('') + missHtml +
     '<p class="legend" role="list" aria-label="Leyenda"><span class="t live" role="listitem">hora real</span><span class="t old" role="listitem">hora aproximada</span><span class="t sched" role="listitem">según el horario</span></p><button class="paylink" data-pay="1">¿Cómo se paga el bus?</button>' + SHARE_BTN);
   if (fl) { const e = $('list').querySelector(fl); if (e) e.focus({ preventScroll: true }); }
   if (focoRes && Date.now() - focoRes < 15000) { const h = $('prox').querySelector('.lbl'); if (h) { focoRes = 0; h.focus({ preventScroll: true }); } }
@@ -2212,6 +2213,18 @@ $('stok').onclick = closeStop;
 $('stscrim').onclick = closeStop;
 $('srec').onclick = () => { if (ST && ST.map) ST.map.centrar(); };
 $('stsheet').addEventListener('keydown', (e) => { if (e.key === 'Escape') closeStop(); });
+// Aviso de Nochevieja y Año Nuevo (28 dic 2026): sale solo del 30 de diciembre al 1 de enero, en el inicio y en el
+// trayecto. Los horarios de esos dos días van en gtfs/ (ESPECIALES, en tools/gtfs_build.py).
+const AVISOS = [
+  { desde: '20261230', hasta: '20261231', t: 'Horario especial de Nochevieja', s: 'El 31, el último bus sale de cada cabecera a las 21:30. Búho de 00:30 a 07:30, cada 30 minutos. El 1 de enero, buses desde las 10:00 y menos de lo normal.' },
+  { desde: '20270101', hasta: '20270101', t: 'Horario especial de Año Nuevo', s: 'Búho hasta las 07:30, cada 30 minutos. Los demás buses salen de cocheras a las 10:00 y hay menos de lo normal.' },
+];
+const AVISO_URL = 'https://tranviascoruna.com/horarios-de-salida-y-retirada-en-fechas-navidenas';
+const avisoLink = (u) => '<a class="avisol" href="' + esc(u) + '" target="_blank" rel="noopener">Aviso de Tranvías</a>';
+function avisoHtml() {
+  const hoy = ymdOf(new Date()), a = AVISOS.find((x) => hoy >= x.desde && hoy <= x.hasta);
+  return a ? '<div class="wcard aviso"><b>' + esc(a.t) + '</b><p class="note">' + esc(a.s) + '</p>' + avisoLink(AVISO_URL) + '</div>' : '';
+}
 // ---------- ¿Otro día u hora? (horario programado del GTFS, sin iTranvías) ----------
 // Usabilidad (30 nov, F7): Carmen quería saber cuándo salir mañana para llegar a las 10:30 y la app
 // solo planificaba «ahora». Usa las paradas y líneas del trayecto abierto, lo que tardas en el bus
@@ -2298,18 +2311,19 @@ async function hzRun() {
       }
     }
   }
+  const avisoDia = dia.aviso ? '<div class="wcard aviso"><p class="note">' + esc(dia.aviso) + '</p>' + avisoLink(dia.fuente || AVISO_URL) + '</div>' : '';
   const ops = window.MiBusPlanner.opcionesHora(cands, horas, HZ.mode, hh * 60 + mm, 4);
   const tipo = 'Horario de ' + (dia.tipo === 'laborable' ? 'día laborable' : dia.tipo) + (dia.estimado ? ' (estimado: aún no está publicado el de ese día)' : '');
   if (!ops.length) {
     // Sin buses: decimos cuál es el último (o el primero) de ese día, que es lo que hace falta saber de noche.
     const ex = window.MiBusPlanner.extremoDelDia(cands.filter((c) => !c.cambio), horas0, HZ.mode === 'llegar' ? 'primero' : 'ultimo'), li = ex && lineInfo(Number(ex.linea));
-    box.innerHTML = '<p class="note" style="margin:0">' + esc(tipo) + '</p><p class="note">' + (HZ.mode === 'llegar' ? 'Ningún bus llega antes de esa hora.' : 'No hay ningún bus después de esa hora.') + '</p>' +
+    box.innerHTML = '<p class="note" style="margin:0">' + esc(tipo) + '</p>' + avisoDia + '<p class="note">' + (HZ.mode === 'llegar' ? 'Ningún bus llega antes de esa hora.' : 'No hay ningún bus después de esa hora.') + '</p>' +
       (ex ? '<div class="hzr"><span class="chip" style="--lc:' + li.c + '">' + esc(li.n) + '</span><span><b>' + (HZ.mode === 'llegar' ? 'Primer bus ese día: llega a las ' + hmMin(ex.llega) : 'Último bus ese día: ' + hmMin(ex.pasa)) + '</b><small>' + esc('En ' + shortName(ex.parada)) + '</small></span></div>' : '') +
       // De noche, el búho (ronda 3, N5): el planificador mira un solo día y no ve sus horas de después de medianoche.
-      (HZ.mode !== 'llegar' && hh >= 21 ? '<p class="note">Las noches de viernes, sábado y vísperas de festivo pasa el búho (línea BUH), más o menos cada hora hasta las 05:40. Búscalo en Líneas.</p>' : '');
+      (HZ.mode !== 'llegar' && hh >= 21 && !dia.aviso ? '<p class="note">Las noches de viernes, sábado y vísperas de festivo pasa el búho (línea BUH), más o menos cada hora hasta las 05:40. Búscalo en Líneas.</p>' : '');
     return;
   }
-  box.innerHTML = '<p class="note" style="margin:0">' + esc(tipo) + '</p>' + ops.map((o) => {
+  box.innerHTML = '<p class="note" style="margin:0">' + esc(tipo) + '</p>' + avisoDia + ops.map((o) => {
     const li = lineInfo(Number(o.linea)), c = cands.find((x) => x.parada === o.parada && x.linea === o.linea && !x.cambio === !o.cambio);
     const l2 = o.cambio && lineInfo(Number(o.cambio.linea));
     const chips = '<span class="chip" style="--lc:' + li.c + '">' + esc(li.n) + '</span>' + (l2 ? '<span class="chip" style="--lc:' + l2.c + '">' + esc(l2.n) + '</span>' : '');
@@ -2826,7 +2840,7 @@ async function runPlan() {
     const opts = (p.options || []).map((o) => Object.assign({}, o, { leave: hmTxt(hm(o.leave) - extra) }))
       .filter((o) => tab === 'ida' || hm(o.leave) >= t0).slice(0, 4);
     if (!opts.length) { $('pr').innerHTML = '<div class="empty">No hay buses para esa hora.</div>'; return; }
-    $('pr').innerHTML = (p.tipo ? '<div class="sub">' + esc(p.tipo) + '</div>' : '') + opts.map((o) => {
+    $('pr').innerHTML = (p.tipo ? '<div class="sub">' + esc(p.tipo) + (p.aviso ? '. ' + esc(p.aviso) : '') + '</div>' : '') + opts.map((o) => {
       const li = lineInfo(o.lineId);
       // Lo grande es cuándo salir; debajo, cuándo pasa el bus y dónde; a la derecha, la llegada puerta a puerta.
       return '<div class="row pr" aria-label="' + esc('Sal a las ' + o.leave + ', el ' + li.n + ' pasa a las ' + o.bus + ' por ' + o.stop + ', llegada a las ' + o.arrive) + '"><div class="chip" style="--lc:' + li.c + '">' + esc(li.n) + '</div><div class="mid"><div class="min"><span class="k">Sal</span>' + esc(o.leave) + (o.main ? '<span class="fav">★</span>' : '') + '</div>' +
@@ -3524,6 +3538,7 @@ function hBody() {
     pinta(box, h); return;
   }
   $('hcount').textContent = '';
+  if (!H.pick) h += avisoHtml();
   if (!store.trips.length && !store.paradas.length && !H.pick && !H.msg) h += '<p class="note" style="font-size:15px">Dinos a dónde vas. <b style="color:var(--ink)">La parada y el bus te los damos nosotros.</b></p>';
   const yo = o && o.pos, todos = lugares(), hayCasa = todos.some((x) => esCasa(x.nombre));
   const sh = stHere(), sa = sh || hereAprox();
