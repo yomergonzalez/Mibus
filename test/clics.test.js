@@ -85,6 +85,52 @@ test('clics: se ignora otro origen, lo que no es JSON y lo enorme', async () => 
   assert.deepEqual(filas(e), []);
 });
 
+test('clics: aperturas y búsquedas también por hora, sin cruzarlas con el origen', async () => {
+  const w = await worker(), e = entorno();
+  await envia(w, e, { abre_web: 1, de_anuncio: 1, ve_anuncio: 1, busca: 2, pago_ver: 1 });
+  await e.listo();
+  const h = e.env.DB.db.prepare('SELECT * FROM uso_hora ORDER BY evento').all().map((x) => ({ ...x }));
+  assert.deepEqual(h.map((x) => [x.evento, x.n]), [['abre_web', 1], ['busca', 2]]);
+  assert.deepEqual(Object.keys(h[0]).sort(), ['dia', 'evento', 'hora', 'n']);
+  assert.equal(h[0].hora, Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', hour: '2-digit', hourCycle: 'h23' }).format(new Date())));
+  const d = await (await w.fetch(new Request('https://w.dev/debug/clics', { headers: { 'x-debug-key': 'k' } }), e.env, e.ctx)).json();
+  assert.equal(d.total.de_anuncio, 1);
+  assert.deepEqual(d.horas, [{ fecha: h[0].dia, hora: h[0].hora, abre_web: 1, busca: 2 }]);
+});
+
+test('clics: de dónde viene cada apertura', () => {
+  const o = (b, v) => U.origen(b, v, 'corunauta.es');
+  for (const [b, v, sale] of [
+    ['', '', 'directo'], ['?ref=anuncio&fbclid=x', 'https://l.facebook.com/', 'anuncio'], ['?ref=pagina-fb', '', 'pagina_fb'],
+    ['?fbclid=x', '', 'facebook'], ['', 'https://m.facebook.com/', 'facebook'], ['', 'https://l.instagram.com/', 'instagram'],
+    ['?fbclid=x', 'https://l.instagram.com/', 'instagram'], ['', 'https://www.google.es/', 'google'],
+    ['', 'android-app://com.google.android.googlequicksearchbox/', 'google'], ['', 'https://www.bing.com/', 'buscador'],
+    ['', 'https://chatgpt.com/', 'ia'], ['', 'https://gemini.google.com/', 'ia'], ['?parada=50&ref=parada-qr', '', 'qr'], ['?ref=link', '', 'compartido'],
+    ['?ref=vecinos', '', 'otro_enlace'], ['?ref=constructor', '', 'otro_enlace'], ['', 'https://corunauta.es/lineas/1/', 'paginas'],
+    ['?lang=en&ref=anuncio', 'https://corunauta.es/?ref=anuncio', null], ['', 'https://notgoogle.com/', 'otra_web'], ['', 'https://mifacebook.com/', 'otra_web'],
+  ]) { assert.equal(o(b, v), sale, b + ' ' + v); if (sale) assert.ok(U.ORIGENES.includes(sale)); }
+});
+
+test('clics: destinos, un total por día y parada, sin hora ni nada más', async () => {
+  const w = await worker(), e = entorno();
+  await envia(w, e, { destinos: { 412: 1, 523: 2, 'Rúa Real 1': 1, 0: 1, 999999: 1, 50: 'x', 40: -1 } });
+  await envia(w, e, { destinos: { 412: 1 } });
+  await envia(w, e, { destinos: { 412: 1 } }, 'https://otra.es');
+  for (const b of [{ destinos: null }, { destinos: 'x' }, null]) await envia(w, e, b);
+  await e.listo();
+  const h = e.env.DB.db.prepare('SELECT * FROM uso_destino ORDER BY parada').all().map((x) => ({ ...x }));
+  assert.deepEqual(h.map((x) => [x.parada, x.n]), [[412, 2], [523, 2]]);
+  assert.deepEqual(Object.keys(h[0]).sort(), ['dia', 'n', 'parada']);
+  assert.deepEqual(filas(e), []);
+  const d = await (await w.fetch(new Request('https://w.dev/debug/clics', { headers: { 'x-debug-key': 'k' } }), e.env, e.ctx)).json();
+  assert.equal(d.destinos.length, 2);
+});
+
+test('clics: cada paso sale de eventos que existen', () => {
+  const todos = U.SUELTOS.concat(U.EV.map((x) => x[0]));
+  for (const p in U.PASOS) for (const ev of U.PASOS[p]) assert.ok(todos.includes(ev), p + ': ' + ev);
+});
+
 test('clics: tope por día', async () => {
   const w = await worker(), e = entorno();
   await envia(w, e, { abre_web: 1 }); await e.listo();

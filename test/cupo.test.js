@@ -34,7 +34,7 @@ function d1() {
     async first() { return db.prepare(sql).get(...args) || null; },
     async run() { db.prepare(sql).run(...args); return {}; }
   });
-  return { prepare: (sql) => st(sql), async batch(l) { const o = []; for (const s of l) o.push(await s.all()); return o; } };
+  return { raw: db, prepare: (sql) => st(sql), async batch(l) { const o = []; for (const s of l) o.push(await s.all()); return o; } };
 }
 let n = 0;
 const isolate = async () => (await import(path.join(REPO, 'cloudflare/worker.js') + '?cupo=' + n++)).default;
@@ -98,4 +98,33 @@ test('la web no prueba por otros proxies ni consulta en segundo plano', () => {
   const html = fs.readFileSync(path.join(REPO, 'index.html'), 'utf8');
   assert.doesNotMatch(html, /allorigins|codetabs|corsproxy|queryitr_v3/);
   assert.match(html, /async function refresh\(\) \{\s*if \(tapada\(\) \|\| document\.hidden\) return;/);
+});
+
+test('falta de cupo por hora: se distingue lo que se nota (sale el horario) de lo que no', async () => {
+  const env = empieza(), w = await isolate();
+  const horas = () => Object.fromEntries(env.DB.raw.prepare('SELECT evento, SUM(n) AS n FROM uso_hora GROUP BY evento').all().map((x) => [x.evento, x.n]));
+  // Un trayecto de 3 paradas abierto por una sola persona: la segunda secundaria no cabe en su primer minuto.
+  await Promise.all([pide(w, env, 119), pide(w, env, 200, '&sec=1'), pide(w, env, 201, '&sec=1')]);
+  assert.equal(llamadas.length, 2);
+  assert.equal(horas().sincupo_sec, 1);
+  assert.equal(horas().sincupo, undefined);
+  assert.equal(horas().sin_real, undefined);
+});
+
+test('si iTranvías falla sin ser por cupo, no se cuenta como falta de cupo', async () => {
+  const env = empieza(), w = await isolate();
+  falla = true;
+  await pide(w, env, 119);
+  const t = env.DB.raw.prepare("SELECT name FROM sqlite_master WHERE name = 'uso_hora'").get();
+  assert.equal(t, undefined);
+});
+
+test('falta de cupo en la parada principal: cuenta sin_real en cada respuesta con horario', async () => {
+  const env = empieza(), w = await isolate();
+  for (const id of [301, 302, 303, 304]) await pide(w, env, id);
+  await pide(w, env, 119);
+  await pide(w, env, 119);
+  const n = (ev) => (env.DB.raw.prepare('SELECT SUM(n) AS n FROM uso_hora WHERE evento = ?').get(ev) || {}).n;
+  assert.equal(n('sin_real'), 2);
+  assert.equal(n('sincupo'), 1);
 });
