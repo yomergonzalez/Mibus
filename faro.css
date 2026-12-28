@@ -99,7 +99,7 @@ b,strong{font-weight:700}
 /* ---------- Tu trayecto ---------- */
 main{position:relative;z-index:1;padding:6px 14px 14px}
 main,.hero{grid-template-columns:minmax(0,1fr)}
-.hero{padding:0 8px 4px;background:none;box-shadow:none;border-radius:0;gap:calc(6px + var(--aire,0px)/2)}
+.hero{--puntos:radial-gradient(circle,var(--mute) 1.2px,transparent 1.5px) 0 0/4px 5px no-repeat space;padding:0 8px 4px;background:none;box-shadow:none;border-radius:0;gap:calc(6px + var(--aire,0px)/2)}
 /* Una línea fina entre fila y fila. --aire (asoma(), index.html) se reparte por igual encima y debajo de ella. */
 .hero>*{border-top:1px solid var(--line);padding-top:calc(6px + var(--aire,0px)/2)!important}.hero>:first-child{padding-top:6px!important}
 .nw{white-space:nowrap}
@@ -116,7 +116,13 @@ main,.hero{grid-template-columns:minmax(0,1fr)}
 .hero .sb small{grid-column:2;font-size:14px!important;line-height:1.3;color:var(--mute)}.hero .sb .aqui{color:var(--verde)}.hero .sb i{font-style:normal;font-weight:500;font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
 /* Sin flecha, para que el nombre quepa en una línea; el subrayado dice que se toca. */
 .hero .stpb>svg,.hero .ride>svg{display:none}
-.hero .ride .pi{position:relative}.hero .ride .pi::before{content:"";position:absolute;left:6px;bottom:calc(100% - 1px);height:25px;border-left:2px dotted var(--mute)}.porque{margin:0;font-size:15px}.then>span{font-size:16px;font-weight:400;color:var(--ink)}.then .cual{display:inline-flex;align-items:center;gap:8px}.then .t.gone{opacity:1}
+/* Pin, puntos y mástil en el mismo eje (x = 14px): el mástil va a la izquierda en su icono, así que se corre 7px.
+   Los iconos van arriba, con el nombre, para que los puntos llenen justo el hueco aunque un nombre ocupe dos líneas. */
+.hero .fila .stpb{align-self:stretch;position:relative}.hero .stpb .pi,.hero .ride .pi{align-self:flex-start}.hero .ride .pi .ic{transform:translateX(7px)}
+.hero>.fila:has(+.ride) .stpb::after{content:"";position:absolute;left:12px;width:4px;top:30px;bottom:calc(-9px - var(--aire,0px)/2);background:var(--puntos);pointer-events:none}
+/* Con transbordo, los mismos puntos, centrados con los círculos de las líneas (36px). */
+.vlink{margin-left:16px;border:0;padding-left:25px;background:var(--puntos)}
+.porque{margin:0;font-size:15px}.then>span{font-size:16px;font-weight:400;color:var(--ink)}.then .cual{display:inline-flex;align-items:center;gap:8px}.then .t.gone{opacity:1}
 /* En los móviles más estrechos, solo la estrella (el texto sigue para el lector de pantalla): así los nombres no se parten. */
 @media (max-width:340px){.hero .fila .savb{font-size:0;gap:0;min-width:44px;margin-right:-10px}.hero .sb>span:first-child{min-width:0;font-size:13px}.hero .stpb,.hero .ride{gap:8px}}
 /* «Si pierdes este» ya no es el viaje: lo separa una línea de lado a lado, y otra entre cada bus (Yomer, 28 dic: «más división a las otras horas»). */
