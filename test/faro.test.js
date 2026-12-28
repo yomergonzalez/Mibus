@@ -30,3 +30,11 @@ test('un panel abierto deja inerte la cabecera entera', () => {
   for (const s of ['body > .mar', 'body > .acc', 'body > .hoja', '#list']) assert.ok(capa.includes(s), s);
   for (const c of ['mar', 'acc', 'hoja']) assert.ok(html.includes('\n<div class="' + c + '"'), c);
 });
+
+test('la franja que da color a la barra de estado del iPhone es un elemento de más de 10 px y opaco', () => {
+  assert.ok(html.includes('\n<div class="tapa"'));
+  const r = lee('faro.css').match(/^\.tapa\{([^}]*)\}/m)[1];
+  assert.match(r, /position:fixed/);
+  assert.match(r, /background-color:#0f2a44/);
+  assert.ok(Number(r.match(/height:(\d+)px/)[1]) > 10);
+});
