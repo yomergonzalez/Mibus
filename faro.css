@@ -83,7 +83,8 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}.toast{bottom:calc(
 
 .asoma{position:fixed;z-index:10;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:10px;height:34px;padding:0 18px;border:0;background:light-dark(rgba(255,255,255,.96),rgba(16,37,58,.96));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--mute);font:400 15px/1.2 Texto,system-ui,sans-serif;border-top:1px solid var(--line);cursor:pointer}.asoma[hidden]{display:none}
 .asoma b{color:var(--ink)}.asoma .tx{display:flex;align-items:center;gap:7px;min-width:0;white-space:nowrap;overflow:hidden}.asoma .tx b+.chip{margin-left:8px}.asoma .chip{min-width:26px!important;height:26px!important;border-width:3px!important;font-size:12px!important;box-shadow:none}.asoma .chev{flex:none;transform:rotate(90deg)}
-.asoma:not([hidden])~.toast{bottom:calc(114px + env(safe-area-inset-bottom))}
+/* Solo con el aviso abajo: con .top, «bottom» y «top» a la vez lo estiraban de arriba abajo. */
+.asoma:not([hidden])~.toast:not(.top){bottom:calc(114px + env(safe-area-inset-bottom))}
 
 /* ---------- Arriba, al deslizar: los minutos siguen a la vista ---------- */
 .fijo{position:fixed;z-index:10;left:0;right:0;top:0;display:flex;align-items:center;justify-content:center;gap:12px;padding:calc(6px + env(safe-area-inset-top)) 18px 6px;min-height:52px;color-scheme:dark;background:#0f2a44;color:var(--ink);--cara:#0f2a44;font-size:16px;visibility:hidden;transform:translateY(-105%);transition:transform .2s,visibility .2s;pointer-events:none}
@@ -182,7 +183,8 @@ background:linear-gradient(var(--cara),var(--cara)) padding-box,linear-gradient(
 .vseg,.wtabs{background:var(--soft);border-radius:16px}.vseg button,.wtabs button{border-radius:13px}
 .sheet .pane{border-radius:28px 28px 0 0}.scrim{background:light-dark(rgba(10,28,46,.45),rgba(0,0,0,.6))}.grab{background:light-dark(#b5c3d0,#48637d)}
 .pane{background:var(--bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 -10px 36px light-dark(rgba(10,28,46,.16),rgba(0,0,0,.5))!important}
-.toast{background:light-dark(#0f2a44,#27405a);border-radius:18px}
+/* El aviso, liso: con backdrop-filter, en el iPhone podía quedarse el cuadro borroso sin el texto. */
+.toast{background:light-dark(#0f2a44,#27405a);border-radius:18px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
 
 /* ---------- «¿A dónde vas?» y el asistente ---------- */
 .wiz{background:var(--bg)}

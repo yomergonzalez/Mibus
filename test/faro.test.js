@@ -38,3 +38,10 @@ test('la franja que da color a la barra de estado del iPhone es un elemento de m
   assert.match(r, /background-color:#0f2a44/);
   assert.ok(Number(r.match(/height:(\d+)px/)[1]) > 10);
 });
+
+test('el aviso no se estira con un panel abierto, y es liso', () => {
+  const css = lee('faro.css');
+  assert.match(html, /\.toast\.top\{[^}]*bottom:auto/);
+  for (const [, sel] of css.matchAll(/([^{}\n]*~\.toast[^{},]*)\{[^}]*bottom:/g)) assert.match(sel, /\.toast:not\(\.top\)/, sel);
+  for (const [regla] of (html + css).matchAll(/\.toast[^{}]*\{[^}]*\}/g)) assert.ok(!regla.includes('backdrop-filter'), regla);
+});
