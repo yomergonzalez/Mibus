@@ -54,15 +54,18 @@ async function handle(req, env, ctx) {
       return json({ zona: 'UTC', limites, dias: await usoHistorial(env, dias) });
     }
 
-    // Toques anónimos de la web (uso.js): { evento: veces }. Se suman a un total por día y nada más.
+    // Toques anónimos de la web (uso.js): { evento: veces }. Se suman a un total por día (y por hora, aperturas y búsquedas).
     if (url.pathname === '/api/uso') {
       if (req.method !== 'POST') return new Response('Not found', { status: 404 });
-      const n = usoWeb(await req.text().catch(() => ''), req.headers.get('origin'));
+      const texto = await req.text().catch(() => ''), origen = req.headers.get('origin');
+      const n = usoWeb(texto, origen), destinos = usoDestinos(texto, origen);
       if (n && env && env.DB && ctx) ctx.waitUntil(usoSuma(env, n));
+      if (destinos && env && env.DB && ctx) ctx.waitUntil(usoDestinoSuma(env, destinos));
       return new Response(null, { status: 204, headers: { 'access-control-allow-origin': '*' } });
     }
 
-    // Lo mismo, para leerlo (privado): /debug/clics?dias=30 → { total: { evento: n }, dias: [{ fecha, evento: n }] }.
+    // Lo mismo, para leerlo (privado): /debug/clics?dias=30 → { total: { evento: n }, dias: [{ fecha, evento: n }],
+    // horas: [{ fecha, hora, evento: n }], destinos: [{ fecha, parada, n }] }.
     // El total trae todos los eventos, también los que están a 0: es la lista de lo que nadie pulsa.
     if (url.pathname === '/debug/clics') {
       const key = req.headers.get('x-debug-key');
@@ -1646,7 +1649,7 @@ function pubStopRaw(id, sec) {
   return e.p;
 }
 
-var sinSuerte = new Map(); // parada → hasta cuándo no se vuelve a intentar (acaba de fallar o de no haber cupo)
+var sinSuerte = new Map(); // parada → { hasta, cupo }: hasta cuándo no se vuelve a intentar (acaba de fallar o de no haber cupo)
 var REINTENTO = 5e3;
 
 async function consultaParada(id, sec) {
@@ -1660,7 +1663,10 @@ async function consultaParada(id, sec) {
   const vale = edad() < STALE_MAX;
   if (vale && edad() < await cadaCuanto(d, sec)) return servir(d);
   let error = null;
-  if ((sinSuerte.get(id) || 0) <= Date.now()) {
+  const antes = sinSuerte.get(id);
+  let cupo = !!antes && antes.cupo;
+  if (!antes || antes.hasta <= Date.now()) {
+    cupo = false;
     if (await reclama(id)) {
       try {
         const nuevo = await pideParada(id, d, sec ? "secundaria" : vale ? "refresco" : "nueva");
@@ -1668,7 +1674,8 @@ async function consultaParada(id, sec) {
         return nuevo;
       } catch (e) {
         error = e;
-        sinSuerte.set(id, Date.now() + REINTENTO);
+        cupo = !!e.cupo;
+        sinSuerte.set(id, { hasta: Date.now() + REINTENTO, cupo });
       } finally { await suelta(id); }
     } else if (!vale) {
       // Otro isolate la está pidiendo ahora mismo: se espera a su respuesta.
@@ -1681,6 +1688,7 @@ async function consultaParada(id, sec) {
     }
   }
   if (edad() < STALE_MAX) return servir(d);
+  if (cupo) await usoCupo(sec ? "sin_real_sec" : "sin_real");
   // Sin dato reciente: horario programado del GTFS (no gasta cupo).
   try { return await scheduledStop(id); } catch (e) { throw error || e; }
 }
@@ -2337,7 +2345,10 @@ async function budgetTake(clase = "nueva") {
         "WHERE (SELECT COUNT(*) FROM consultas WHERE at > ?3) < ?4 AND (SELECT COUNT(*) FROM consultas WHERE at > ?5) < ?6 " +
         "AND COALESCE((SELECT CAST(v AS INTEGER) FROM state WHERE k = ?7), 0) < ?8 RETURNING at")
         .bind(now, UPSTREAM_GAP, now - MINUTO, c.m, now - 3600e3, c.h, dia, c.d, clase === "nueva" ? 1 : 0).first();
-      if (!row) { await usoNota("sincupo"); return 0; }
+      if (!row) {
+        await Promise.all([usoNota("sincupo"), usoCupo(clase === "secundaria" ? "sincupo_sec" : "sincupo")]);
+        return 0;
+      }
       const stmts = [ENV.DB.prepare("INSERT INTO state (k, v) VALUES (?, '1') ON CONFLICT(k) DO UPDATE SET v = CAST(v AS INTEGER) + 1").bind(dia)];
       // Limpieza de vez en cuando
       if (Math.random() < 0.05) {
@@ -2395,8 +2406,8 @@ async function usoHistorial(env, dias) {
 }
 
 // ---------- Qué botones se usan (uso.js) ----------
-// Tabla uso_web: un total por día y evento. Sin IP, navegador, hora, parada ni identificador: con pocos usuarios,
-// una hora o una parada ya contaría la rutina de alguien. Solo entran los eventos de esta lista (la misma que
+// Tabla uso_web: un total por día y evento. Sin IP, navegador, parada ni identificador: con pocos usuarios, una
+// parada ya contaría la rutina de alguien. La hora, solo de aperturas y búsquedas (uso_hora). Solo entran los eventos de esta lista (la misma que
 // uso.js), así que nadie puede meter texto propio, y cada total tiene tope para no gastar escrituras de D1.
 var USO_EVENTOS = [
   'abre_web', 'abre_app', 'abre_enlace_parada', 'busca', 'busca_sin_resultado', 'ruta_ok', 'ruta_mejor_andando',
@@ -2412,8 +2423,19 @@ var USO_EVENTOS = [
   'trayecto_instalar_no', 'editar_abrir', 'editar_recalcular', 'editar_linea', 'editar_quitar', 'editar_anadir',
   'asistente_guardar', 'parada_guardar', 'parada_mi_linea', 'parada_mapa', 'parada_como_llegar', 'mapa_como_llegar',
   'mapa_todos_los_buses', 'mapa_centrar', 'linea_abrir', 'linea_sentido', 'linea_parada', 'guardar_confirmar',
-  'guardar_ahora_no'
+  'guardar_ahora_no',
+  // Hasta dónde llega la gente, una vez por apertura: PASOS en uso.js
+  'paso_busca', 'paso_destino', 'paso_guarda', 'paso_inicio',
+  // De dónde viene cada apertura (de_) y si llegó a ver un bus (ve_): ORIGENES en uso.js
+  'de_anuncio', 'de_facebook', 'de_pagina_fb', 'de_instagram', 'de_google', 'de_buscador', 'de_ia',
+  'de_qr', 'de_compartido', 'de_paginas', 'de_otra_web', 'de_otro_enlace', 'de_directo', 'de_app',
+  've_anuncio', 've_facebook', 've_pagina_fb', 've_instagram', 've_google', 've_buscador', 've_ia',
+  've_qr', 've_compartido', 've_paginas', 've_otra_web', 've_otro_enlace', 've_directo', 've_app'
 ];
+// Además del total del día, estos se suman por hora de Madrid en uso_hora. Va aparte y sin cruzar con nada más
+// (ni origen ni botón): solo dice a qué horas se usa. Ahí van también los avisos de cupo (usoCupo).
+var USO_CON_HORA = ['abre_web', 'abre_app', 'busca'];
+var USO_HORA_DIAS = 90;
 var USO_ORIGEN = /^https:\/\/((www\.)?corunauta\.es|yomergonzalez\.github\.io|mibus\.ygmessiah\.workers\.dev)$/;
 var USO_POR_ENVIO = 50, USO_TOPE_DIA = 20000;
 
@@ -2426,30 +2448,87 @@ function usoWeb(texto, origen) {
   return out.length ? out : null;
 }
 
+// Destinos buscados: { destinos: { parada: veces } } → uso_destino, un total por día y parada (la más cercana al
+// destino). Sin hora, origen ni lo que se escribió: podría ser la dirección de una casa.
+var USO_DESTINOS_DIA = 600; // hay 538 paradas: tope de filas por si alguien manda números inventados
+function usoDestinos(texto, origen) {
+  if (!USO_ORIGEN.test(origen || '') || texto.length > 4000) return null;
+  let d; try { d = JSON.parse(texto).destinos; } catch (e) { return null; }
+  if (!d || typeof d !== 'object') return null;
+  const out = Object.entries(d).filter(([k, n]) => /^[1-9]\d{0,4}$/.test(k) && Number.isInteger(n) && n > 0)
+    .slice(0, 20).map(([k, n]) => [Number(k), Math.min(n, USO_POR_ENVIO)]);
+  return out.length ? out : null;
+}
+function usoDestinoTabla(env) {
+  return env.DB.prepare('CREATE TABLE IF NOT EXISTS uso_destino (dia TEXT NOT NULL, parada INTEGER NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (dia, parada))');
+}
+async function usoDestinoSuma(env, destinos) {
+  const dia = madridNow().date;
+  try {
+    await env.DB.batch([usoDestinoTabla(env)].concat(destinos.map(([p, n]) => env.DB.prepare(
+      'INSERT INTO uso_destino (dia, parada, n) SELECT ?1, ?2, ?3 WHERE (SELECT COUNT(*) FROM uso_destino WHERE dia = ?1) < ?5 ' +
+      'ON CONFLICT(dia, parada) DO UPDATE SET n = n + excluded.n WHERE n < ?4'
+    ).bind(dia, p, n, USO_TOPE_DIA, USO_DESTINOS_DIA))));
+  } catch (e) {}
+}
+
 function usoTabla(env) {
   return env.DB.prepare('CREATE TABLE IF NOT EXISTS uso_web (dia TEXT NOT NULL, evento TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (dia, evento))');
 }
 
+function usoHoraTabla(env) {
+  return env.DB.prepare('CREATE TABLE IF NOT EXISTS uso_hora (dia TEXT NOT NULL, hora INTEGER NOT NULL, evento TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (dia, hora, evento))');
+}
+function usoHoraSuma(env, evento, n) {
+  const t = madridNow();
+  return env.DB.prepare('INSERT INTO uso_hora (dia, hora, evento, n) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(dia, hora, evento) DO UPDATE SET n = n + excluded.n WHERE n < ?5')
+    .bind(t.date, Math.floor(t.min / 60), evento, n, USO_TOPE_DIA);
+}
+
+// Falta de cupo, por hora. No dice quién ni qué parada, y cuenta respuestas del Worker, no personas:
+// sincupo / sincupo_sec = no se pudo consultar iTranvías (parada principal / secundaria de un trayecto). Muchas veces
+//   no se nota: se sirve el último dato, que aún vale. Las secundarias se paran antes, a propósito (CUPO).
+// sin_real / sin_real_sec = por eso, además, salió el horario en vez de la hora real. Esto sí lo ve la gente.
+async function usoCupo(evento) {
+  if (!ENV || !ENV.DB) return;
+  try { await ENV.DB.batch([usoHoraTabla(ENV), usoHoraSuma(ENV, evento, 1)]); } catch (e) {}
+}
+
 async function usoSuma(env, eventos) {
   const dia = madridNow().date;
+  const conHora = eventos.filter(([k]) => USO_CON_HORA.includes(k));
   try {
     await env.DB.batch([usoTabla(env)].concat(eventos.map(([k, n]) => env.DB.prepare(
       'INSERT INTO uso_web (dia, evento, n) VALUES (?1, ?2, ?3) ON CONFLICT(dia, evento) DO UPDATE SET n = n + excluded.n WHERE n < ?4'
     ).bind(dia, k, n, USO_TOPE_DIA))));
+    if (!conHora.length) return;
+    const sts = [usoHoraTabla(env)].concat(conHora.map(([k, n]) => usoHoraSuma(env, k, n)));
+    if (Math.random() < 0.05) sts.push(env.DB.prepare('DELETE FROM uso_hora WHERE dia < ?').bind(new Date(Date.parse(dia) - USO_HORA_DIAS * 86400e3).toISOString().slice(0, 10)));
+    await env.DB.batch(sts);
   } catch (e) {}
 }
 
 async function usoClics(env, dias) {
   const desde = new Date(Date.parse(madridNow().date) - (dias - 1) * 86400e3).toISOString().slice(0, 10);
   const r = await env.DB.batch([usoTabla(env),
-    env.DB.prepare('SELECT dia, evento, n FROM uso_web WHERE dia >= ? ORDER BY dia DESC, n DESC').bind(desde)]);
+    env.DB.prepare('SELECT dia, evento, n FROM uso_web WHERE dia >= ? ORDER BY dia DESC, n DESC').bind(desde),
+    usoHoraTabla(env),
+    env.DB.prepare('SELECT dia, hora, evento, n FROM uso_hora WHERE dia >= ? ORDER BY dia DESC, hora DESC').bind(desde),
+    usoDestinoTabla(env),
+    env.DB.prepare('SELECT dia AS fecha, parada, n FROM uso_destino WHERE dia >= ? ORDER BY dia DESC, n DESC').bind(desde)]);
+  const horas = new Map();
+  for (const x of r[3].results || []) {
+    const k = x.dia + ' ' + x.hora;
+    if (!horas.has(k)) horas.set(k, { fecha: x.dia, hora: x.hora });
+    horas.get(k)[x.evento] = x.n;
+  }
   const total = Object.fromEntries(USO_EVENTOS.map((k) => [k, 0])), por = new Map();
   for (const x of r[1].results || []) {
     total[x.evento] = (total[x.evento] || 0) + x.n;
     if (!por.has(x.dia)) por.set(x.dia, { fecha: x.dia });
     por.get(x.dia)[x.evento] = x.n;
   }
-  return { total: Object.fromEntries(Object.entries(total).sort((a, b) => b[1] - a[1])), dias: [...por.values()] };
+  return { total: Object.fromEntries(Object.entries(total).sort((a, b) => b[1] - a[1])), dias: [...por.values()], horas: [...horas.values()], destinos: r[5].results || [] };
 }
 
 // ---------- Horario programado (GTFS de Tranvías publicado en GitHub Pages) ----------
@@ -2611,16 +2690,19 @@ async function stateReady() {
   return stateOk;
 }
 
+// Falló por el límite de consultas, no porque iTranvías esté caído: se cuenta aparte (usoCupo).
+function errorCupo(m) { return Object.assign(new Error(m), { cupo: true }); }
+
 async function upstreamJSON(url, opts, clase) {
   await breakerLoad();
   if (Date.now() < breaker.until) {
-    throw new Error("iTranvías en pausa " + Math.ceil((breaker.until - Date.now()) / 1000) + " s (429)");
+    throw errorCupo("iTranvías en pausa " + Math.ceil((breaker.until - Date.now()) / 1000) + " s (429)");
   }
   const turno = await budgetTake(clase);
-  if (!turno) throw new Error("iTranvías: cupo agotado (presupuesto propio)");
+  if (!turno) throw errorCupo("iTranvías: cupo agotado (presupuesto propio)");
   if (turno > Date.now()) await new Promise((r) => setTimeout(r, turno - Date.now()));
   await upstreamSlot();
-  if (Date.now() < breaker.until) throw new Error("iTranvías en pausa (429)");
+  if (Date.now() < breaker.until) throw errorCupo("iTranvías en pausa (429)");
   const t0 = Date.now();
   let r, text;
   try {
@@ -2637,7 +2719,7 @@ async function upstreamJSON(url, opts, clase) {
     breaker.strikes = Math.min(breaker.strikes + 1, 6);
     breaker.until = Date.now() + Math.min(60e3 * 2 ** (breaker.strikes - 1), 30 * 60e3);
     await breakerSave();
-    throw new Error("iTranvías 429");
+    throw errorCupo("iTranvías 429");
   }
   let j;
   try {

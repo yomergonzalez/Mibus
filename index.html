@@ -719,7 +719,7 @@ header{background:#0f2a44}.pane{background:var(--card);-webkit-backdrop-filter:n
   <p class="sub"><a href="lineas/">Todas las líneas, con paradas y horarios</a><br><a href="bus-personas-ciegas/">Bus en voz alta para personas ciegas o con baja visión</a><br><a href="asistentes-ia/">Usarlo desde Claude o ChatGPT</a></p>
   <h3 class="lab" id="alines-t">Líneas</h3><div class="alines" role="group" aria-labelledby="alines-t"><button type="button" class="chip" data-linea="1" style="--lc:#982135" aria-label="Línea 1">1</button><button type="button" class="chip" data-linea="1A" style="--lc:#E46078" aria-label="Línea 1A">1A</button><button type="button" class="chip" data-linea="2" style="--lc:#FDB515" aria-label="Línea 2">2</button><button type="button" class="chip" data-linea="2A" style="--lc:#FDCB5A" aria-label="Línea 2A">2A</button><button type="button" class="chip" data-linea="3" style="--lc:#C0910F" aria-label="Línea 3">3</button><button type="button" class="chip" data-linea="3A" style="--lc:#D3B255" aria-label="Línea 3A">3A</button><button type="button" class="chip" data-linea="4" style="--lc:#00B17A" aria-label="Línea 4">4</button><button type="button" class="chip" data-linea="5" style="--lc:#6792BC" aria-label="Línea 5">5</button><button type="button" class="chip" data-linea="6" style="--lc:#F96B09" aria-label="Línea 6">6</button><button type="button" class="chip" data-linea="6A" style="--lc:#FC9751" aria-label="Línea 6A">6A</button><button type="button" class="chip" data-linea="7" style="--lc:#019FA2" aria-label="Línea 7">7</button><button type="button" class="chip" data-linea="11" style="--lc:#F94F8E" aria-label="Línea 11">11</button><button type="button" class="chip" data-linea="12" style="--lc:#019F02" aria-label="Línea 12">12</button><button type="button" class="chip" data-linea="12A" style="--lc:#4DB94C" aria-label="Línea 12A">12A</button><button type="button" class="chip" data-linea="14" style="--lc:#025BBF" aria-label="Línea 14">14</button><button type="button" class="chip" data-linea="17" style="--lc:#A15011" aria-label="Línea 17">17</button><button type="button" class="chip" data-linea="20" style="--lc:#982135" aria-label="Línea 20">20</button><button type="button" class="chip" data-linea="21" style="--lc:#355787" aria-label="Línea 21">21</button><button type="button" class="chip" data-linea="22" style="--lc:#934165" aria-label="Línea 22">22</button><button type="button" class="chip" data-linea="23" style="--lc:#8E47AD" aria-label="Línea 23">23</button><button type="button" class="chip" data-linea="23A" style="--lc:#AE7FC5" aria-label="Línea 23A">23A</button><button type="button" class="chip" data-linea="24" style="--lc:#056E74" aria-label="Línea 24">24</button><button type="button" class="chip" data-linea="BUH" style="--lc:#35264F" aria-label="Línea BUH">BUH</button><button type="button" class="chip" data-linea="UDC" style="--lc:#D61D3F" aria-label="Línea UDC">UDC</button></div>
 </section>
-<footer>Horas reales de iTranvías (Compañía de Tranvías de A Coruña). Se actualiza cada 30 s. Visitas y botones pulsados contados de forma anónima, sin cookies. <button type="button" id="usono">No contar mi uso</button></footer>
+<footer>Horas reales de iTranvías (Compañía de Tranvías de A Coruña). Se actualiza cada 30 s. Contamos de forma anónima y sin cookies las visitas, su hora, de qué web llegan, los botones pulsados y la parada más cercana al destino buscado. <button type="button" id="usono">No contar mi uso</button></footer>
 <script>
 {
 
@@ -728,6 +728,12 @@ header{background:#0f2a44}.pane{background:var(--card);-webkit-backdrop-filter:n
 const PROXY = "https://mibus.ygmessiah.workers.dev";
 // Cuenta de uso anónima (uso.js). Si no cargó, no pasa nada.
 function uso(ev) { if (window.USO) window.USO.n(ev); }
+function usoVio() { if (window.USO) window.USO.vio(); } // hay algún bus en pantalla
+// A dónde se busca ir: la parada más cercana al destino, sin lo escrito ni el punto. Los destinos ya guardados no cuentan.
+function usoDestino(d) {
+  if (!window.USO || !d.pos) return;
+  const p = LIB.P.paradasCerca(d.pos, 1000, 1)[0]; if (p) window.USO.destino(String(p.id));
+}
 async function tryFetch(url, ms) {
   const c = new AbortController(); const t = setTimeout(() => c.abort(), ms);
   try { const r = await fetch(url, { signal: c.signal }); if (!r.ok) throw new Error(r.status); return JSON.parse(await r.text()); }
@@ -1490,6 +1496,7 @@ function renderList(stops) {
   const first = elLlegando(elegido, favs, atPin[0] ? lPin : undefined) || elegido;
   if (first && first !== elegido || cercaLlega(first)) { first.miss = false; first.quiza = true; }
   heroBus = first || null;
+  if (heroBus && !tapada()) usoVio();
   avisaSal(viaS ? null : heroBus);
   // Si aun así es del horario y hay buses en vivo de esa línea, se dice.
   const sigVivo = first && first.prog ? all.find((b) => !b.prog && !b.miss && b.linea === first.linea && b.stop === first.stop && b.at > first.at) : null;
@@ -1720,6 +1727,7 @@ async function loadStop(id, sec) {
 // iTranvías» y luego horario programado en amarillo). Al destaparla se pide lo que esté viejo.
 const tapada = () => { try { return !$('home').hidden || !!PB || !!W || !!VZ; } catch (e) { return false; } }; // PB/W/VZ se declaran más abajo
 function refreshSiViejo() {
+  if (heroBus && !tapada()) usoVio(); // la lista ya estaba pintada debajo
   if (busy || tapada()) return;
   if (cfg[tab].some((x) => !data[x.id] || Date.now() - data[x.id].at > 25000)) refresh();
 }
@@ -2434,6 +2442,7 @@ function pbRender() {
   $('pb-t').textContent = pbName(id);
   const gtfs = LIB ? LIB.P.lineasDe(id).map(Number) : [];
   const bs = busesOf(id, null), by = new Map();
+  if (bs.length) usoVio();
   for (const l of gtfs) by.set(l, []);
   for (const b of bs) { const l = Number(b.linea); if (!by.has(l)) by.set(l, []); by.get(l).push(b); }
   const ls = [...by.keys()].sort((a, b) => ((b === PB.linea) - (a === PB.linea)) || ((by.get(a)[0] || { at: Infinity }).at - (by.get(b)[0] || { at: Infinity }).at) || a - b);
@@ -2615,6 +2624,7 @@ function vzPinta() {
   if (!VZ.sitio) { pinta($('vzbody'), ''); return; }
   const now = Date.now(), ls = MiBusVoz.porLinea(vzBuses());
   let h = '';
+  if (ls.length) usoVio();
   if (ls.length) h += '<h3>Próximos buses</h3><ul>' + ls.map((b) => {
     const on = !!VZ.aviso && Number(VZ.aviso.linea) === Number(b.linea), n = vzNombre(b);
     return '<li class="vzl" data-l="' + esc(b.linea) + '"><p translate="no"><b>' + esc(VF.linea(b.n) + ', ' + VF.cuando(on ? VZ.aviso : b, now)) + '</b> <span>' + esc(n.replace(/^[^,]*, /, '')) + '</span></p>' +
@@ -3627,6 +3637,7 @@ async function goTo(d, anyway, sinEsperar) {
   if ($('home').hidden) return;
   const pl = planear(o.pos, d.pos, null, null, anyway);
   addRecent(d);
+  if (!anyway) usoDestino(d);
   const ida = chosenStops(tempSel(pl.ida));
   if (!ida.length) { uso(pl.slower || pl.walkMin <= 15 ? 'ruta_mejor_andando' : 'ruta_sin_bus'); H.msg = sinBus(pl, d); hBody(); $('home').scrollTop = 0; return; }
   // Las opciones con cambio no miran si andando llegas antes (p. ej. casa → Praza das Conchiñas, a una calle).

@@ -1,9 +1,13 @@
 /*
  * Qué se usa y qué no: cuenta toques por botón, sin saber de quién son.
  *
- * Solo sale del navegador el nombre del botón (de la lista EV) y cuántas veces. Nunca qué parada, línea o destino,
- * lo escrito en el buscador, la ubicación, la hora ni un identificador. El Worker (/api/uso) lo suma en un total
- * por día. Por eso no puede decir cuántas personas hay ni si alguien vuelve: solo totales.
+ * Solo sale del navegador el nombre del botón (de la lista EV) y cuántas veces. Nunca la
+ * línea, lo escrito en el buscador, la ubicación ni un identificador. De los destinos buscados, aparte, solo el número
+ * de la parada más cercana (destino()). El Worker (/api/uso) lo suma en un total por día y,
+ * solo aperturas y búsquedas, también por hora. Por eso no puede decir cuántas personas hay ni si alguien vuelve.
+ *
+ * De dónde viene cada apertura se reduce aquí a una palabra de ORIGENES (de_google, de_anuncio…); la dirección de la
+ * que viene no sale del navegador. ve_<origen>: esa apertura llegó a ver algún bus. Nada se guarda en el dispositivo.
  *
  * No cuenta en localhost, con «No rastrear» o Global Privacy Control activos, ni si se pulsó «No contar mi uso»
  * en el pie (clave skipgc, la misma que respeta GoatCounter: un solo botón apaga los dos).
@@ -93,15 +97,45 @@
   // Sin botón: los apunta el código con USO.n('…').
   var SUELTOS = ['abre_web', 'abre_app', 'abre_enlace_parada', 'busca', 'busca_sin_resultado',
     'ruta_ok', 'ruta_mejor_andando', 'ruta_sin_bus', 'ruta_sin_origen'];
+  // paginas: desde nuestras páginas de líneas y demás (a ellas se suele llegar por Google). otro_enlace: un ?ref= que
+  // no está en REF. directo: no se sabe (enlace por WhatsApp, dirección escrita, favorito, pestaña recargada).
+  var ORIGENES = ['anuncio', 'facebook', 'pagina_fb', 'instagram', 'google', 'buscador', 'ia', 'qr', 'compartido',
+    'paginas', 'otra_web', 'otro_enlace', 'directo', 'app'];
+  SUELTOS = SUELTOS.concat(ORIGENES.map(function (o) { return 'de_' + o; }), ORIGENES.map(function (o) { return 've_' + o; }));
+  // Hasta dónde llega la gente: cada paso cuenta una vez por apertura, por muchos toques que haga (ver el bus es ve_).
+  // Son totales sueltos: no se sabe qué pasos dio cada cual ni en qué orden.
+  var PASOS = {
+    paso_busca: ['busca'],
+    paso_destino: ['ruta_ok', 'ruta_mejor_andando', 'ruta_sin_bus'],
+    paso_guarda: ['trayecto_guardar_destino', 'trayecto_guardar_parada', 'parada_guardar', 'guardar_confirmar', 'asistente_guardar'],
+    paso_inicio: ['cabecera_inicio', 'parada_inicio', 'trayecto_inicio']
+  };
+  SUELTOS = SUELTOS.concat(Object.keys(PASOS));
+  var REF = { 'anuncio': 'anuncio', 'facebook': 'facebook', 'pagina-fb': 'pagina_fb', 'instagram': 'instagram', 'qr': 'qr',
+    'share': 'compartido', 'link': 'compartido', 'parada-qr': 'qr', 'parada-share': 'compartido', 'parada-link': 'compartido' };
+  // El ?ref= de nuestros enlaces manda; si no hay, la web de la que viene. Devuelve null si no es una visita nueva:
+  // cambiar de idioma recarga la página desde ella misma.
+  function origen(busca, viene, casa) {
+    var m = /[?&]ref=([^&#]*)/.exec(busca || ''), h = /^[a-z-]+:\/\/([^\/?#:]+)([^?#]*)/i.exec(viene || ''), host = h ? h[1].toLowerCase() : '';
+    if (host && host === casa) { if (/^(\/(index\.html)?)?$/.test(h[2])) return null; if (!m) return 'paginas'; }
+    if (m) return Object.prototype.hasOwnProperty.call(REF, m[1]) ? REF[m[1]] : 'otro_enlace';
+    if (/(^|\.)(facebook\.com|fb\.com|fb\.me)$|^com\.facebook\./.test(host) || /[?&]fbclid=/.test(busca || '')) return /instagram/.test(host) ? 'instagram' : 'facebook';
+    if (!host) return 'directo';
+    if (/(^|\.)instagram\.com$|^com\.instagram\./.test(host)) return 'instagram';
+    if (/(^|\.)(chatgpt\.com|openai\.com|claude\.ai|perplexity\.ai)$|^(gemini\.google|copilot\.microsoft)\.com$/.test(host)) return 'ia';
+    if (/^(www\.)?google\.[a-z.]+$|^com\.google\.android\.googlequicksearchbox$/.test(host)) return 'google';
+    if (/(^|\.)(bing\.com|duckduckgo\.com|ecosia\.org|qwant\.com|search\.yahoo\.com|search\.brave\.com|yandex\.[a-z]+)$/.test(host)) return 'buscador';
+    return 'otra_web';
+  }
 
   function nombre(el) {
     if (!el || !el.closest) return null;
     for (var i = 0; i < EV.length; i++) if (el.closest(EV[i][1])) return EV[i][0];
     return null;
   }
-  if (typeof document === 'undefined') { module.exports = { EV: EV, SUELTOS: SUELTOS, nombre: nombre }; return; }
+  if (typeof document === 'undefined') { module.exports = { EV: EV, SUELTOS: SUELTOS, ORIGENES: ORIGENES, PASOS: PASOS, nombre: nombre, origen: origen }; return; }
 
-  var cola = {}, timer = 0;
+  var cola = {}, destinos = {}, dados = {}, timer = 0;
   function apagado() { try { return localStorage.getItem(NO) === 't'; } catch (e) { return false; } }
   function cuenta() {
     return !/^(localhost|127\.|\[::1\]|$)/.test(location.hostname) && !navigator.globalPrivacyControl &&
@@ -110,16 +144,29 @@
   function n(ev) {
     if (!cuenta()) return;
     cola[ev] = (cola[ev] || 0) + 1;
+    for (var p in PASOS) if (!dados[p] && PASOS[p].indexOf(ev) >= 0) { dados[p] = true; cola[p] = 1; }
     if (!timer) timer = setTimeout(envia, 15000); // junta los toques: una petición, no una por botón
   }
+  // Parada más cercana al destino buscado: solo su número, nunca lo escrito ni el punto exacto.
+  function destino(id) {
+    if (!cuenta() || !/^\d{1,5}$/.test(id)) return;
+    destinos[id] = (destinos[id] || 0) + 1;
+    if (!timer) timer = setTimeout(envia, 15000);
+  }
+  // Va en su propio envío: el Worker no recibe el destino junto a los toques ni al origen.
+  function manda(o) { try { navigator.sendBeacon(URL_USO, JSON.stringify(o)); } catch (e) {} }
   function envia() {
     clearTimeout(timer); timer = 0;
-    var c = cola; cola = {};
-    if (!Object.keys(c).length || !cuenta()) return;
+    var c = cola, d = destinos; cola = {}; destinos = {};
+    if (!cuenta()) return;
     // Texto plano: así no hay consulta previa de CORS. Si falla, se pierde: contar nunca estorba a la app.
-    try { navigator.sendBeacon(URL_USO, JSON.stringify(c)); } catch (e) {}
+    if (Object.keys(c).length) manda(c);
+    if (Object.keys(d).length) manda({ destinos: d });
   }
-  window.USO = { n: n };
+  // La pantalla ya enseña algún bus (lo llama index.html en cada repintado): se cuenta una vez por apertura.
+  var de = null, visto = false;
+  function vio() { if (visto || document.hidden) return; visto = true; if (de) n('ve_' + de); }
+  window.USO = { n: n, vio: vio, destino: destino };
 
   // En captura: antes de que el botón actúe y se repinte. isTrusted: solo toques de verdad, no los .click() del código.
   document.addEventListener('click', function (e) {
@@ -128,13 +175,22 @@
   }, true);
 
   var fuera = 0;
-  function abre() {
+  function abre(otraVez) {
     var app = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+    // Recargar o volver a una pestaña de antes no es llegar otra vez desde el anuncio.
+    var nav = window.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    if (nav && nav.type !== 'navigate') otraVez = true;
+    var o = otraVez ? 'directo' : origen(location.search, document.referrer, location.hostname);
+    visto = false; dados = {};
+    // Cambio de idioma: no es otra apertura. Si el enlace traía ?ref=, aún puede llegar a ver un bus.
+    if (!o) { de = !app && /[?&]ref=/.test(location.search) ? origen(location.search, '', '') : null; return; }
+    de = app ? 'app' : o;
     n(app ? 'abre_app' : 'abre_web');
+    n('de_' + de);
   }
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) { fuera = Date.now(); envia(); return; }
-    if (fuera && Date.now() - fuera > 30 * 60000) abre(); // media hora fuera: otra apertura
+    if (fuera && Date.now() - fuera > 30 * 60000) abre(true); // media hora fuera: otra apertura
   });
   addEventListener('pagehide', envia);
   abre();
@@ -144,7 +200,7 @@
     var b = document.getElementById('usono'); if (!b) return;
     function pinta() { b.textContent = apagado() ? 'Volver a contar mi uso' : 'No contar mi uso'; }
     b.onclick = function () {
-      cola = {};
+      cola = {}; destinos = {};
       try { if (apagado()) localStorage.removeItem(NO); else localStorage.setItem(NO, 't'); } catch (e) {}
       pinta();
     };
