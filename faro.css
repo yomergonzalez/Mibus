@@ -18,6 +18,8 @@ body{background:var(--bg)}
 .mar{position:relative;height:calc(376*var(--u));border-bottom:1px solid var(--line)}.corta .mar{height:calc(340*var(--u))}.mini{--u:.8px}
 .farito{position:absolute;right:max(26px,calc(50vw - 294px));bottom:0;width:calc(66*var(--u));height:calc(132*var(--u))}
 .f1{fill:light-dark(#0f2a44,#41607d)}.f2{fill:light-dark(#2f5273,#2c4a66)}.f3{fill:light-dark(#0f2a44,#6f8daa)}.f4{fill:var(--verde)}
+/* La barra de estado del iPhone (iOS 26) toma el color de lo que esté fijo arriba, no de theme-color: sin esto cogía el fondo claro y difuminaba el logo. */
+body::before,.wiz::before{content:"";position:fixed;z-index:9;top:0;left:0;right:0;height:6px;background-color:#0f2a44;pointer-events:none}
 body.editing .mar{height:calc(76px + env(safe-area-inset-top));overflow:hidden}body.editing .farito,body.editing .prox{display:none}
 
 header{background:none;color:var(--ink);padding:max(12px,env(safe-area-inset-top)) 22px 0}.mar .live{margin-right:-10px}
@@ -51,6 +53,9 @@ header{background:none;color:var(--ink);padding:max(12px,env(safe-area-inset-top
 .pasa.llega{margin-top:calc(14*var(--u))}.pasa.llega .big{font-size:calc(80*var(--u));letter-spacing:-.04em;margin-bottom:calc(10*var(--u))}
 .pasa .st{margin-left:8px;padding:0;background:none;color:var(--ink);font-size:inherit;font-style:normal;gap:6px}.pasa .st.live{color:var(--verde)}.pasa .st::before{margin:0;width:8px;height:8px;animation:none;background-color:var(--verde)}.pasa .st.old::before{background-color:light-dark(#8a5300,#ffcf7a)}.pasa .st.sched::before{width:14px;height:14px;background-color:currentColor}.pasa.llega .st{margin-left:0}.pasa .st.now{color:var(--go)}.pasa .st.now::before{background-color:var(--go)}
 .min.live::before,.big.live::before,.st.live::before,.vleg i{animation:none}
+
+/* «Llegando», en el sitio de los minutos y con su misma altura: nada se mueve al cambiar. */
+.nu.ya{align-items:flex-end}.nu.ya .n{font-size:calc(56*var(--u))!important;line-height:1;letter-spacing:-.03em;margin:0;white-space:nowrap}
 
 /* ---------- El trayecto: de dónde a dónde ---------- */
 .hoja{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:10px 22px 0}
@@ -107,7 +112,7 @@ main,.hero{grid-template-columns:minmax(0,1fr)}
 .hero .sb small{grid-column:2;font-size:14px!important;line-height:1.3;color:var(--mute)}.hero .sb .aqui{color:var(--verde)}.hero .sb i{font-style:normal;font-weight:500;font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
 /* Sin flecha, para que el nombre quepa en una línea; el subrayado dice que se toca. */
 .hero .stpb>svg,.hero .ride>svg{display:none}
-.hero .ride .pi{position:relative}.hero .ride .pi::before{content:"";position:absolute;left:6px;bottom:calc(100% - 1px);height:25px;border-left:2px dotted var(--mute)}.porque{margin:0;font-size:15px}.then>span{font-size:14px}
+.hero .ride .pi{position:relative}.hero .ride .pi::before{content:"";position:absolute;left:6px;bottom:calc(100% - 1px);height:25px;border-left:2px dotted var(--mute)}.porque{margin:0;font-size:15px}.then>span{font-size:16px;font-weight:400;color:var(--ink)}.then .cual{display:inline-flex;align-items:center;gap:8px}.then .t.gone{opacity:1}
 /* En los móviles más estrechos, solo la estrella (el texto sigue para el lector de pantalla): así los nombres no se parten. */
 @media (max-width:340px){.hero .fila .savb{font-size:0;gap:0;min-width:44px;margin-right:-10px}.hero .sb>span:first-child{min-width:0;font-size:13px}.hero .stpb,.hero .ride{gap:8px}}
 /* «Si pierdes este» ya no es el viaje: lo separa una línea de lado a lado, y otra entre cada bus (Yomer, 28 dic: «más división a las otras horas»). */
