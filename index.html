@@ -84,7 +84,7 @@ h1.brand svg{flex:none;margin:-2px 0 -4px -3px}
 .svq{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0}
 .svq button{min-height:44px;padding:0 16px;border-radius:22px;border:0;background:var(--bg);color:var(--ink);font:700 15px Texto,system-ui,sans-serif}
 .svq button[aria-pressed=true]{background:var(--ink);color:var(--card)}
-#svsheet{z-index:35}
+#svsheet{z-index:35}#mgsheet{z-index:38}
 #hzsheet{z-index:38}#hzsheet .pane{gap:10px;padding-top:8px}
 .hzdays{display:flex;gap:6px;flex-wrap:wrap}.hzdays button,.hzdays label{min-height:40px;padding:0 14px;border-radius:20px;border:0;background:var(--bg);color:var(--ink);font:700 14px Texto,system-ui,sans-serif;display:inline-flex;align-items:center;gap:6px}
 .hzdays{flex-direction:column;align-items:stretch}.hzchips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.hzchips button{flex:none}.hzdays label{align-self:flex-start}.hzdays label.on{background:var(--ink);color:var(--card)}
@@ -236,7 +236,7 @@ main{max-width:640px;margin:0 auto;padding:10px 10px 14px;display:grid;gap:10px}
 .mid{min-width:0}
 .pf{display:grid;grid-template-columns:108px minmax(0,1fr) auto;gap:8px;align-items:center;margin:8px 0}
 .pf label{font-size:14px;font-weight:700;grid-column:1/-1;margin-bottom:-2px}
-/* «Cambiar» cuánto antes llegar a la parada: junto al «Sal en» y bajo «¿Qué bus cojo?» */
+/* «Cambiar» cuánto antes llegar a la parada: en la hoja de la parada y bajo «¿Qué bus cojo?» */
 .mgch{flex:none;min-height:44px;padding:0 8px;margin:-6px -6px -6px auto;border:0;border-radius:10px;background:transparent;color:inherit;font:800 14px Texto,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}
 .mgline{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);margin-top:4px;padding-top:4px;font-size:13px;color:var(--mute)}.mgline .mgch{color:var(--redtx);margin:0 -8px 0 auto}
 .mgopts{display:flex;gap:8px;margin:6px 0 4px}.mgopts button{flex:1;min-width:0;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:800 15px Texto,system-ui,sans-serif;padding:0 4px}
@@ -581,6 +581,7 @@ header{background:#0f2a44}.pane{background:var(--card);-webkit-backdrop-filter:n
       <button class="sx" id="stx" aria-label="Cerrar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="schips" id="stchips"></div>
     <div id="stleave" aria-live="polite"></div>
+    <div class="mgline" id="stmg" hidden><span id="stmgt"></span><button class="mgch" id="stmgb" aria-haspopup="dialog">Cambiar</button></div>
     <button class="pbsave" id="stall">Todos los buses de esta parada</button>
     <a class="bigbtn" id="stgo" target="_blank" rel="noopener"></a>
     <button class="bigbtn sec" id="stok" hidden>Listo</button>
@@ -706,6 +707,7 @@ header{background:#0f2a44}.pane{background:var(--card);-webkit-backdrop-filter:n
     <div class="vh" id="vzlive" aria-live="assertive" translate="no"></div>
   </div>
 </div>
+<div class="vh" id="salya" role="status" aria-live="polite"></div>
 <div class="toast off" id="toast" role="status" aria-live="polite"></div>
 <section class="card about" aria-labelledby="about-t">
   <h2 id="about-t">Bus urbano de A Coruña en tiempo real</h2>
@@ -994,10 +996,10 @@ function asoma() {
     const tapada = (y) => filas.find((f) => { const r = f.getBoundingClientRect(); return (f.matches('.luego') ? r.bottom - 10 : r.top + 26) > y; }); // con el título a la vista, basta
     asomaA = tapada(tope) && tapada(tope - 34);
     // «Tu parada» cortada por la barra, con solo el borde a la vista: baja entera y la línea de abajo dice que está.
-    // El hueco que deja se reparte entre las filas del viaje.
+    // El hueco que deja se reparte entre las filas del viaje; «Subes en» y «Bajas en» van juntas y cuentan como una.
     const gh = $('list').querySelector('.gh'), tj = gh && gh.nextElementSibling, he = $('list').querySelector('.hero');
     if (gh && tj && he) {
-      const n = he.children.length - (he.querySelector('.lgh') ? 2 : 1), aire = parseFloat(he.style.getPropertyValue('--aire')) || 0;
+      const n = he.children.length - (he.querySelector('.lgh') ? 2 : 1) - (he.querySelector('.fila + .ride') ? 1 : 0), aire = parseFloat(he.style.getPropertyValue('--aire')) || 0;
       const y0 = gh.getBoundingClientRect().top + scrollY - (parseFloat(gh.style.marginTop) || 10) - n * aire;
       const falta = tope < Infinity ? tope + 14 - y0 : 0, alto = tj.getBoundingClientRect().top - gh.getBoundingClientRect().top;
       const corta = falta > 24 && y0 + 10 + alto + 110 > tope, a = corta ? Math.min(14, Math.max(0, Math.floor((falta - 64) / n))) : 0;
@@ -1133,8 +1135,12 @@ const ICON = {
 };
 const ICON_CHEVR = '<svg class="sc" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
 // «📍 Ronda de Nelle 109 ›» en la tarjeta grande: abre el mapa, con los metros y lo que pone el bus (Yomer, 27 dic: menos texto).
-function stopBtn(id) {
-  return '<button class="stpb" data-map="' + id + '" aria-haspopup="dialog"><span class="pi">' + ICON.pin + '</span><span><span class="vh">Subes en </span><b>' + esc(stopName(id)) + '</b></span>' +
+// Debajo, lo que andas hasta ella (Yomer, 28 dic): antes iba en una fila «Sal en X min» que quitaba protagonismo a los minutos.
+function stopBtn(id, b) {
+  const base = walkBase(), desde = base && base.desde !== names(cfg).from ? base.desde : null; // «desde Casa» sobra si es lo que pone el trayecto
+  const pie = !b || b.walk == null ? '' : b.walk === 0 ? '<small class="aqui">Ya estás en la parada</small>'
+    : '<small><span>' + Math.max(1, b.walk - margen()) + ' min andando</span>' + (desde ? ' desde ' + esc(desde) : '') + '</small>';
+  return '<button class="stpb" data-map="' + id + '" aria-haspopup="dialog"><span class="pi">' + ICON.pin + '</span><span class="sb"><span>Subes en </span><b>' + esc(stopName(id)) + '</b>' + (pie && '<span class="vh">, </span>') + pie + '</span>' +
     '<span class="vh">Ver parada</span>' + ICON.chev + '</button>';
 }
 // «🏁 Bajas en Torre de Hércules · Llegas sobre las 12:00» bajo la parada de la tarjeta grande. Lo que dura el bus, lo que andas
@@ -1149,37 +1155,41 @@ function rideRow(b, pq) {
   // Ronda 2 (n.º 10): se toca para ver en el mapa dónde bajas y lo que andas hasta el destino; y qué pone el bus delante.
   const e = tripEnds();
   return '<button class="ride" data-baja="' + esc(g.bajaId) + '" data-bl="' + esc(b.linea) + '" data-pie="' + g.pie + '" data-bus="' + g.bus + '" data-hacia="' + esc(g.hacia || '') + '"' + (pq ? ' data-pq="' + esc(pq) + '"' : '') + ' aria-haspopup="dialog">' +
-    '<span class="pi">' + ICON.flag + '</span><span><b>Bajas en ' + esc(g.baja) + '</b><small>Llegas sobre las ' + llega + '</small>' +
-    '</span>' + ICON.chev + '</button>';
+    '<span class="pi">' + ICON.flag + '</span><span class="sb"><b><span>Bajas en </span><span>' + esc(g.baja) + '</span></b></span>' + ICON.chev +
+    '<small><span class="vh">Llegas sobre las ' + llega + '</span><span aria-hidden="true">Llegas</span><i aria-hidden="true" translate="no">' + llega + '</i></small></button>';
 }
-// Cuándo salir para el bus grande: con ubicación, «Sal en X min»; sin ella, botón que la pide explicando para qué.
+// Aviso encima de la parada, solo si hace falta: vas justo, no llegas o el bus ya está. Con tiempo no sale nada; el
+// «Sal en X min» está en la hoja de la parada (stUpdate). Sin ubicación, el botón que la pide explicando para qué.
 function leaveBox(b) {
   if (b.walk == null) {
     if (here || locDenied || !navigator.geolocation) return '';
-    return '<button class="locbtn" data-a="loc">' + ICON.nav + '<span><b>¿Cuándo tengo que salir?</b><small>Activa la ubicación y te lo digo</small></span></button>';
+    return '<button class="locbtn" data-a="loc">' + ICON.nav + '<span><b>¿Te da tiempo a llegar?</b><small>Activa la ubicación y te lo digo</small></span></button>';
   }
   if (b.miss) return '<div class="leave bad">' + ICON.walk + '<span><b>No llegas andando</b><small>Es el próximo, pero no da tiempo</small></span></div>';
-  if (b.walk === 0) return '<div class="leave ok">' + ICON.walk + '<span><b>' + (b.left === 0 && b.linea != null && !b.prog && !b.old ? 'Ya está aquí' : 'Ya estás en la parada') + '</b></span></div>';
-  // Con tiempo, solo lo que andas: el margen con el que llegas está en «Cambiar» (Yomer, 27 dic). Si ya vas justo
-  // («¡Sal ya!») sí se cuenta entero, que es cuando hace falta saber si llegas.
-  // «desde Casa» sobra si es lo que pone justo encima, en el trayecto.
-  const s = b.left - b.walk, base = walkBase(), desde = base && base.desde !== names(cfg).from ? base.desde : null;
-  return '<div class="leave ' + (s < 5 ? 'bad' : s < 10 ? 'warn' : 'ok') + '">' + ICON.walk + '<span><b>' + (s <= 0 ? '¡Sal ya!' : 'Sal en ' + s + ' min') + '</b><small>' + (s > 0 ? '<span>' + Math.max(0, b.walk - margen()) + ' min andando</span>' + (desde ? ' desde ' + esc(desde) : '') : leaveWhy(b.walk, b.left, desde).replace(/ \(no da para[^)]*\)/, '')) + '</small></span>' +
-    '<button class="mgch" data-a="mg" aria-haspopup="dialog" aria-label="Cambiar margen: ahora llegas ' + margen() + ' minutos antes a la parada">Cambiar<span class="vh"> margen</span></button></div>';
+  if (b.walk === 0) return b.left === 0 && b.linea != null && !b.prog && !b.old ? '<div class="leave ok">' + ICON.walk + '<span><b>Ya está aquí</b></span></div>' : '';
+  return vaJusto(b) ? '<div class="leave bad">' + ICON.walk + '<span><b>¡Sal ya!</b><small>' + alSalir(b) + '</small></span></div>' : '';
+}
+const vaJusto = (b) => !!b && b.walk > 0 && !b.miss && b.left <= b.walk;
+const teSobra = (b) => b.left - Math.max(0, b.walk - margen()); // saliendo ahora mismo
+function alSalir(b) { const n = teSobra(b); return n > 0 ? 'Llegas ' + n + ' min antes del bus' : 'Llegas justo'; }
+// El aviso aparece solo, así que el lector de pantalla lo dice una vez por bus (no en cada repintado).
+let avisado = '';
+function avisaSal(b) {
+  const k = vaJusto(b) ? b.stop + '-' + b.linea : '';
+  if (k === avisado || (k && $('list').inert)) return; // con una hoja abierta, espera a que se cierre
+  avisado = k; $('salya').innerHTML = k ? '<b>¡Sal ya!</b> <span>' + alSalir(b) + '</span>' : '';
 }
 // «4 min andando · llegas 3 min antes del bus»: walk ya lleva el margen dentro.
 // Si ya no da tiempo a salir con todo el margen («¡Sal ya!»), cuenta lo que de verdad te queda saliendo ahora.
-function leaveWhy(walk, left, desde) {
-  const m = margen(), real = Math.max(0, walk - m), s = left - walk;
+function leaveWhy(b) {
+  const m = margen(), real = Math.max(0, b.walk - m), buf = teSobra(b);
   const nw = (t) => '<span style="white-space:nowrap">' + t + '</span>'; // que corte por el «·», no a media frase
-  const buf = left - real;
-  const why = s > 0 ? (m ? 'llegas ' + m + ' min antes del bus' : 'llegas justo')
-    : (buf > 0 ? 'si sales ya, llegas ' + buf + ' min antes' : 'si sales ya, llegas justo') + (m && buf < m ? ' (no da para tus ' + m + ' de margen)' : '');
+  const why = b.left <= b.walk ? (buf > 0 ? 'si sales ya, llegas ' + buf + ' min antes' : 'si sales ya, llegas justo') + (m && buf < m ? ' (no da para tus ' + m + ' de margen)' : '') : m ? 'llegas ' + m + ' min antes del bus' : 'llegas justo';
   // Solo las frases cortas van sin cortar; la del margen es larga y en un iPhone se salía de la tarjeta.
-  return (desde ? nw(real + ' min andando') + ' desde ' + esc(desde) + ' · ' : nw(real + ' min andando ·') + ' ') + (why.length > 32 ? '<span>' + why + '</span>' : nw(why));
+  return nw(real + ' min andando ·') + ' ' + (why.length > 32 ? '<span>' + why + '</span>' : nw(why));
 }
 // En la cabecera de cada parada, solo cuánto se tarda andando (dato neutro, en gris).
-// El «Sal en X min» va únicamente en la tarjeta grande: repetido en cada parada («¡sal ya!» en rojo) confundía (Yomer, 28 nov).
+// Sin «Sal en X min»: repetido en cada parada («¡sal ya!» en rojo) confundía (Yomer, 28 nov).
 function goShort(b) {
   if (!b || b.walk == null) return '';
   if (b.walk === 0) return '<span class="go walk">estás aquí</span>';
@@ -1411,6 +1421,7 @@ function renderList(stops) {
   // Ronda 3 (P1): si el elegido es solo del horario y un bus en vivo igual de bueno pasa poco después, va ese.
   const first = (first0 && first0.prog && !first0.miss && mejorVivo(first0, (atPin[0] ? atPin : favs).filter((b) => !b.miss))) || first0;
   heroBus = first || null;
+  avisaSal(viaS ? null : heroBus);
   // Si aun así es del horario y hay buses en vivo de esa línea, se dice.
   const sigVivo = first && first.prog ? all.find((b) => !b.prog && !b.miss && b.linea === first.linea && b.stop === first.stop && b.at > first.at) : null;
   const fromPin = !!atPin[0];
@@ -1425,7 +1436,7 @@ function renderList(stops) {
   if (first && !hero) {
     const sv = guardada(first.stop);
     sobre = prox(first, fromPin ? 'Próximo en tu parada guardada' : hereOn && !first.miss ? 'Próximo al que llegas' : 'Próximo bus');
-    hero = '<section class="hero">' + leaveBox(first) + '<div class="fila">' + stopBtn(first.stop) + (sv ? estrellaBtn(first.stop) : guardarBtn(first.stop, first.linea)) + '</div>' + rideRow(first, atPin[0] ? '' : porQue(favs.filter((b) => !b.miss), first)) +
+    hero = '<section class="hero">' + leaveBox(first) + '<div class="fila">' + stopBtn(first.stop, first) + (sv ? estrellaBtn(first.stop) : guardarBtn(first.stop, first.linea)) + '</div>' + rideRow(first, atPin[0] ? '' : porQue(favs.filter((b) => !b.miss), first)) +
       (gone ? '<div class="then"><span>' + (gone.left <= 3 ? 'Está llegando, no te da tiempo:' : 'Antes pasa uno, no te da tiempo:') + '</span>' + tchip(gone) + '</div>' : '') +
       (sigVivo ? '<div class="vnote">Esta hora es la del horario y puede variar. El siguiente con hora real: ' + hhmm(sigVivo.at) + '</div>' : '') +
       (then.length ? '<h3 class="lgh" id="lg-t">Si pierdes este</h3><ul class="luego" role="list" tabindex="0" aria-labelledby="lg-t">' + then.map(luegoLi).join('') + '</ul>' : '') + '</section>';
@@ -1743,7 +1754,6 @@ $('list').onclick = (e) => {
     try { localStorage.setItem('mibus-a2hs', '1'); } catch (e) {}
     render(); return;
   }
-  if (b.dataset.a === 'mg') { openMg(b); return; }
   if (b.dataset.via) { viaPick[cfg.id + tab] = { v: b.dataset.via, t: Date.now() }; render(); const again = $('list').querySelector('[data-via="' + b.dataset.via + '"]'); if (again) again.focus(); return; }
   if (b.dataset.save) {
     const id = b.dataset.save, hero = !b.classList.contains('pinb');
@@ -1908,7 +1918,7 @@ $('res').onclick = (ev) => {
   render(); refresh();
   toast('Añadida: ' + stopName(id));
 };
-// Cuánto antes llegar a la parada (antes «margen al salir»): se cambia desde el «Sal en» o desde «¿Qué bus cojo?».
+// Cuánto antes llegar a la parada (antes «margen al salir»): se cambia desde la hoja de la parada o desde «¿Qué bus cojo?».
 const MG_OPTS = [0, 2, 3, 5, 10];
 function margenLabel() {
   const m = margen();
@@ -1920,13 +1930,13 @@ function renderMg() {
   const b = heroBus;
   if (b && b.walk && !b.miss) {
     const s = b.left - b.walk;
-    $('mgprev').innerHTML = '<div class="leave ' + (s < 5 ? 'bad' : s < 10 ? 'warn' : 'ok') + '">' + ICON.walk + '<span><small>Con el ' + esc(lineInfo(b.linea).n) + ' de las ' + hhmm(b.at) + '</small><b>' + (s <= 0 ? '¡Sal ya!' : 'Sal en ' + s + ' min') + '</b><small>' + leaveWhy(b.walk, b.left) + '</small></span></div>';
+    $('mgprev').innerHTML = '<div class="leave ' + (s < 5 ? 'bad' : s < 10 ? 'warn' : 'ok') + '">' + ICON.walk + '<span><small>Con el ' + esc(lineInfo(b.linea).n) + ' de las ' + hhmm(b.at) + '</small><b>' + (s <= 0 ? '¡Sal ya!' : 'Sal en ' + s + ' min') + '</b><small>' + leaveWhy(b) + '</small></span></div>';
   } else $('mgprev').innerHTML = '';
   const n = names(cfg);
   $('mgnote').textContent = 'Para ' + n.from + ' → ' + n.to + '. ' + (tab === 'ida' ? 'La vuelta' : 'La ida') + ' tiene su propio ajuste.';
 }
 function openMg(from) { mgFrom = from || null; renderMg(); capa('mgsheet', true); const on = $('mgopts').querySelector('[aria-pressed=true]'); if (on) on.focus(); }
-function closeMg() { capa('mgsheet', false); const f = mgFrom && document.contains(mgFrom) ? mgFrom : $('list').querySelector('[data-a=mg]') || $('mgplan'); if (f) f.focus(); }
+function closeMg() { capa('mgsheet', false); const f = mgFrom && document.contains(mgFrom) ? mgFrom : $('mgplan'); if (f) f.focus(); }
 $('mgopts').onclick = (e) => {
   const b = e.target.closest('[data-m]'); if (!b) return;
   try { localStorage.setItem(margenKey(), b.dataset.m); } catch (e) {}
@@ -1935,6 +1945,7 @@ $('mgopts').onclick = (e) => {
   if ($('pr').querySelector('.row')) runPlan();
 };
 $('mgplan').onclick = () => openMg($('mgplan'));
+$('stmgb').onclick = () => openMg($('stmgb'));
 $('mgok').onclick = closeMg;
 $('mgscrim').onclick = closeMg;
 $('mgsheet').addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMg(); });
@@ -2040,6 +2051,9 @@ function stUpdate() {
     box = '<div class="leave ' + cls + '">' + chip + '<span><b>' + big + '</b><small>' + small + '</small></span></div>';
   }
   pinta($('stleave'), box);
+  // El margen es del trayecto: solo desde su tarjeta, y si hay que andar.
+  $('stmg').hidden = ST.libre || cerca || !b || !b.walk;
+  $('stmgt').textContent = margen() ? 'Llegas a la parada ' + margen() + ' min antes del bus' : 'Llegas a la parada justo cuando pasa';
   // En la parada ya no hace falta «Cómo llegar»: queda «Listo».
   $('stgo').hidden = cerca; $('stok').hidden = !cerca; $('stnote').hidden = cerca || !q;
   if (q) { $('stgo').href = mapsLink(q); $('stgo').innerHTML = ICON.go + 'Cómo llegar andando'; }
@@ -2062,6 +2076,7 @@ function stUpdate() {
 }
 // La parada donde bajas: el mapa con la parada y tu destino, y cuánto andas desde ella.
 function stBaja() {
+  $('stmg').hidden = true;
   const id = ST.id, q = posOf(id) || (LIB && LIB.meta.pos[id]), B = ST.baja, d = B.dest || 'tu destino';
   $('st-sub').textContent = 'Parada nº ' + id + ' · aquí bajas';
   $('stchips').innerHTML = (B.bus ? '<span>' + ICON_BUS.replace(/width="12" height="12"/, 'width="16" height="16"') + '<b>' + B.bus + ' min</b> en bus</span>' : '') +
