@@ -169,6 +169,8 @@
   var P = function (x) { return Object.prototype.hasOwnProperty.call(EN, x) ? EN[x] : x; };
   var MES = { enero: 'January', febrero: 'February', marzo: 'March', abril: 'April', mayo: 'May', junio: 'June', julio: 'July', agosto: 'August', septiembre: 'September', octubre: 'October', noviembre: 'November', diciembre: 'December' };
   var DIA = { 'laborable': 'weekdays', 'día laborable': 'weekdays', 'sábado': 'Saturdays', 'domingo o festivo': 'Sundays and holidays' };
+  // «1,2 km» → «1.2 km»; «250 metros» (lo que oye quien usa lector de pantalla) → «250 metres».
+  function dist(d) { return d.replace(/^(\d+),(\d)/, '$1.$2').replace('kilómetro', 'kilometre').replace('metros', 'metres'); }
   var PAT = [
     [/^Ver la vuelta: de (.+) a (.+)$/, 'See the way back: from $1 to $2'],
     [/^Ver la ida: de (.+) a (.+)$/, 'See the way there: from $1 to $2'],
@@ -186,8 +188,10 @@
     [/^Guardar en Mis paradas (.+)$/, 'Save $1 in My stops'],
     [/^Quitar de Mis paradas (.+)$/, 'Remove $1 from My stops'],
     [/^(\d+) min a pie hasta (.+)$/, '$1 min walk to $2'],
-    [/^(\d+),(\d) km$/, '$1.$2 km'],
-    [/^La más cerca de ti · (.+)$/, function (m, d) { return 'Closest to you · ' + d.replace(/^(\d+),(\d) km$/, '$1.$2 km'); }],
+    [/^\d+(,\d)? (m|km|metros|kilómetros?)$/, function (d) { return dist(d); }],
+    [/^a (\d+(?:,\d)? (?:m|km|metros|kilómetros?))(?: de (.+))?$/, function (_, d, x) { return dist(d) + (!x ? ' away' : ' from ' + (x === 'ti' ? 'you' : x === 'allí' ? 'there' : P(x))); }],
+    [/^Añadir (.+), (a \d.+)$/, function (_, x, d) { return 'Add ' + x + ', ' + t(d); }],
+    [/^La más cerca de ti · (.+)$/, function (m, d) { return 'Closest to you · ' + dist(d); }],
     [/^El (\w+) de las (\d\d:\d\d) en (.+) · cambias al (\w+) de las (\d\d:\d\d) en (.+)$/, 'The $1 at $2 from $3 · change to the $4 at $5 at $6'],
     [/^En (.+) · cambias al (\w+) de las (\d\d:\d\d) en (.+)$/, 'From $1 · change to the $2 at $3 at $4'],
     [/^El bus pone «(.+)»$/, 'The bus says “$1”'],
@@ -214,7 +218,7 @@
     [/^(\d+) min a pie$/, '$1 min walk'],
     [/^Llegas sobre las (\d\d:\d\d)$/, 'You arrive around $1'],
     [/^Andando tardarías (\d+) min\.$/, 'Walking would take $1 min.'],
-    [/^El (\w+) no pasa cerca de (.+) \(su parada más cercana está a (.+)\)\.$/, function (m, l, x, d) { return 'Line ' + l + ' doesn’t run near ' + (x === 'ti' ? 'you' : x) + ' (its nearest stop is ' + d.replace(',', '.') + ' away).'; }],
+    [/^El (\w+) no pasa cerca de (.+) \(su parada más cercana está a (.+)\)\.$/, function (m, l, x, d) { return 'Line ' + l + ' doesn’t run near ' + (x === 'ti' ? 'you' : x) + ' (its nearest stop is ' + dist(d) + ' away).'; }],
     [/^Solo de madrugada los sábados, domingos y festivos: (.+)$/, function (m, x) { return 'Only in the early hours of Saturdays, Sundays and holidays: ' + x.replace(' y ', ' and '); }],
     [/^(.*\d\d:\d\d) y (\d\d:\d\d)$/, '$1 and $2'],
     [/^(\d+) m · sentido (.+)$/, function (_, m, d) { return m + ' m · towards ' + P(d); }],
@@ -225,8 +229,8 @@
     [/^Paradas cerca de (.+)$/, 'Stops near $1'],
     [/^Parada (.+): ver buses$/, 'Stop $1: see buses'],
     [/^Cuándo pasa el bus por (.+)$/, 'When the bus comes at $1'],
-    [/^Parada nº (\w+) · (\d+) línea(s?) · a (.+)$/, function (m, n, k, pl, d) { return 'Stop ' + n + ' · ' + k + ' line' + pl + ' · ' + d.replace(/^(\d+),(\d) km$/, '$1.$2 km') + ' away'; }],
-    [/^Parada nº (\w+) · a (.+)$/, function (m, n, d) { return 'Stop ' + n + ' · ' + d.replace(/^(\d+),(\d) km$/, '$1.$2 km') + ' away'; }],
+    [/^Parada nº (\w+) · (\d+) línea(s?) · a (.+)$/, function (m, n, k, pl, d) { return 'Stop ' + n + ' · ' + k + ' line' + pl + ' · ' + dist(d) + ' away'; }],
+    [/^Parada nº (\w+) · a (.+)$/, function (m, n, d) { return 'Stop ' + n + ' · ' + dist(d) + ' away'; }],
     [/^Guardada con la línea (\w+)\. Tócala para ver cuándo pasa$/, 'Saved with line $1. Tap it to see when it comes'],
     [/^Cómo llegar a (.+)$/, 'Directions to $1'],
     [/^Esta hora es la del horario y puede variar\. El siguiente con hora real: (\d\d:\d\d)$/, 'This time is from the timetable and may change. Next one with a live time: $1'],
@@ -263,7 +267,6 @@
     [/^En (.+)$/, 'At $1'],
     [/^Elige una fecha entre hoy y el (\d+) de (\w+)\.$/, function (_, d, m) { return 'Pick a date between today and ' + d + ' ' + (MES[m] || m) + '.'; }],
     [/^Horario de (.+?)( \(estimado: aún no está publicado el de ese día\))?$/, function (_, d, e) { return 'Timetable for ' + (DIA[d] || d) + (e ? ' (estimated: that day’s timetable isn’t out yet)' : ''); }],
-    [/^La más cerca de ti · (\d+) m$/, 'Closest to you · $1 m'],
     [/^Margen: (\d+) min$/, 'Buffer: $1 min'],
     [/^Margen: llegas (\d+) minutos? antes a la parada\. Cambiar$/, 'Buffer: you reach the stop $1 min early. Change'],
     [/^Para (.+) → (.+)\. La vuelta tiene su propio ajuste\.$/, function (_, a, b) { return 'For ' + P(a) + ' → ' + P(b) + '. The way back has its own setting.'; }],

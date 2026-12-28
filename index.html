@@ -1271,12 +1271,11 @@ function leaveWhy(b) {
   // Solo las frases cortas van sin cortar; la del margen es larga y en un iPhone se salía de la tarjeta.
   return nw(real + ' min andando ·') + ' ' + (why.length > 32 ? '<span>' + why + '</span>' : nw(why));
 }
-// En la cabecera de cada parada, solo cuánto se tarda andando (dato neutro, en gris).
-// Sin «Sal en X min»: repetido en cada parada («¡sal ya!» en rojo) confundía (Yomer, 28 nov).
-function goShort(b) {
-  if (!b || b.walk == null) return '';
-  if (b.walk === 0) return '<span class="go walk">estás aquí</span>';
-  return '<span class="go walk">' + ICON.walk + Math.max(1, b.walk - margen()) + ' min</span>';
+// En la cabecera de cada parada, a cuánto está, en metros: los minutos de esa tarjeta son siempre los del bus (Yomer, 28 dic:
+// «3 min» andando justo encima de «11 min» del bus se confundían). Los minutos andando se quedan en tu trayecto.
+function goShort(id) {
+  const m = calleA(id);
+  return m == null ? '' : '<span class="go walk">' + (m ? hablado('a ' + metrosTxt(m)) : 'estás aquí') + '</span>';
 }
 function tchip(b) {
   const why = (b.miss ? '<span class="vh"> (pasa antes del que te da tiempo)</span>' : '') + (b.prog ? '<span class="vh"> (según el horario)</span>' : b.ghost || b.old ? '<span class="vh"> (hora aproximada)</span>' : '<span class="vh"> (hora real)</span>');
@@ -1567,7 +1566,7 @@ function renderList(stops) {
       return '<div class="ln' + (x.fav ? '' : ' other') + '"><div class="chip" style="--lc:' + li.c + '" aria-hidden="true">' + esc(li.n) + '</div><div class="ts" role="list" aria-label="Línea ' + esc(li.n) + '">' + x.list.map(tli).join('') + '</div></div>';
     }).join('');
     const on = g.s.id === pinned;
-    return '<section class="stop' + (on ? ' pinned' : '') + '"><h3><button class="stopb" data-map="' + g.s.id + '" aria-haspopup="dialog" aria-label="Ver ' + esc(stopName(g.s.id)) + ' en el mapa">' + ICON.pin + '<span class="nm">' + esc(shortName(g.s.id)) + '</span>' + ICON_CHEVR + '</button>' + goShort(g.lead && g.lead.fav ? g.lead : null) +
+    return '<section class="stop' + (on ? ' pinned' : '') + '"><h3><button class="stopb" data-map="' + g.s.id + '" aria-haspopup="dialog" aria-label="Ver ' + esc(stopName(g.s.id)) + ' en el mapa">' + ICON.pin + '<span class="nm">' + esc(shortName(g.s.id)) + '</span>' + ICON_CHEVR + '</button>' + goShort(g.s.id) +
       (stops.length > 1 ? '<button class="pinb" data-save="' + g.s.id + '"' + (g.lead ? ' data-sl="' + esc(g.lead.linea) + '"' : '') + ' aria-pressed="' + guardada(g.s.id) + '" aria-label="' + (guardada(g.s.id) ? 'Quitar de Mis paradas ' : 'Guardar en Mis paradas ') + esc(stopName(g.s.id)) + '">' + ICON.star + '</button>' : '') + '</h3>' + body + '</section>';
   };
   const missed = favs.filter((b) => b.miss && !shown.has(b));
@@ -1631,14 +1630,20 @@ function walkBase() {
 // que el mapa (ronda 2, n.º 5: «6 min · 430 m» en la tarjeta y «8 min · 540 m» en la hoja).
 const RUTA = {};
 function walkTo(id) {
+  const m = calleA(id);
+  return m ? Math.max(1, Math.ceil(m / ANDAR_M_MIN)) + margen() : m;
+}
+// Metros por la calle hasta la parada: los del camino real si ya se pidió; si no, la línea recta más el rodeo de siempre.
+// 0 = ya estás en ella; null = no se sabe o está lejos.
+function calleA(id) {
   const base = walkBase(); if (!base) return null;
   const q = posOf(id); if (!q) return null;
   const m = km(base.p, q) * 1000;
   if (m > 2000) return null;
   // «Ya estás en la parada» solo con GPS (dentro de su error): sin margen. Desde un punto escrito, al menos 1 min.
   if (!base.desde && m < Math.max(60, here.acc)) return 0;
-  const r = RUTA[id], calle = r && km(r.de, base.p) < 0.06 ? r.m : m * RODEO;
-  return Math.max(1, Math.ceil(calle / ANDAR_M_MIN)) + margen();
+  const r = RUTA[id];
+  return Math.max(1, r && km(r.de, base.p) < 0.06 ? r.m : m * RODEO);
 }
 // Ubicación. Usabilidad (30 nov): una primera lectura de más de 100 m (normal con wifi o dentro de casa) se tiraba
 // y no se volvía a intentar, y «¿A dónde vas?» saltaba a «No vemos tu ubicación» mientras aún buscaba.
@@ -1901,15 +1906,23 @@ function addGo(out, o) {
   g.min = Math.min(g.min, o.minBus + o.minAndandoFin);
   return out;
 }
-const distTxt = (m) => (m < 1000 ? Math.max(10, Math.round(m / 10) * 10) + ' m' : (m / 1000).toFixed(1).replace('.', ',') + ' km');
-// p.metros y p.minAndando se cuentan desde `from` («de Casa», «de ti», «de allí»).
+// De 50 en 50 m: la ubicación del móvil no da para «243 m». distTxt recibe la línea recta y cuenta el rodeo por la calle.
+function metrosTxt(m) {
+  const r = Math.max(50, Math.round(m / 50) * 50);
+  return r < 1000 ? r + ' m' : String(Math.round(r / 100) / 10).replace('.', ',') + ' km';
+}
+const distTxt = (m) => metrosTxt(m * RODEO);
+// Se ve «a 250 m»; el lector de pantalla dice «a 250 metros».
+const conPalabras = (t) => t.replace(/(\d) m\b/, '$1 metros').replace(/ 1 km\b/, ' 1 kilómetro').replace(/(\d) km\b/, '$1 kilómetros');
+const hablado = (t) => '<span aria-hidden="true">' + esc(t) + '</span><span class="vh">' + esc(conPalabras(t)) + '</span>';
+// p.metros se cuenta desde `from` («de Casa», «de ti», «de allí»).
 function addRow(p, goes, destN, from) {
   const sub = [];
-  if (p.metros != null) sub.push('a ' + distTxt(p.metros) + (from ? ' ' + from : '') + (p.minAndando != null && p.metros < 1000 ? ' · ' + p.minAndando + ' min andando' : ''));
+  if (p.metros != null) sub.push('a ' + distTxt(p.metros) + (from ? ' ' + from : ''));
   if (destN && goes) sub.push('llegas a ' + destN + ' en ' + goes.min + ' min');
   else if (destN) sub.push('no va directo a ' + destN);
   if (!sub.length) sub.push('Parada nº ' + p.id);
-  return '<button data-add="' + esc(p.id) + '"' + (goes ? ' data-lines="' + esc(goes.lines.join(',')) + '"' : '') + ' aria-label="Añadir ' + esc(p.nombre) + '">' +
+  return '<button data-add="' + esc(p.id) + '"' + (goes ? ' data-lines="' + esc(goes.lines.join(',')) + '"' : '') + ' aria-label="Añadir ' + esc(p.nombre) + (p.metros != null ? ', ' + esc(conPalabras(sub[0])) : '') + '">' +
     '<span><b>' + esc(p.nombre) + '</b><small>' + esc(sub.join(' · ')) + '</small></span>' + chipsOf((goes && goes.lines) || p.lineas || []) + '<span class="plus" aria-hidden="true">+</span></button>';
 }
 const addList = (rows) => '<div class="lst">' + rows.join('') + '</div>';
@@ -1948,7 +1961,7 @@ async function renderAdd() {
       const ps = lib.meta.pos[id], g = goesFrom(P, ps, 1, e.to)[id], dn = destFor(ps);
       if (dn && !g) { hidden++; continue; }
       const m = e.from && ps ? P.distM(e.from, ps) : null;
-      stops.push(addRow({ id, nombre: lib.meta.stops[id], lineas: P.lineasDe ? P.lineasDe(id) : [], metros: m, minAndando: m != null ? P.minAndando(m) : null }, g, dn, fromN ? 'de ' + fromN : ''));
+      stops.push(addRow({ id, nombre: lib.meta.stops[id], lineas: P.lineasDe ? P.lineasDe(id) : [], metros: m }, g, dn, fromN ? 'de ' + fromN : ''));
     }
     const places = B.mezclar(q, AD.rq === q ? AD.remote : [], null, 5).filter((r) => r.tipo !== 'parada');
     AD.places = places;
@@ -1968,7 +1981,7 @@ async function renderAdd() {
         .filter((x) => !have.has(x.parada.id)).slice(0, 5);
       g.forEach((x) => have.add(x.parada.id)); // que no se repitan en «Cerca de ti»
       if (g.length) h += '<div class="lab">Cerca de ' + esc(fromN || 'tu origen') + ', con bus directo a ' + esc(destN || 'tu destino') + '</div>' +
-        addList(g.map((x) => addRow({ id: x.parada.id, nombre: x.parada.nombre, minAndando: x.minAndando, metros: lib.meta.pos[x.parada.id] ? P.distM(e.from, lib.meta.pos[x.parada.id]) : null },
+        addList(g.map((x) => addRow({ id: x.parada.id, nombre: x.parada.nombre, metros: lib.meta.pos[x.parada.id] ? P.distM(e.from, lib.meta.pos[x.parada.id]) : null },
           x.opciones.reduce(addGo, {})[x.parada.id], destN, fromN ? 'de ' + fromN : '')));
     }
     const fresh = here && Date.now() - here.t < 5 * 60000;
@@ -2113,7 +2126,7 @@ function stUpdate() {
   if (cerca) chips += '<span>' + ICON.walk + '<b>' + Math.max(5, Math.round(recta / 5) * 5) + ' m</b></span>';
   else if (recta != null && !lejos) {
     const m = real ? real.m : recta * RODEO;
-    chips += '<span>' + ICON.walk + '<b>' + Math.max(1, Math.ceil(m / ANDAR_M_MIN)) + ' min</b> · ' + Math.round(m / 10) * 10 + ' m</span>';
+    chips += '<span>' + ICON.walk + '<b>' + Math.max(1, Math.ceil(m / ANDAR_M_MIN)) + ' min</b> · ' + hablado(metrosTxt(m)) + '</span>';
   }
   // Abierta desde una parada suelta (Mis paradas, «Ver en el mapa»): sin el sentido de tu trayecto; su próximo bus (de tu línea, si la guardaste).
   // Desde la tarjeta grande, su mismo bus (antes la hoja enseñaba otro: «pasa a las 13:39» frente a «el de las 14:09»).
@@ -2439,7 +2452,7 @@ function pbRender() {
   // El número de líneas, solo con el dato cargado: antes salía «12 líneas» y luego «13» (ronda 2).
   // A cuánto estás, si sabemos dónde (y estás en la ciudad).
   const yo = stHere() || hereAprox(), dk = yo && q ? km(yo.p, q) : null;
-  $('pb-sub').textContent = 'Parada nº ' + id + (d && ls.length ? ' · ' + ls.length + (ls.length > 1 ? ' líneas' : ' línea') : '') + (dk != null && dk < 5 ? ' · a ' + distTxt(dk * 1000) : '');
+  $('pb-sub').innerHTML = hablado('Parada nº ' + id + (d && ls.length ? ' · ' + ls.length + (ls.length > 1 ? ' líneas' : ' línea') : '') + (dk != null && dk < 5 ? ' · a ' + distTxt(dk * 1000) : ''));
   const on = pbSaved(id);
   $('pbsave').setAttribute('aria-pressed', on);
   $('pbsave').setAttribute('aria-label', on ? 'Quitar de Mis paradas' : 'Guardar parada');
@@ -2732,14 +2745,14 @@ function lnRender() {
   if (LN.p) r.paradas.forEach((x) => { const q = LIB.meta.pos[x.id]; if (q) { const d = km(LN.p, q); if (d < nd) { nd = d; near = x.id; } } });
   // Tu línea de siempre que no pasa por aquí: decirlo en vez de dejar buscar en la lista (ronda 2, «el 1 desde Ronda de Outeiro»).
   $('lnfar').hidden = !(LN.p && nd > 0.8 && nd < Infinity);
-  if (!$('lnfar').hidden) $('lnfar').textContent = 'El ' + li.n + ' no pasa cerca de ' + (LN.pn || 'ti') + ' (su parada más cercana está a ' + distTxt(nd * 1000) + ').';
+  if (!$('lnfar').hidden) $('lnfar').innerHTML = hablado('El ' + li.n + ' no pasa cerca de ' + (LN.pn || 'ti') + ' (su parada más cercana está a ' + distTxt(nd * 1000) + ').');
   if (nd > 1.5) near = null;
   $('lnlist').style.setProperty('--lc', li.c);
   // Dibujada como el recorrido: una línea del color de la línea, con la salida y el final marcados.
   const ult = r.paradas.length - 1;
   $('lnlist').innerHTML = r.paradas.map((x, i) => '<button class="hrow' + (x.id === near ? ' near' : '') + (i === 0 ? ' ini' : i === ult ? ' fin' : '') + '" data-lp="' + esc(x.id) + '"><span class="hi" aria-hidden="true"></span><span class="ht"><b>' + esc(x.nombre) + '</b><small>' +
     (i === 0 ? '<span class="tag">Salida</span> · ' : i === ult ? '<span class="tag">Final</span> · ' : '') +
-    (x.id === near ? 'La más cerca de ti · ' + distTxt(nd * 1000) : 'Parada nº ' + esc(x.id)) + '</small></span>' + ICON.chev + '</button>').join('');
+    (x.id === near ? hablado('La más cerca de ti · ' + distTxt(nd * 1000)) : 'Parada nº ' + esc(x.id)) + '</small></span>' + ICON.chev + '</button>').join('');
 }
 function closeLine() { if (!LN) return; const f = LN.from; LN = null; capa('lnsheet', false); if (f && document.contains(f)) f.focus(); }
 $('lnx').onclick = closeLine; $('lnscrim').onclick = closeLine;
@@ -3108,7 +3121,7 @@ function wRender() {
       h += '<div class="lab">Paradas a menos de 10 min andando</div>';
       if (!near) h += '<p class="note">' + esc(W.err || 'Cargando paradas…') + '</p>' + (W.libErr ? '<button class="ghost" data-a="retry">Reintentar</button>' : '');
       else if (!near.length) h += '<p class="note">No hay paradas de bus a menos de 10 minutos de aquí.</p>';
-      else h += '<div class="lst">' + near.map((p) => '<div><span><b>' + esc(p.nombre) + '</b><small>' + p.minAndando + ' min andando</small></span>' + chipsOf(p.lineas) + '</div>').join('') + '</div>' +
+      else h += '<div class="lst">' + near.map((p) => '<div><span><b>' + esc(p.nombre) + '</b><small>' + hablado('a ' + distTxt(p.metros)) + '</small></span>' + chipsOf(p.lineas) + '</div>').join('') + '</div>' +
         '<p class="note">No tienes que elegir ahora: en el paso 3 marcamos solas las que te llevan a tu destino.</p>';
       h += '<div class="wfoot"><button class="bigbtn" data-a="next"' + (near && near.length ? '' : ' disabled') + '>Siguiente: ¿a dónde vas?</button></div>';
     }
@@ -3437,7 +3450,7 @@ function mpAct(b) {
 function hParadaRow(p, me) {
   const m = p.metros != null ? p.metros : me && LIB.meta.pos[p.id] ? LIB.P.distM(me, LIB.meta.pos[p.id]) : null;
   const ls = p.lineas || LIB.P.lineasDe(p.id);
-  return '<button class="hrow" data-pb="' + esc(p.id) + '"><span class="ht"><b>' + esc(p.nombre) + '</b><small>' + esc('Parada nº ' + p.id + (m != null && m < 5000 ? ' · a ' + distTxt(m) : '')) + '</small></span>' + chipsOf(ls) + ICON.chev + '</button>';
+  return '<button class="hrow" data-pb="' + esc(p.id) + '"><span class="ht"><b>' + esc(p.nombre) + '</b><small>' + hablado('Parada nº ' + p.id + (m != null && m < 5000 ? ' · a ' + distTxt(m) : '')) + '</small></span>' + chipsOf(ls) + ICON.chev + '</button>';
 }
 function hParadaHtml() {
   if (!LIB) return '<p class="note">Cargando paradas…</p>';
