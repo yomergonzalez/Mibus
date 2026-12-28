@@ -1,5 +1,5 @@
 /*
- * El aspecto tranquilo (Yomer, 28 dic 2026): lo primero es cuándo pasa el bus. Fondo casi blanco (casi negro de noche), líneas
+ * El aspecto tranquilo (Yomer, 28 dic 2026): lo primero es cuándo pasa el bus. Cabecera del azul oscuro del logo, debajo casi blanco (azul noche a oscuras), líneas
  * finas en vez de tarjetas de color, el verde solo para lo que importa y el faro pequeño, plano y quieto. Sin olas ni movimiento.
  * El color de cada línea es un aro. Va después del <style> de index.html y manda sobre él.
  *
@@ -7,9 +7,9 @@
  * --u es el «px de diseño»: 390 de ancho en un móvil normal. Solo la cabecera crece con él; la letra del resto, no.
  */
 :root{--u:clamp(.82px,calc(100vw / 390),1.15px);
---bg:light-dark(#fbfcfb,#0e1417);--card:light-dark(#fff,#172026);--ink:light-dark(#14201f,#f1f5f3);--mute:light-dark(#51605d,#a9b7b3);--line:light-dark(#dfe6e2,#26323a);--soft:light-dark(#eff4f1,#1b262c);
+--bg:light-dark(#fafcfd,#0b1d30);--card:light-dark(#fff,#12283e);--ink:light-dark(#0f2a44,#f1f6fa);--mute:light-dark(#4a5f73,#afc0cf);--line:light-dark(#dbe4eb,#27405a);--soft:light-dark(#edf3f7,#17304a);
 --red:light-dark(#0a7440,#1a7a4a);--redtx:light-dark(#0a7440,#6fdc9f);--go:light-dark(#b3122e,#ffdf8a);--verde:light-dark(#0a7440,#6fdc9f);--pto:var(--verde);
---cara:light-dark(#fff,#0e1417);--g1:var(--card);--filo:var(--line)}
+--cara:light-dark(#fff,#0b1d30);--g1:var(--card);--filo:var(--line)}
 html{font-synthesis:none}
 body{background:var(--bg)}
 .pto,header,header .vozb,.vozb,.bigbtn,.savb,.leave,.mm-bus,.wbar,.chip,.wchip{--pto:var(--verde)}.bigbtn,.wbar,.mm-bus,.vozb.grande{--pto:currentColor}
@@ -17,17 +17,22 @@ body{background:var(--bg)}
 /* ---------- La cabecera: los minutos y el faro, de pie sobre una línea ---------- */
 .mar{position:relative;height:calc(376*var(--u));border-bottom:1px solid var(--line)}.corta .mar{height:calc(340*var(--u))}.mini{--u:.8px}
 .farito{position:absolute;right:max(26px,calc(50vw - 294px));bottom:0;width:calc(66*var(--u));height:calc(132*var(--u))}
-.f1{fill:light-dark(#dfe8e4,#34444c)}.f2{fill:light-dark(#c9d6d1,#283740)}.f3{fill:light-dark(#8fa59d,#5c7079)}.f4{fill:var(--verde)}
+.f1{fill:light-dark(#0f2a44,#41607d)}.f2{fill:light-dark(#2f5273,#2c4a66)}.f3{fill:light-dark(#0f2a44,#6f8daa)}.f4{fill:var(--verde)}
 body.editing .mar{height:calc(76px + env(safe-area-inset-top));overflow:hidden}body.editing .farito,body.editing .prox{display:none}
 
 header{background:none;color:var(--ink);padding:max(12px,env(safe-area-inset-top)) 22px 0}.mar .live{margin-right:-10px}
 .top{max-width:596px;gap:8px}
-.brandb{font:900 26px/1.1 Torre,Figtree,system-ui,sans-serif;letter-spacing:0;min-height:44px;gap:0}.brandb i,#splash .word i{font-style:normal;color:var(--verde)}
+.brandb{font:900 26px/1.1 Torre,Figtree,system-ui,sans-serif;letter-spacing:0;min-height:44px;gap:0}/* El punto verde va dibujado: el carácter U+E001 no salía en el iPhone de Yomer. */
+.brandb i,#splash .word i{position:relative;width:0;height:0;align-self:center}.brandb i::before,#splash .word i::before{content:"";position:absolute;left:4.8px;top:.5px;width:3.8px;height:3.8px;border-radius:50%;background:var(--verde)}
 .live{gap:0}.live button{color:inherit}.live button svg{width:24px;height:24px}.live button:not(.lang):not(.upd){width:44px;height:44px}
 .upd{font-size:13px;opacity:1}.live button.upd{color:inherit;padding:8px 2px}/* Sin tiempo real: es largo, va debajo de los botones. */
 .upd.old,.live button.upd.old{position:absolute;right:18px;top:calc(max(12px,env(safe-area-inset-top)) + 42px);min-height:32px;color:light-dark(#5e0716,#ffe699)}
 .lang,.live button.lang{order:0;display:inline-flex;align-items:center;gap:0;width:auto;min-width:64px;height:44px;padding:0 6px;border:0;border-radius:0;background:none;box-shadow:none;color:inherit;font:400 15px/1.2 Texto,system-ui,sans-serif;letter-spacing:0}
 .lang span{padding:3px 0 0;border-bottom:3px solid transparent}.lang span+span{margin-left:7px;padding-left:0;position:relative}.lang span+span::before{content:"";position:absolute;left:-4px;top:5px;bottom:2px;width:1px;background:currentColor;opacity:.5}.lang .on{font-weight:700;border-color:var(--verde)}
+
+/* ---------- El azul oscuro del logo, arriba (Yomer, 28 dic: «falta el azulito oscuro») ---------- */
+.mar,.wiz>header{color-scheme:dark;background:#0f2a44;color:var(--ink);border-bottom:0;--cara:#0f2a44}
+.wiz>header{padding:max(12px,env(safe-area-inset-top)) 22px 18px}
 
 /* ---------- Los minutos ---------- */
 .prox{position:absolute;top:calc(96*var(--u));left:max(22px,calc(50vw - 298px));width:calc(262*var(--u))}
@@ -56,7 +61,7 @@ header{background:none;color:var(--ink);padding:max(12px,env(safe-area-inset-top
 .dc,.dc.new{padding:0;border-radius:0;background:none!important;box-shadow:none!important;color:var(--mute);border-bottom:3px solid transparent}.dc[aria-pressed=true]{color:var(--ink);font-weight:700;border-color:var(--verde)}.dc.more{padding:0}
 
 /* ---------- Abajo, al alcance del pulgar: otro destino y «¿Qué bus viene?» ---------- */
-.acc{position:fixed;z-index:10;left:0;right:0;bottom:0;max-width:none;margin:0;flex-wrap:nowrap;justify-content:center;align-items:center;gap:14px;padding:5px 18px max(5px,env(safe-area-inset-bottom));background:light-dark(rgba(255,255,255,.96),rgba(20,28,33,.96));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.acc{position:fixed;z-index:10;left:0;right:0;bottom:0;max-width:none;margin:0;flex-wrap:nowrap;justify-content:center;align-items:center;gap:14px;padding:5px 18px max(5px,env(safe-area-inset-bottom));background:light-dark(rgba(255,255,255,.96),rgba(16,37,58,.96));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
 /* Lo que queda a medias se desvanece, no se corta: se ve que hay más debajo. */
 .acc::before,.asoma::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% + 1px);height:16px;background:linear-gradient(transparent,var(--bg));pointer-events:none}.asoma:not([hidden]){z-index:11}
 .acc .godest,.acc .vozb{flex:0 1 296px;min-height:52px;padding:0;border-radius:0;background:none;box-shadow:none;color:var(--ink);font-weight:700}
@@ -65,12 +70,12 @@ header{background:none;color:var(--ink);padding:max(12px,env(safe-area-inset-top
 body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}.toast{bottom:calc(80px + env(safe-area-inset-bottom))}
 @media (max-width:359px){.acc{gap:8px;padding-inline:12px}.acc .vozb b{font-size:15px}.acc .godest{font-size:15px}}
 
-.asoma{position:fixed;z-index:10;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:10px;height:34px;padding:0 18px;border:0;background:light-dark(rgba(255,255,255,.96),rgba(20,28,33,.96));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--mute);font:400 15px/1.2 Texto,system-ui,sans-serif;border-top:1px solid var(--line);cursor:pointer}.asoma[hidden]{display:none}
+.asoma{position:fixed;z-index:10;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:10px;height:34px;padding:0 18px;border:0;background:light-dark(rgba(255,255,255,.96),rgba(16,37,58,.96));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--mute);font:400 15px/1.2 Texto,system-ui,sans-serif;border-top:1px solid var(--line);cursor:pointer}.asoma[hidden]{display:none}
 .asoma b{color:var(--ink)}.asoma .tx{display:flex;align-items:center;gap:7px;min-width:0;white-space:nowrap;overflow:hidden}.asoma .tx b+.chip{margin-left:8px}.asoma .chip{min-width:26px!important;height:26px!important;border-width:3px!important;font-size:12px!important;box-shadow:none}.asoma .chev{flex:none;transform:rotate(90deg)}
 .asoma:not([hidden])~.toast{bottom:calc(114px + env(safe-area-inset-bottom))}
 
 /* ---------- Arriba, al deslizar: los minutos siguen a la vista ---------- */
-.fijo{position:fixed;z-index:10;left:0;right:0;top:0;display:flex;align-items:center;justify-content:center;gap:12px;padding:calc(6px + env(safe-area-inset-top)) 18px 6px;min-height:52px;background:light-dark(rgba(255,255,255,.94),rgba(20,28,33,.94));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);font-size:16px;visibility:hidden;transform:translateY(-105%);transition:transform .2s,visibility .2s;pointer-events:none}
+.fijo{position:fixed;z-index:10;left:0;right:0;top:0;display:flex;align-items:center;justify-content:center;gap:12px;padding:calc(6px + env(safe-area-inset-top)) 18px 6px;min-height:52px;background:light-dark(rgba(255,255,255,.94),rgba(16,37,58,.94));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);font-size:16px;visibility:hidden;transform:translateY(-105%);transition:transform .2s,visibility .2s;pointer-events:none}
 .fijo.on{visibility:visible;transform:none}.fijo b{font-size:24px;line-height:1}.fijo b.h{font-size:20px}.fijo b{font-variant-numeric:tabular-nums}.fijo .st{padding:0;background:none;color:var(--mute);font-style:normal;font-size:15px;gap:6px}.fijo .st::before{margin:0}
 body.editing .fijo,body.editing .asoma{display:none}html{scroll-padding:64px 0 112px}
 
@@ -116,6 +121,11 @@ background:linear-gradient(var(--cara),var(--cara)) padding-box,linear-gradient(
 .ln.other .chip{opacity:.8}.pbl .ln.hl .chip{box-shadow:0 0 0 2.5px var(--bg),0 0 0 4.5px var(--ink)}
 .lst>.hrow>span.hi.aro{min-width:38px!important;height:38px!important}
 
+.chip,.hi.aro,.chip *,.hi.aro *{font-family:Figtree,system-ui,sans-serif!important;font-weight:700!important}
+.hadd{padding-block:10px}
+/* Tu línea, en el panel de la parada: el punto, centrado sobre su hora, y una línea fina entre hora y hora. */
+.pbmt{gap:0}.pbmt .t+.t{border-left:1px solid var(--line)}.pbmt .t::before{position:static}
+
 /* ---------- Tarjetas, listas y paneles: superficie lisa y filo fino ---------- */
 .card,.stop,.missed,.a2hs,.lst,.dlist,.dadd,.pop,.here,.optl,.opt,.wcard,.hadd,.pay li,.shtip,.pbmine,.pbl,.hzr,.vzl,.hztime{background:var(--g1);border-radius:22px;box-shadow:inset 0 0 0 1px var(--filo)}
 .optl .opt{background:none;box-shadow:none;border-radius:0}.opt:not(.optl .opt){border-color:transparent}.opt[aria-pressed=true]{border-color:var(--verde)}.hadd{border:0}
@@ -124,11 +134,11 @@ background:linear-gradient(var(--cara),var(--cara)) padding-box,linear-gradient(
 .ts{gap:4px 10px}.t{padding:4px 0;background:none!important;border-radius:0;font-size:16px}.t small{font-size:13px;margin-left:3px}.legend .t{font-size:13px}
 .st{padding:0;background:none!important}
 .sub,.lst small,.dsel small,.note,.none{font-size:14px}
-.tools>button,.bigbtn.sec,.pbsave,.pbgo,.pbb,.svq button,.hzdays button,.hzdays label,.a2hs button,.chips button,.tg{border:0;border-radius:16px;background:var(--g1);color:var(--ink);box-shadow:inset 0 0 0 1px light-dark(#c3cfca,#3b4a53)}
+.tools>button,.bigbtn.sec,.pbsave,.pbgo,.pbb,.svq button,.hzdays button,.hzdays label,.a2hs button,.chips button,.tg{border:0;border-radius:16px;background:var(--g1);color:var(--ink);box-shadow:inset 0 0 0 1px light-dark(#bfccd8,#3a556f)}
 .svq button[aria-pressed=true],.hzdays button[aria-pressed=true],.hzdays label.on,.chips button[aria-pressed=true],.tg[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 2.5px var(--verde)}
 .bigbtn:not(.sec),.vozb.grande,.a2hs button:not(.x),.tedit.armed{border-radius:18px;background:var(--red);color:#fff;box-shadow:none}
 .a2hs button.x{background:none;box-shadow:none}
-.srch,.svin{border:0;border-radius:18px;background:var(--card);box-shadow:inset 0 0 0 1.5px light-dark(#7d8f89,#7f918c)}
+.srch,.svin{border:0;border-radius:18px;background:var(--card);box-shadow:inset 0 0 0 1.5px light-dark(#74889b,#7d94a9)}
 .none.err{padding:12px 14px}::placeholder{color:var(--mute);opacity:1}
 .srch:focus-within{box-shadow:inset 0 0 0 2.5px var(--verde)}
 .paylink,.redtx{color:var(--redtx)}.in.now,.t .now,.err,.none.err,.act.danger{color:var(--go)}
@@ -136,13 +146,12 @@ background:linear-gradient(var(--cara),var(--cara)) padding-box,linear-gradient(
 .lst.lnst>.hrow>span.hi{background:var(--lc)}
 .hadd i,.dadd i,.dadd.sv i{background:none;color:var(--verde);box-shadow:inset 0 0 0 3px var(--verde)}
 .vseg,.wtabs{background:var(--soft);border-radius:16px}.vseg button,.wtabs button{border-radius:13px}
-.sheet .pane{border-radius:28px 28px 0 0}.scrim{background:light-dark(rgba(14,24,22,.45),rgba(0,0,0,.6))}.grab{background:light-dark(#b9c5c0,#4a5a63)}
-.pane{background:var(--bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 -10px 36px light-dark(rgba(14,24,22,.16),rgba(0,0,0,.5))!important}
-.toast{background:light-dark(#14201f,#26323a);border-radius:18px}
+.sheet .pane{border-radius:28px 28px 0 0}.scrim{background:light-dark(rgba(10,28,46,.45),rgba(0,0,0,.6))}.grab{background:light-dark(#b5c3d0,#48637d)}
+.pane{background:var(--bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 -10px 36px light-dark(rgba(10,28,46,.16),rgba(0,0,0,.5))!important}
+.toast{background:light-dark(#0f2a44,#27405a);border-radius:18px}
 
 /* ---------- «¿A dónde vas?» y el asistente ---------- */
 .wiz{background:var(--bg)}
-.wiz>header{padding:max(12px,env(safe-area-inset-top)) 22px 12px;background:none}
 .wnav,.home h1.hq{color:var(--ink)}.home h1.hq{font-size:32px}.hwhere{color:var(--mute);font-size:15px}.hwhere small{opacity:1}.hwhere button{font-size:15px;min-height:44px}.hcerca{color:var(--ink)}
 .prog i{background:var(--line)}.prog i.on{background:var(--verde)}
 .home .vozb{background:var(--g1);color:var(--ink);border-radius:20px;box-shadow:inset 0 0 0 1px var(--filo)}
