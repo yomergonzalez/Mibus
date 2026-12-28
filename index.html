@@ -994,10 +994,10 @@ function asoma() {
     const tapada = (y) => filas.find((f) => { const r = f.getBoundingClientRect(); return (f.matches('.luego') ? r.bottom - 10 : r.top + 26) > y; }); // con el título a la vista, basta
     asomaA = tapada(tope) && tapada(tope - 34);
     // «Tu parada» cortada por la barra, con solo el borde a la vista: baja entera y la línea de abajo dice que está.
-    // El hueco que deja se reparte entre las filas del viaje.
+    // El hueco que deja se reparte entre las filas del viaje; «Subes en» y «Bajas en» van juntas y cuentan como una.
     const gh = $('list').querySelector('.gh'), tj = gh && gh.nextElementSibling, he = $('list').querySelector('.hero');
     if (gh && tj && he) {
-      const n = he.children.length - (he.querySelector('.lgh') ? 2 : 1), aire = parseFloat(he.style.getPropertyValue('--aire')) || 0;
+      const n = he.children.length - (he.querySelector('.lgh') ? 2 : 1) - (he.querySelector('.fila + .ride') ? 1 : 0), aire = parseFloat(he.style.getPropertyValue('--aire')) || 0;
       const y0 = gh.getBoundingClientRect().top + scrollY - (parseFloat(gh.style.marginTop) || 10) - n * aire;
       const falta = tope < Infinity ? tope + 14 - y0 : 0, alto = tj.getBoundingClientRect().top - gh.getBoundingClientRect().top;
       const corta = falta > 24 && y0 + 10 + alto + 110 > tope, a = corta ? Math.min(14, Math.max(0, Math.floor((falta - 64) / n))) : 0;
@@ -1134,7 +1134,7 @@ const ICON = {
 const ICON_CHEVR = '<svg class="sc" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
 // «📍 Ronda de Nelle 109 ›» en la tarjeta grande: abre el mapa, con los metros y lo que pone el bus (Yomer, 27 dic: menos texto).
 function stopBtn(id) {
-  return '<button class="stpb" data-map="' + id + '" aria-haspopup="dialog"><span class="pi">' + ICON.pin + '</span><span><span class="vh">Subes en </span><b>' + esc(stopName(id)) + '</b></span>' +
+  return '<button class="stpb" data-map="' + id + '" aria-haspopup="dialog"><span class="pi">' + ICON.pin + '</span><span class="sb"><span>Subes en </span><b>' + esc(stopName(id)) + '</b></span>' +
     '<span class="vh">Ver parada</span>' + ICON.chev + '</button>';
 }
 // «🏁 Bajas en Torre de Hércules · Llegas sobre las 12:00» bajo la parada de la tarjeta grande. Lo que dura el bus, lo que andas
@@ -1149,8 +1149,8 @@ function rideRow(b, pq) {
   // Ronda 2 (n.º 10): se toca para ver en el mapa dónde bajas y lo que andas hasta el destino; y qué pone el bus delante.
   const e = tripEnds();
   return '<button class="ride" data-baja="' + esc(g.bajaId) + '" data-bl="' + esc(b.linea) + '" data-pie="' + g.pie + '" data-bus="' + g.bus + '" data-hacia="' + esc(g.hacia || '') + '"' + (pq ? ' data-pq="' + esc(pq) + '"' : '') + ' aria-haspopup="dialog">' +
-    '<span class="pi">' + ICON.flag + '</span><span><b>Bajas en ' + esc(g.baja) + '</b><small>Llegas sobre las ' + llega + '</small>' +
-    '</span>' + ICON.chev + '</button>';
+    '<span class="pi">' + ICON.flag + '</span><span class="sb"><b><span>Bajas en </span><span>' + esc(g.baja) + '</span></b></span>' + ICON.chev +
+    '<small><span class="vh">Llegas sobre las ' + llega + '</span><span aria-hidden="true">Llegas</span><i aria-hidden="true" translate="no">' + llega + '</i></small></button>';
 }
 // Cuándo salir para el bus grande: con ubicación, «Sal en X min»; sin ella, botón que la pide explicando para qué.
 function leaveBox(b) {
