@@ -726,58 +726,29 @@ header{background:#0f2a44}.pane{background:var(--card);-webkit-backdrop-filter:n
 // iTranvías no permite consultas directas desde el navegador (CORS), así que se usa un intermediario.
 // Si despliegas tu propio Worker de Cloudflare (cloudflare/worker.js), pon aquí su URL y se usará primero:
 const PROXY = "https://mibus.ygmessiah.workers.dev";
-const API = "https://itranvias.com/queryitr_v3.php";
-const ROUTES = [
-  { k: "allorigins", f: (u) => "https://api.allorigins.win/raw?url=" + encodeURIComponent(u) },
-  { k: "codetabs", f: (u) => "https://api.codetabs.com/v1/proxy/?quest=" + encodeURIComponent(u) },
-  { k: "corsproxy", f: (u) => "https://corsproxy.io/?url=" + encodeURIComponent(u) },
-  { k: "direct", f: (u) => u }
-];
 // Cuenta de uso anónima (uso.js). Si no cargó, no pasa nada.
 function uso(ev) { if (window.USO) window.USO.n(ev); }
-let best = null;
-try { best = localStorage.getItem("mibus-route"); } catch (e) {}
 async function tryFetch(url, ms) {
   const c = new AbortController(); const t = setTimeout(() => c.abort(), ms);
   try { const r = await fetch(url, { signal: c.signal }); if (!r.ok) throw new Error(r.status); return JSON.parse(await r.text()); }
   finally { clearTimeout(t); }
 }
-async function getJSON(direct, viaProxy) {
-  // 10 s: el Worker espera 1,1 s entre consultas a iTranvías y su proxy puede tardar hasta 8 s; con 6 s se cortaba
-  // una respuesta buena y se caía a los proxies públicos, que iTranvías suele bloquear («Sin datos de iTranvías»).
-  if (PROXY && viaProxy) { try { return await tryFetch(PROXY.replace(/\/$/, "") + viaProxy, 10000); } catch (e) {} }
-  const known = ROUTES.find((r) => r.k === best);
-  if (known) { try { return await tryFetch(known.f(direct), 5000); } catch (e) {} }
-  const others = ROUTES.filter((r) => r !== known);
-  return Promise.any(others.map((r) => tryFetch(r.f(direct), 8000).then((j) => {
-    if (best !== r.k) { best = r.k; try { localStorage.setItem("mibus-route", best); } catch (e) {} }
-    return j;
-  }))).catch(() => { throw new Error("sin conexión"); });
-}
-async function getStop(id) {
-  const direct = API + "?dato=" + id + "&func=0";
-  let j = await getJSON(direct, "/api/stop?id=" + id);
-  // Si el Worker solo tiene el horario programado, probar en vivo por los proxies públicos
-  // (salen con otra IP y no gastan el cupo del Worker).
-  if (j && j.programado) { try { const live = await getJSON(direct, null); if (live && live.buses) j = live; } catch (e) {} }
-  return Promise.resolve(j).then((j) => {
-    if (j.error) throw new Error(j.error);
-    // El Worker devuelve "at" (cuándo se consultó iTranvías; puede venir de caché).
-    // Los tiempos son relativos a ese momento, no a ahora.
-    const at = j.at && j.at <= Date.now() ? j.at : Date.now();
-    return { at: at, lineas: j.buses ? (j.buses.lineas || []) : (j.lineas || []), prog: !!j.programado, stale: !!j.stale };
-  });
+// Todo pasa por el Worker, que reparte entre todos las consultas que iTranvías permite. No se prueba por otros
+// proxies: sería saltarse ese límite. Si el Worker no tiene hora real, da el último dato o el horario, y se dice.
+// 10 s: el Worker puede esperar su turno unos segundos y su proxy tardar hasta 8 s; con 6 s se cortaba una respuesta buena.
+function getJSON(ruta) { return tryFetch(PROXY.replace(/\/$/, "") + ruta, 10000); }
+async function getStop(id, sec) {
+  const j = await getJSON("/api/stop?id=" + id + (sec ? "&sec=1" : ""));
+  if (j.error) throw new Error(j.error);
+  // El Worker devuelve "at" (cuándo se consultó iTranvías; puede venir de caché).
+  // Los tiempos son relativos a ese momento, no a ahora. Un dato viejo (stale) viene ya pasado
+  // a ahora: edad dice los segundos que tenía, para no poner «ahora» arriba.
+  const at = j.at && j.at <= Date.now() ? j.at : Date.now();
+  return { at: at, lineas: j.lineas || [], prog: !!j.programado, stale: !!j.stale, edad: j.stale && j.edad_s || 0 };
 }
 function getMeta() {
   try { const c = JSON.parse(localStorage.getItem("mibus-meta2")); if (c && Date.now() - c.t < 864e5) return Promise.resolve(c.m); } catch (e) {}
-  return getJSON(API + "?dato=20160101T000000_gl_0_20160101T000000&func=7", "/api/meta").then((j) => {
-    let m = j;
-    if (!j.lines) {
-      const a = (j.iTranvias && j.iTranvias.actualizacion) || {};
-      m = { lines: {}, stops: {}, pos: {} };
-      for (const l of a.lineas || []) { let c = String(l.color || "").trim(); if (c && c[0] !== "#") c = "#" + c; m.lines[l.id] = { n: l.lin_comer, c: c }; }
-      for (const p of a.paradas || []) { m.stops[p.id] = p.nombre; if (p.posy && p.posx) m.pos[p.id] = [Number(p.posy), Number(p.posx)]; }
-    }
+  return getJSON("/api/meta").then((m) => {
     try { localStorage.setItem("mibus-meta2", JSON.stringify({ t: Date.now(), m: m })); } catch (e) {}
     return m;
   });
@@ -1740,8 +1711,8 @@ function autoTab() {
 let busy = false, again = false, liveFail = 0, liveRetry = 0, liveFailAt = 0; // liveFail: 0 bien, 1 reintentando, 2 falló el reintento
 function saveLast() { try { localStorage.setItem("mibus-last", JSON.stringify(data)); } catch (e) {} }
 try { const l = JSON.parse(localStorage.getItem("mibus-last")) || {}; for (const k in l) if (Date.now() - l[k].at < 15 * 60000) data[k] = { at: l[k].at, lineas: l[k].lineas }; } catch (e) {}
-async function loadStop(id) {
-  try { data[id] = await getStop(id); return true; }
+async function loadStop(id, sec) {
+  try { data[id] = await getStop(id, sec); return true; }
   catch (e) { data[id] = Object.assign({ at: Date.now(), lineas: [] }, data[id], { err: true }); return false; }
 }
 // Tapada la lista (Mis paradas, el panel de una parada o «¿A dónde vas?»), no se piden sus paradas:
@@ -1753,15 +1724,19 @@ function refreshSiViejo() {
   if (cfg[tab].some((x) => !data[x.id] || Date.now() - data[x.id].at > 25000)) refresh();
 }
 async function refresh() {
-  if (tapada()) return;
+  if (tapada() || document.hidden) return; // en segundo plano no se gasta cupo: al volver, alVolver() refresca
   if (busy) { again = true; return; }
   busy = true;
   const ids = [];
   for (const s of cfg[tab]) for (const id of [s.id, s.via && s.via.id]) if (id != null && ids.indexOf(id) < 0) ids.push(id);
+  // La de la tarjeta grande (o la primera) va delante; las demás, como secundarias (sec): con mucha gente
+  // a la vez, el Worker gasta primero el cupo en las principales.
+  const prin = heroBus && ids.find((id) => String(id) === String(heroBus.stop)) || ids[0];
+  ids.sort((a, b) => (b === prin) - (a === prin));
   $('upd').textContent = 'Actualizando…';
   // iTranvías admite 4 consultas/min: si falla, un único reintento a los 8 s (ronda 2: «Sin tiempo real»
   // sin explicación y sin volver hasta el siguiente ciclo de 30 s). Mientras, se sigue mostrando el último dato.
-  const oks = await Promise.all(ids.map((id) => loadStop(id).then((r) => { render(); return r; })));
+  const oks = await Promise.all(ids.map((id) => loadStop(id, id !== prin).then((r) => { render(); return r; })));
   const fallo = oks.includes(false) || ids.some((id) => data[id] && data[id].prog);
   if (!fallo) { liveFail = 0; clearTimeout(liveRetry); }
   else if (liveFail === 0) { liveFail = 1; liveFailAt = Date.now(); liveRetry = setTimeout(refresh, 8000); }
@@ -1777,7 +1752,7 @@ async function refresh() {
 function tick() {
   if (lastAt) {
     // Edad real del dato más viejo de la pestaña (no de cuándo pulsaste Actualizar)
-    const ats = cfg[tab].map((x) => data[x.id] && data[x.id].at).filter(Boolean);
+    const ats = cfg[tab].map((x) => data[x.id] && data[x.id].at - (data[x.id].edad || 0) * 1000).filter(Boolean);
     const s = Math.round((Date.now() - (ats.length ? Math.min.apply(null, ats) : lastAt)) / 1000);
     const prog = cfg[tab].some((x) => data[x.id] && data[x.id].prog);
     const err = cfg[tab].some((x) => data[x.id] && data[x.id].err);
@@ -3434,7 +3409,7 @@ async function mpLoad() {
   });
   if (!ids.length) return;
   for (const id of ids) mpAt[id] = Date.now();
-  await Promise.all(ids.map(loadStop));
+  await Promise.all(ids.map((id) => loadStop(id)));
   if ($('home').hidden || H.q.trim() || H.pick || mpEdit) return;
   const fa = document.activeElement, k = fa && fa.dataset && fa.dataset.pb;
   hBody();
