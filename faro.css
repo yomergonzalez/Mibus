@@ -18,8 +18,9 @@ body{background:var(--bg)}
 .mar{position:relative;height:calc(376*var(--u));border-bottom:1px solid var(--line)}.corta .mar{height:calc(340*var(--u))}.mini{--u:.8px}
 .farito{position:absolute;right:max(26px,calc(50vw - 294px));bottom:0;width:calc(66*var(--u));height:calc(132*var(--u))}
 .f1{fill:light-dark(#0f2a44,#41607d)}.f2{fill:light-dark(#2f5273,#2c4a66)}.f3{fill:light-dark(#0f2a44,#6f8daa)}.f4{fill:var(--verde)}
-/* La barra de estado del iPhone (iOS 26) toma el color de lo que esté fijo arriba, no de theme-color: sin esto cogía el fondo claro y difuminaba el logo. */
-body::before,.wiz::before{content:"";position:fixed;z-index:9;top:0;left:0;right:0;height:6px;background-color:#0f2a44;pointer-events:none}
+/* La barra de estado del iPhone (iOS 26) solo toma el color de un elemento fijo arriba, y WebKit no lo ve si mide 10 px o menos o si es un
+   ::before (LocalFrameView::fixedContainerEdges). Sin esta franja la pinta clara y difumina el logo. «¿A dónde vas?» ya es fija. */
+.tapa{position:fixed;z-index:9;top:0;left:0;right:0;height:14px;background-color:#0f2a44;pointer-events:none}
 body.editing .mar{height:calc(76px + env(safe-area-inset-top));overflow:hidden}body.editing .farito,body.editing .prox{display:none}
 
 header{background:none;color:var(--ink);padding:max(12px,env(safe-area-inset-top)) 22px 0}.mar .live{margin-right:-10px}
