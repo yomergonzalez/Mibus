@@ -75,11 +75,11 @@ async function handle(req, env, ctx) {
     if (url.pathname === '/api/stop') {
       const id = parseInt(url.searchParams.get('id'), 10);
       if (!id || id < 1 || id > 99999) return json({ error: 'parada inválida' }, 400);
-      // Caché de 60 s compartida con Alexa y los MCP. Sin reintento: con el límite de
+      // Una respuesta por parada para todos (web, Alexa y MCP). Sin reintento: con el límite de
       // iTranvías (4/min) un reintento solo gasta cupo; si falla, pubStop ya devuelve
-      // el último dato bueno.
+      // el último dato bueno. sec=1: parada secundaria del trayecto (no la de la tarjeta grande).
       try {
-        const d = await pubStop(id);
+        const d = await pubStop(id, url.searchParams.get('sec') === '1');
         return json({ parada: id, at: d.at, lineas: d.lineas, ...(d.stale ? { stale: true, edad_s: d.age } : {}), ...(d.programado ? { programado: true, tipo: d.tipo } : {}) });
       } catch (e) {
         return json({ error: 'iTranvías no responde', detalle: String((e && e.message) || e) }, 502);
@@ -1575,7 +1575,7 @@ async function verifyToken(token, env, origin) {
 // todos sus usuarios. A iTranvías lo protegen la caché, el presupuesto y la pausa.
 // =====================================================================
 
-var PUB_STOP_TTL = 60e3;            // tiempos en vivo: 60 s por parada (iTranvías: máx. 4 peticiones/min por IP)
+var PUB_STOP_TTL = 60e3;            // tiempos en vivo: 60 s por parada como mínimo (con mucha gente, más: ver cadaCuanto)
 var PUB_META_TTL = 6 * 3600e3;      // paradas y líneas: 6 h
 var PUB_DEP_TTL = 6 * 3600e3;       // horarios programados: 6 h
 var PUB_RATE_PER_MIN = 600;         // peticiones por minuto en total (por isolate): solo contra abusos
@@ -1612,44 +1612,168 @@ function pubMeta() {
   });
 }
 
-// Llegadas de una parada. Orden: memoria del isolate (60 s) → caché compartida en D1 (60 s)
-// → iTranvías. Si iTranvías falla o está en pausa, devuelve el último dato bueno
-// (hasta STALE_MAX) con los minutos ya descontados y stale: true.
+// Llegadas de una parada: una sola respuesta de iTranvías para todos los que la miran.
+// Orden: memoria del isolate → D1 (compartida) → iTranvías. Con poca gente, cada parada se
+// consulta cada 60 s; con mucha, el cupo se reparte (ver cadaCuanto). Si no toca consultar, no
+// queda cupo o iTranvías falla, sale el último dato con su hora (at) y quien lo pinta descuenta
+// los minutos; pasados STALE_SHOW segundos va marcado con stale: true, y pasado STALE_MAX, el horario.
 var STALE_MAX = 15 * 60e3;
 var STALE_SHOW = 180;           // segundos
 var lastGood = new Map();
 
 // Lo que ven todos (Alexa, MCP, panel, web): tiempo real + huecos rellenados con el horario.
-async function pubStop(id) {
-  const d = await pubStopRaw(id);
+async function pubStop(id, sec = false) {
+  const d = await pubStopRaw(id, sec);
   if (d.programado) return d;
   try { return await fillFromSchedule(id, d); } catch (e) { return d; }
 }
 
-function pubStopRaw(id) {
-  return pubMemo("stop:" + id, PUB_STOP_TTL, async () => {
-    const shared = await stopCacheGet(id);
-    if (shared && Date.now() - shared.at < PUB_STOP_TTL) return shared;
-    try {
-      const { r, j } = await upstreamJSON(API + "?dato=" + id + "&func=0", { headers: UPSTREAM_HEADERS, cache: "no-store" });
-      if (!r.ok) throw new Error("iTranvías " + r.status);
-      const prev = lastGood.get(id) || shared;
-      const at = Date.now();
-      let lineas = withGhosts(prev, (j.buses && j.buses.lineas) || []);
-      try { lineas = await assignSlots(id, at, lineas, prev); } catch (e) {}
-      const d = { at, lineas };
-      lastGood.set(id, d);
-      await stopCachePut(id, d);
-      return d;
-    } catch (e) {
-      const mem = lastGood.get(id);
-      const old = mem && (!shared || mem.at >= shared.at) ? mem : shared;
-      if (old && Date.now() - old.at < STALE_MAX) return staleStop(old);
-      // Sin dato reciente: horario programado del GTFS (no gasta cupo).
-      try { return await scheduledStop(id); } catch (e2) {}
-      throw e;
+// Las peticiones a la vez de la misma parada esperan a la misma respuesta. La entrada caduca:
+// si quien la pidió se va, Cloudflare puede cortar su consulta y la promesa no acabaría nunca.
+var enVuelo = new Map();
+var ESPERA_MAX = 12e3;
+function pubStopRaw(id, sec) {
+  const v = enVuelo.get(id);
+  if (v && Date.now() - v.at < ESPERA_MAX) return v.p;
+  const e = { at: Date.now(), p: consultaParada(id, sec) };
+  enVuelo.set(id, e);
+  const fin = () => { if (enVuelo.get(id) === e) enVuelo.delete(id); };
+  e.p.then(fin, fin);
+  return e.p;
+}
+
+var sinSuerte = new Map(); // parada → hasta cuándo no se vuelve a intentar (acaba de fallar o de no haber cupo)
+var REINTENTO = 5e3;
+
+async function consultaParada(id, sec) {
+  let d = lastGood.get(id) || null;
+  await apuntaVista(id, d, sec);
+  const edad = () => (d ? Date.now() - d.at : Infinity);
+  if (edad() < PUB_STOP_TTL) return d;
+  const shared = await stopCacheGet(id);
+  if (shared && (!d || shared.at > d.at)) { d = shared; lastGood.set(id, d); }
+  if (edad() < PUB_STOP_TTL) return d;
+  const vale = edad() < STALE_MAX;
+  if (vale && edad() < await cadaCuanto(d, sec)) return servir(d);
+  let error = null;
+  if ((sinSuerte.get(id) || 0) <= Date.now()) {
+    if (await reclama(id)) {
+      try {
+        const nuevo = await pideParada(id, d, sec ? "secundaria" : vale ? "refresco" : "nueva");
+        sinSuerte.delete(id);
+        return nuevo;
+      } catch (e) {
+        error = e;
+        sinSuerte.set(id, Date.now() + REINTENTO);
+      } finally { await suelta(id); }
+    } else if (!vale) {
+      // Otro isolate la está pidiendo ahora mismo: se espera a su respuesta.
+      const hasta = Date.now() + 6e3;
+      while (Date.now() < hasta) {
+        await new Promise((r) => setTimeout(r, 800));
+        const s = await stopCacheGet(id);
+        if (s && Date.now() - s.at < PUB_STOP_TTL) { lastGood.set(id, s); return s; }
+      }
     }
-  });
+  }
+  if (edad() < STALE_MAX) return servir(d);
+  // Sin dato reciente: horario programado del GTFS (no gasta cupo).
+  try { return await scheduledStop(id); } catch (e) { throw error || e; }
+}
+
+async function pideParada(id, prev, clase) {
+  const { r, j } = await upstreamJSON(API + "?dato=" + id + "&func=0", { headers: UPSTREAM_HEADERS, cache: "no-store" }, clase);
+  if (!r.ok) throw new Error("iTranvías " + r.status);
+  const at = Date.now();
+  let lineas = withGhosts(prev, (j.buses && j.buses.lineas) || []);
+  try { lineas = await assignSlots(id, at, lineas, prev); } catch (e) {}
+  const d = { at, lineas };
+  lastGood.set(id, d);
+  await stopCachePut(id, d);
+  return d;
+}
+
+// Hasta STALE_SHOW, el dato tal cual, con su hora. Más viejo, pasado a ahora y marcado.
+function servir(d) {
+  return Date.now() - d.at <= STALE_SHOW * 1000 ? d : staleStop(d);
+}
+
+// ---------- Reparto del cupo entre las paradas que se están mirando ----------
+// iTranvías deja unas 190 consultas por hora en total. Mientras las paradas que alguien mira caben,
+// cada una se consulta cada 60 s. Cuando no caben, todas se espacian lo justo para caber, y más las
+// que menos lo necesitan: peso 1 si llega un bus en 6 min o menos, 1/1,5 hasta 15 min y 1/2,5 si no;
+// las secundarias de un trayecto (sec), un tercio de eso. Una principal no pasa de FRESCA mientras
+// quepan todas así: hasta 3 min sigue siendo hora real. Se cuenta la mitad de las principales porque
+// muchas dejan de mirarse antes de que les toque (ajustado con tools/simula-cupo.mjs).
+// vistas (D1): una fila por parada, sin nada de quién la mira. at = última vez vista,
+// prin = última vez vista como principal, peso, pide = cuándo se empezó a pedir a iTranvías.
+var VISTA_VIVA = 60e3;      // la web pregunta cada 30 s: pasado esto ya no la mira nadie
+var VISTA_CADA = 25e3;      // no se apunta más a menudo (por isolate)
+var FRESCA = 120e3;
+var RITMO = 3;              // consultas/min en total; las de paradas recién abiertas se descuentan
+var vistasMias = new Map();
+var carga = { at: 0, peso: 0, prin: 0, ritmo: RITMO };
+
+function pesoDe(d) {
+  if (!d) return 1;
+  const gone = (Date.now() - d.at) / 60000;
+  let min = Infinity;
+  for (const l of d.lineas) for (const b of l.buses || []) {
+    const m = parseMin(b.tiempo) - gone;
+    if (m > -1 && m < min) min = m;
+  }
+  return min <= 6 ? 1 : min <= 15 ? 1 / 1.5 : 1 / 2.5;
+}
+
+async function apuntaVista(id, d, sec) {
+  const now = Date.now(), k = id + (sec ? ":s" : "");
+  if (now - (vistasMias.get(k) || 0) < VISTA_CADA || !(await stateReady())) return;
+  vistasMias.set(k, now);
+  try {
+    await ENV.DB.prepare("INSERT INTO vistas (id, at, prin, peso, pide) VALUES (?1, ?2, ?3, ?4, 0) " +
+      "ON CONFLICT(id) DO UPDATE SET at = excluded.at, prin = MAX(prin, excluded.prin), peso = excluded.peso")
+      .bind(id, now, sec ? 0 : now, pesoDe(d)).run();
+  } catch (e) {}
+}
+
+// Cada cuánto toca consultar esta parada, en ms (60 s si hay sitio para todas).
+async function cadaCuanto(d, sec) {
+  const now = Date.now();
+  if (now - carga.at > 10e3 && (await stateReady())) {
+    carga.at = now;
+    try {
+      const dia = Math.floor(now / 86400e3);
+      const r = await ENV.DB.prepare("SELECT (SELECT SUM(CASE WHEN prin > ?1 THEN peso ELSE peso / 3 END) FROM vistas WHERE at > ?1) AS peso, " +
+        "(SELECT COUNT(*) FROM vistas WHERE prin > ?1) AS prin, (SELECT COUNT(*) FROM consultas WHERE at > ?2 AND nueva = 1) AS nuevas, " +
+        "(SELECT CAST(v AS INTEGER) FROM state WHERE k = ?3) AS hoy").bind(now - VISTA_VIVA, now - 10 * 60e3, "budget:d:" + dia).first() || {};
+      // El cupo del día también se reparte: si se va gastando deprisa, baja el ritmo en vez de
+      // quedarse a cero por la noche (el doble de lo que tocaría por minuto hasta las 24 h UTC).
+      const quedan = CUPO.refresco.d - (Number(r.hoy) || 0);
+      const minutos = ((dia + 1) * 86400e3 - now) / 60000;
+      carga.peso = Number(r.peso) || 0;
+      carga.prin = Number(r.prin) || 0;
+      carga.ritmo = Math.max(1, Math.min(RITMO, 2 * quedan / Math.max(minutos, 1)) - (Number(r.nuevas) || 0) / 10);
+    } catch (e) {}
+  }
+  const cada = (peso) => peso / carga.ritmo * 60e3;
+  if (sec) return Math.max(PUB_STOP_TTL, cada(carga.peso) / pesoDe(d) * 3);
+  return Math.max(PUB_STOP_TTL, Math.min(cada(carga.peso) / pesoDe(d), Math.max(FRESCA, cada(carga.prin) * 0.5)));
+}
+
+// Para que dos isolates no pidan a la vez la misma parada: solo uno se la queda.
+async function reclama(id) {
+  if (!(await stateReady())) return true;
+  const now = Date.now();
+  try {
+    const r = await ENV.DB.prepare("INSERT INTO vistas (id, at, prin, peso, pide) VALUES (?1, ?2, 0, 1, ?2) " +
+      "ON CONFLICT(id) DO UPDATE SET pide = excluded.pide WHERE pide < ?3 RETURNING id").bind(id, now, now - ESPERA_MAX).all();
+    return ((r && r.results) || []).length > 0;
+  } catch (e) { return true; }
+}
+
+async function suelta(id) {
+  if (!(await stateReady())) return;
+  try { await ENV.DB.prepare("UPDATE vistas SET pide = 0 WHERE id = ?").bind(id).run(); } catch (e) {}
 }
 
 // iTranvías solo lista los buses que está siguiendo: uno que espera en cabecera o pierde el
@@ -1793,7 +1917,7 @@ function staleStop(d) {
       .map((b) => ({ ...b, tiempo: Math.round(parseMin(b.tiempo)) - gone }))
       .filter((b) => b.tiempo >= 0)
   })).filter((l) => l.buses.length);
-  // Con el presupuesto de 4/min es normal servir un dato de 1–2 min: solo se marca como viejo
+  // Con el cupo de iTranvías es normal servir un dato de 1–3 min: solo se marca como viejo
   // (punto ámbar, "dato de hace X min") a partir de STALE_SHOW.
   const age = Math.round((now - d.at) / 1000);
   return { at: now, lineas, stale: age > STALE_SHOW, age };
@@ -2153,7 +2277,7 @@ var UPSTREAM_ERR = [];
 // - Pausa: tras un 429 no se llama a iTranvías durante 1, 2, 4, 8… min (máx. 30),
 //   compartida entre isolates vía D1. Insistir solo alarga el bloqueo.
 var ENV = null;
-var UPSTREAM_GAP = 1100;
+var UPSTREAM_GAP = 1300;
 var upstreamQueue = Promise.resolve();
 var upstreamLast = 0;
 var breaker = { until: 0, strikes: 0, checked: 0 };
@@ -2192,31 +2316,43 @@ function upstreamSlot() {
 // Presupuesto compartido entre isolates (D1), un poco por debajo de los límites de
 // iTranvías para no llegar nunca al 429: 4/min, 190/h, 1950/día. Si no queda cupo,
 // no se llama a iTranvías y quien llama sirve el último dato bueno.
+// El minuto y la hora son los últimos 60 s y 60 min de verdad (tabla consultas), no los del reloj:
+// con los del reloj cabían 8 consultas seguidas entre un minuto y el siguiente. Refrescar una
+// parada ya vista deja sitio para quien abre una nueva (a la hora), y las secundarias solo usan lo que sobra.
 var BUDGET = [["m", 60e3, 4], ["h", 3600e3, 190], ["d", 86400e3, 1950]];
+var CUPO = { nueva: { m: 4, h: 190, d: 1950 }, refresco: { m: 4, h: 180, d: 1900 }, secundaria: { m: 2, h: 110, d: 1500 } };
+var MINUTO = 62e3; // 2 s de margen: lo que tarda cada consulta en llegar varía
+var misConsultas = []; // sin D1, el mismo límite por isolate
 
-async function budgetTake() {
-  if (!(await stateReady())) return true;
-  const now = Date.now();
-  const keys = BUDGET.map(([k, span]) => "budget:" + k + ":" + Math.floor(now / span));
-  try {
-    const rows = (await ENV.DB.prepare("SELECT k, v FROM state WHERE k IN (?, ?, ?)").bind(...keys).all()).results || [];
-    const used = Object.fromEntries(rows.map((r) => [r.k, Number(r.v) || 0]));
-    if (keys.some((k, i) => (used[k] || 0) >= BUDGET[i][2])) { await usoNota("sincupo"); return false; }
-    const up = "INSERT INTO state (k, v) VALUES (?, '1') ON CONFLICT(k) DO UPDATE SET v = CAST(v AS INTEGER) + 1";
-    const stmts = keys.map((k) => ENV.DB.prepare(up).bind(k));
-    // Limpieza de contadores viejos de vez en cuando
-    if (Math.random() < 0.05) {
-      stmts.push(ENV.DB.prepare("DELETE FROM state WHERE k LIKE 'budget:m:%' AND k <> ?").bind(keys[0]));
-      stmts.push(ENV.DB.prepare("DELETE FROM state WHERE k LIKE 'budget:h:%' AND k <> ?").bind(keys[1]));
-      // budget:d:<día> se guarda USO_DIAS días: es el historial de consultas por día (/debug/uso).
-      const viejo = Math.floor(now / 86400e3) - USO_DIAS;
-      for (const pre of ["budget:d:", "u429:d:", "usincupo:d:"]) {
-        stmts.push(ENV.DB.prepare("DELETE FROM state WHERE k LIKE ? AND CAST(substr(k, ?) AS INTEGER) < ?").bind(pre + "%", pre.length + 1, viejo));
+// Pide sitio. Devuelve a qué hora se puede llamar (separadas UPSTREAM_GAP entre todos los isolates), o 0.
+async function budgetTake(clase = "nueva") {
+  const now = Date.now(), c = CUPO[clase], dia = "budget:d:" + Math.floor(now / 86400e3);
+  if (await stateReady()) {
+    try {
+      const row = await ENV.DB.prepare("INSERT INTO consultas (at, nueva) SELECT MAX(?1, COALESCE((SELECT MAX(at) FROM consultas), 0) + ?2), ?9 " +
+        "WHERE (SELECT COUNT(*) FROM consultas WHERE at > ?3) < ?4 AND (SELECT COUNT(*) FROM consultas WHERE at > ?5) < ?6 " +
+        "AND COALESCE((SELECT CAST(v AS INTEGER) FROM state WHERE k = ?7), 0) < ?8 RETURNING at")
+        .bind(now, UPSTREAM_GAP, now - MINUTO, c.m, now - 3600e3, c.h, dia, c.d, clase === "nueva" ? 1 : 0).first();
+      if (!row) { await usoNota("sincupo"); return 0; }
+      const stmts = [ENV.DB.prepare("INSERT INTO state (k, v) VALUES (?, '1') ON CONFLICT(k) DO UPDATE SET v = CAST(v AS INTEGER) + 1").bind(dia)];
+      // Limpieza de vez en cuando
+      if (Math.random() < 0.05) {
+        stmts.push(ENV.DB.prepare("DELETE FROM consultas WHERE at < ?").bind(now - 2 * 3600e3));
+        stmts.push(ENV.DB.prepare("DELETE FROM vistas WHERE at < ?").bind(now - 3600e3));
+        // budget:d:<día> se guarda USO_DIAS días: es el historial de consultas por día (/debug/uso).
+        const viejo = Math.floor(now / 86400e3) - USO_DIAS;
+        for (const pre of ["budget:d:", "u429:d:", "usincupo:d:"]) {
+          stmts.push(ENV.DB.prepare("DELETE FROM state WHERE k LIKE ? AND CAST(substr(k, ?) AS INTEGER) < ?").bind(pre + "%", pre.length + 1, viejo));
+        }
       }
-    }
-    await ENV.DB.batch(stmts);
-    return true;
-  } catch (e) { return true; }
+      await ENV.DB.batch(stmts).catch(() => {});
+      return Number(row.at);
+    } catch (e) {}
+  }
+  misConsultas = misConsultas.filter((t) => t > now - 3600e3);
+  if (misConsultas.length >= c.h || misConsultas.filter((t) => t > now - MINUTO).length >= c.m) return 0;
+  misConsultas.push(now);
+  return now;
 }
 
 // Historial por día (UTC) de las consultas a iTranvías, para comparar días: budget:d:<día> =
@@ -2451,17 +2587,23 @@ var stateOk = null;
 async function stateReady() {
   if (!ENV || !ENV.DB) return false;
   if (stateOk === null) {
-    stateOk = ENV.DB.prepare("CREATE TABLE IF NOT EXISTS state (k TEXT PRIMARY KEY, v TEXT)").run().then(() => true, () => false);
+    stateOk = Promise.all([
+      "CREATE TABLE IF NOT EXISTS state (k TEXT PRIMARY KEY, v TEXT)",
+      "CREATE TABLE IF NOT EXISTS consultas (id INTEGER PRIMARY KEY, at INTEGER NOT NULL, nueva INTEGER NOT NULL)",
+      "CREATE TABLE IF NOT EXISTS vistas (id INTEGER PRIMARY KEY, at INTEGER NOT NULL, prin INTEGER NOT NULL, peso REAL NOT NULL, pide INTEGER NOT NULL)"
+    ].map((q) => ENV.DB.prepare(q).run())).then(() => true, () => false);
   }
   return stateOk;
 }
 
-async function upstreamJSON(url, opts) {
+async function upstreamJSON(url, opts, clase) {
   await breakerLoad();
   if (Date.now() < breaker.until) {
     throw new Error("iTranvías en pausa " + Math.ceil((breaker.until - Date.now()) / 1000) + " s (429)");
   }
-  if (!(await budgetTake())) throw new Error("iTranvías: cupo agotado (presupuesto propio)");
+  const turno = await budgetTake(clase);
+  if (!turno) throw new Error("iTranvías: cupo agotado (presupuesto propio)");
+  if (turno > Date.now()) await new Promise((r) => setTimeout(r, turno - Date.now()));
   await upstreamSlot();
   if (Date.now() < breaker.until) throw new Error("iTranvías en pausa (429)");
   const t0 = Date.now();
