@@ -32,8 +32,8 @@ Para `og.png` hace falta la fuente DM Sans instalada.
 
 Se sirven desde `../fonts/`; la app no pide nada a Google Fonts.
 
-- **Torre** normal y negrita (la negrita, solo con peso 900): toda la interfaz. Es la letra propia, dibujada con código desde cero: estrecha, con trazos que se abren arriba y abajo como el faro, cifras del mismo ancho. Se genera con `python3 tools/letra-torre.py` (necesita `fonttools brotli shapely`). El carácter `U+E001`, de ancho cero, es el punto verde de la primera «o» de `corunauta`.
-- **Figtree**: solo lo que Torre no tiene dibujado (€, flechas raras). Sale de `@fontsource-variable/figtree` 6.0.0.
+- **Torre**: la letra propia, solo en el logo `corunauta` (Yomer, 28 dic 2026: en textos pequeños cansaba). Se genera con `python3 tools/letra-torre.py` (necesita `fonttools brotli shapely`). El carácter `U+E001`, de ancho cero, es el punto verde de la primera «o». La normal, `torre-regular.woff2`, solo la usa la tarjeta del MCP.
+- **Figtree**: todo lo demás. Sale de `@fontsource-variable/figtree` 6.0.0. `Texto` es la misma letra sin negritas (llega a 500); la gruesa se pide como `Figtree`, solo en lo que se mira de un vistazo.
 
 ## Iconos
 
@@ -41,6 +41,4 @@ Dibujados para la app, en una rejilla de 24 × 24 con trazo redondo. El rasgo co
 
 ## El faro
 
-La cabecera de la app es la Torre de Hércules con el mar: `faro.js` (WebGL2, sin librerías) sobre una imagen fija, `faro/*.webp`, que es lo que ven los móviles justos. El haz lleva los minutos; cuanto menos falta, más mar. Colores, cristal y aros de línea: `faro.css`.
-
-Si cambia la escena hay que volver a sacar las cuatro imágenes: `node tools/faro-fotos.js` (necesita Playwright).
+Pequeño, plano y quieto, de pie sobre la línea que cierra la cabecera: `<symbol id="i-faro">` en `index.html`. Colores y aros de línea: `faro.css`. La escena en 3D con olas (`faro.js`) se quitó el 28 dic 2026; está en el historial, PR #116.

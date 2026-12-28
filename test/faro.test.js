@@ -1,6 +1,6 @@
 'use strict';
-// El aspecto «Faro»: la imagen fija es lo que ven los móviles justos, así que no puede faltar ninguna; y el color de cada
-// línea llega al aro por --lc (con background se vería un cuadrado liso).
+// El aspecto tranquilo: un faro plano y quieto, Torre solo en el logo y pocas negritas; y el color de cada línea llega al aro
+// por --lc (con background se vería un cuadrado liso).
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
@@ -8,10 +8,16 @@ const path = require('path');
 const lee = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 const html = lee('index.html');
 
-test('están las imágenes fijas del faro, y pesan poco', () => {
-  const urls = [...lee('faro.css').matchAll(/url\((faro\/[^)]+)\)/g)].map((m) => m[1]);
-  assert.strictEqual(new Set(urls).size, 4);
-  for (const u of urls) assert.ok(fs.statSync(path.join(__dirname, '..', u)).size < 60000, u);
+test('la cabecera y el arranque usan el mismo faro, dibujado en la página', () => {
+  assert.ok(html.includes('<symbol id="i-faro"'));
+  assert.strictEqual(html.split('<use href="#i-faro"/>').length - 1, 2);
+});
+
+test('Torre solo va en el logo, y las negritas se piden por su nombre', () => {
+  for (const f of ['faro.css', 'paginas.css', 'index.html']) {
+    for (const [regla] of lee(f).matchAll(/[^{}]*\{[^{}]*font[^{}]*\bTorre,[^{}]*\}/g)) assert.match(regla, /\.brandb|\.word/, f);
+  }
+  assert.match(lee('fonts/fuentes.css'), /font-family:Texto;[^}]*font-weight:300 500/);
 });
 
 test('los números de línea llevan su color en --lc', () => {

@@ -1,8 +1,9 @@
 /* Letras servidas desde aquí: sin pedir nada a Google. De dónde salen: brand/README.md */
-/* Pocas negritas (Yomer, 27 dic): la gruesa solo sale con 900, que faro.css y paginas.css ponen a mano a lo que se mira de un
-   vistazo. Los 700 y 800 de siempre (<b>, títulos, botones) salen en la normal. */
-/* Torre es la letra propia. Lo que no tiene dibujado (€, ★…) sale en Figtree (licencia OFL, OFL.txt). */
-@font-face{font-family:Torre;src:url(torre-regular.woff2) format('woff2');font-weight:1 899;font-display:swap}
+/* Torre, la letra propia, solo en el logo. La normal (torre-regular) la sigue usando la tarjeta del MCP (cloudflare/worker.js). */
 @font-face{font-family:Torre;src:url(torre-bold.woff2) format('woff2');font-weight:900;font-display:swap}
+/* Pocas negritas (Yomer, 27 dic): Texto es Figtree hasta 500, así que los 700 y 800 de siempre (<b>, títulos, botones) salen en
+   media. La gruesa hay que pedirla por su nombre, Figtree, y solo la lleva lo que se mira de un vistazo (faro.css, paginas.css). */
+@font-face{font-family:Texto;src:url(figtree-latin.woff2) format('woff2');font-weight:300 500;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Texto;src:url(figtree-latin-ext.woff2) format('woff2');font-weight:300 500;font-display:swap;unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1EFF}
 @font-face{font-family:Figtree;src:url(figtree-latin.woff2) format('woff2');font-weight:300 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:Figtree;src:url(figtree-latin-ext.woff2) format('woff2');font-weight:300 900;font-display:swap;unicode-range:U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1EFF}
