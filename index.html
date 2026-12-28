@@ -429,10 +429,9 @@ header{background:radial-gradient(120% 90% at 100% 0,rgba(43,212,125,.20),transp
 .pane,#sheet .pane{background:color-mix(in srgb,var(--glass) 93%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);box-shadow:inset 0 1px 0 light-dark(rgba(255,255,255,.9),rgba(255,255,255,.16))}
 .pane{--glass:var(--card)}#sheet .pane{--glass:var(--bg)}
 #vzsheet .pane{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none} /* «¿Qué bus viene?» es para baja visión: liso */
-.toast:not(.off){background:rgba(17,17,20,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 }
 @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
-header{background:#0f2a44}.pane{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}#sheet .pane{background:var(--bg)}.toast:not(.off){background:#111114;-webkit-backdrop-filter:none;backdrop-filter:none}
+header{background:#0f2a44}.pane{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}#sheet .pane{background:var(--bg)}
 .godest,.trip .swap,.dc:not(.new):not([aria-pressed=true]),.lang,.live button.lang{background:#2f4660;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}
 }
 :focus-visible{outline:3px solid #ffb400;outline-offset:2px}
