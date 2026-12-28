@@ -95,14 +95,13 @@ main,.hero{grid-template-columns:minmax(0,1fr)}
 .hero>*{border-top:1px solid var(--line);padding-top:calc(6px + var(--aire,0px)/2)!important}.hero>:first-child{padding-top:6px!important}
 .nw{white-space:nowrap}
 .hero .leave,.hero .locbtn{padding:0;min-height:48px;gap:14px;background:none!important;color:var(--go);border-radius:0}.hero .leave.ok{color:var(--verde)}.hero .leave b{font-size:22px;line-height:1.1}.hero .leave small,.hero .locbtn small{font-size:15px;color:var(--mute);line-height:1.3}.hero .locbtn b{font-size:18px;color:var(--ink)}.leave>span{flex:1}
-.mgch,.hero .mgch{min-height:44px;padding:0 2px;border:0;background:none!important;box-shadow:none;color:var(--ink)!important;font:700 16px Texto,system-ui,sans-serif;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px;flex:none}
-.hero .mgch{font-weight:400;margin-right:0;padding:0}
+.mgline .mgch{margin-right:0}.mgch{min-height:44px;padding:0 2px;border:0;background:none!important;box-shadow:none;color:var(--ink)!important;font:700 16px Texto,system-ui,sans-serif;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px;flex:none}
 .fila{display:flex;align-items:center}.fila .stpb{flex:1;width:auto}.fila .savs{margin:0 -8px 0 0;color:light-dark(#9a6a00,#ffd75e)}
 .hero .stpb,.hero .ride{margin:0;padding:0;gap:14px;min-height:48px;width:100%}.fila .stpb{width:auto!important}.hero .stpb b{font-size:19px;line-height:1.15}.hero .ride b{font-size:18px;line-height:1.2}.hero .stpb small,.hero .ride small{font-size:15px;line-height:1.3}
 /* Dónde subes y dónde bajas, juntos y en una línea cada uno, unidos por los puntos del trayecto (Yomer, 28 dic: «compactarlo»). */
 .hero>.fila+.ride{border-top:0;padding-top:0!important}.hero>.fila:has(+.ride){margin-bottom:calc(-4px - var(--aire,0px)/2)}
 .hero .fila,.hero .stpb,.hero .ride{min-height:44px}
-.hero .sb{flex:0 1 auto}.hero .stpb .sb,.hero .ride .sb b{display:flex;align-items:baseline;gap:6px}.hero .stpb .sb>span,.hero .ride .sb b>span:first-child{flex:none;min-width:58px;font:400 14px/1.2 Texto,system-ui,sans-serif;color:var(--mute)}
+.hero .sb{flex:0 1 auto}.hero .ride .sb b{display:flex;align-items:baseline;gap:6px}.hero .stpb .sb{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:1px 6px}.hero .stpb small{grid-column:2;font-size:14px;line-height:1.25;color:var(--mute)}.hero .stpb .sb b{overflow:visible}.hero .stpb .aqui{color:var(--verde)}.hero .stpb .sb>span,.hero .ride .sb b>span:first-child{flex:none;min-width:58px;font:400 14px/1.2 Texto,system-ui,sans-serif;color:var(--mute)}
 .hero .stpb,.hero .ride{gap:12px}.hero .stpb .sb b,.hero .ride .sb b{font-size:17px;line-height:1.2}/* Sin flecha, para que el nombre quepa en una línea; el subrayado dice que se toca. */
 .hero .stpb>svg,.hero .ride>svg{display:none}.hero .stpb .sb b,.hero .ride .sb b>span+span{text-decoration:underline 1px light-dark(#9fb1c2,#58738d);text-underline-offset:4px}
 .hero .ride>small{flex:none;min-width:55px;display:grid;justify-items:center;font-size:15px;line-height:1.2}.hero .ride>small i{font-style:normal;font-weight:500;font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
