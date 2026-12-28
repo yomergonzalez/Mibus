@@ -1155,8 +1155,7 @@ function rideRow(b, pq) {
   // Ronda 2 (n.º 10): se toca para ver en el mapa dónde bajas y lo que andas hasta el destino; y qué pone el bus delante.
   const e = tripEnds();
   return '<button class="ride" data-baja="' + esc(g.bajaId) + '" data-bl="' + esc(b.linea) + '" data-pie="' + g.pie + '" data-bus="' + g.bus + '" data-hacia="' + esc(g.hacia || '') + '"' + (pq ? ' data-pq="' + esc(pq) + '"' : '') + ' aria-haspopup="dialog">' +
-    '<span class="pi">' + ICON.flag + '</span><span class="sb"><b><span>Bajas en </span><span>' + esc(g.baja) + '</span></b></span>' + ICON.chev +
-    '<small><span class="vh">Llegas sobre las ' + llega + '</span><span aria-hidden="true">Llegas</span><i aria-hidden="true" translate="no">' + llega + '</i></small></button>';
+    '<span class="pi">' + ICON.flag + '</span><span class="sb"><span>Bajas en </span><b>' + esc(g.baja) + '</b><span class="vh">, </span><small><span>Llegas a las</span> <i translate="no">' + llega + '</i></small></span>' + ICON.chev + '</button>';
 }
 // Aviso encima de la parada, solo si hace falta: vas justo, no llegas o el bus ya está. Con tiempo no sale nada; el
 // «Sal en X min» está en la hoja de la parada (stUpdate). Sin ubicación, el botón que la pide explicando para qué.
