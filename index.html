@@ -988,7 +988,7 @@ function asoma() {
     tira.classList.toggle('on', !!fuera);
     if (fuera) {
       const c = p.querySelector('.chip'), h = p.querySelector('.big [aria-hidden], .big[aria-hidden]'), s = p.querySelector('.st');
-      const html = (c ? c.outerHTML + '<b>' + esc(n.textContent) + ' min</b>' : '<span>' + esc(p.querySelector('.lbl').firstChild.data) + '</span>') + '<b class="h">' + esc(h.textContent) + '</b>' + s.outerHTML;
+      const html = (c ? c.outerHTML + '<b>' + esc(n.textContent) + (n.closest('.ya') ? '' : ' min') + '</b>' : '<span>' + esc(p.querySelector('.lbl').firstChild.data) + '</span>') + '<b class="h">' + esc(h.textContent) + '</b>' + s.outerHTML;
       if (tira.innerHTML !== html) tira.innerHTML = html;
     }
     const barra = document.querySelector('.acc'), tope = getComputedStyle(barra).position === 'fixed' ? barra.getBoundingClientRect().top : Infinity;
@@ -1021,11 +1021,13 @@ $('asoma').onclick = () => {
   const y = asomaA.matches('.gh') ? asomaA.getBoundingClientRect().top - 70 : asomaA.getBoundingClientRect().bottom - document.querySelector('.acc').getBoundingClientRect().top + 48;
   scrollBy({ top: y, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 };
+const chipDe = (l) => { const li = lineInfo(l); return '<span class="chip" style="--lc:' + li.c + '">' + esc(li.n) + '</span>'; };
+const llegando = (b) => b.left <= 1 && src(b) === 'live';
 function prox(b, titulo) {
-  const li = lineInfo(b.linea), n = String(b.left);
-  return '<h2 class="lbl" tabindex="-1"><span class="vh">' + titulo + '</span> <span>Línea</span> <span class="chip" style="--lc:' + li.c + '">' + esc(li.n) + '</span></h2>' +
-    '<p class="nu' + (n.length > 2 ? ' tres' : n === '11' ? ' once' : '') + '"><span class="vh">en ' + n + ' min</span><b class="n" aria-hidden="true" translate="no">' + n + '</b><b class="m" aria-hidden="true">min</b></p>' +
-    '<p class="pasa"><span>Pasa a las</span> ' + (b.left <= 1 && !b.prog && !b.old ? '<span class="st live now">Llegando</span>' : badge(b)) + '<b class="big ' + src(b) + '"><span class="vh">' + hhmm(b.at) + '</span><span aria-hidden="true">' + hhmm(b.at) + '</span></b></p>';
+  const n = String(b.left), ya = llegando(b);
+  return '<h2 class="lbl" tabindex="-1"><span class="vh">' + titulo + '</span> <span>Línea</span> ' + chipDe(b.linea) + '</h2>' +
+    (ya ? '<p class="nu ya"><b class="n">Llegando</b></p>' : '<p class="nu' + (n.length > 2 ? ' tres' : n === '11' ? ' once' : '') + '"><span class="vh">en ' + n + ' min</span><b class="n" aria-hidden="true" translate="no">' + n + '</b><b class="m" aria-hidden="true">min</b></p>') +
+    '<p class="pasa"><span>Pasa a las</span> ' + badge(b) + '<b class="big ' + src(b) + '"><span class="vh">' + hhmm(b.at) + '</span><span aria-hidden="true">' + hhmm(b.at) + '</span></b></p>';
 }
 function render() {
   if (render.tab !== tab + cfg.id) { render.tab = tab + cfg.id; planLabel(); }
@@ -1165,18 +1167,19 @@ function leaveBox(b) {
     return '<button class="locbtn" data-a="loc">' + ICON.nav + '<span><b>¿Te da tiempo a llegar?</b><small>Activa la ubicación y te lo digo</small></span></button>';
   }
   if (b.miss) return '<div class="leave bad">' + ICON.walk + '<span><b>No llegas andando</b><small>Es el próximo, pero no da tiempo</small></span></div>';
+  if (b.quiza) return '<div class="leave bad">' + ICON.walk + '<span><b>Quizá no llegas</b></span></div>'; // lo que andas va justo debajo, con la parada
   if (b.walk === 0) return b.left === 0 && b.linea != null && !b.prog && !b.old ? '<div class="leave ok">' + ICON.walk + '<span><b>Ya está aquí</b></span></div>' : '';
   return vaJusto(b) ? '<div class="leave bad">' + ICON.walk + '<span><b>¡Sal ya!</b><small>' + alSalir(b) + '</small></span></div>' : '';
 }
-const vaJusto = (b) => !!b && b.walk > 0 && !b.miss && b.left <= b.walk;
+const vaJusto = (b) => !!b && b.walk > 0 && !b.miss && !b.quiza && b.left <= b.walk;
 const teSobra = (b) => b.left - Math.max(0, b.walk - margen()); // saliendo ahora mismo
 function alSalir(b) { const n = teSobra(b); return n > 0 ? 'Llegas ' + n + ' min antes del bus' : 'Llegas justo'; }
 // El aviso aparece solo, así que el lector de pantalla lo dice una vez por bus (no en cada repintado).
 let avisado = '';
 function avisaSal(b) {
-  const k = vaJusto(b) ? b.stop + '-' + b.linea : '';
+  const q = !!b && !!b.quiza, k = q || vaJusto(b) ? b.stop + '-' + b.linea + (q ? '-q' : '') : '';
   if (k === avisado || (k && $('list').inert)) return; // con una hoja abierta, espera a que se cierre
-  avisado = k; $('salya').innerHTML = k ? '<b>¡Sal ya!</b> <span>' + alSalir(b) + '</span>' : '';
+  avisado = k; $('salya').innerHTML = !k ? '' : q ? '<b>Quizá no llegas</b>' : '<b>¡Sal ya!</b> <span>' + alSalir(b) + '</span>';
 }
 // «4 min andando · llegas 3 min antes del bus»: walk ya lleva el margen dentro.
 // Si ya no da tiempo a salir con todo el margen («¡Sal ya!»), cuenta lo que de verdad te queda saliendo ahora.
@@ -1353,6 +1356,19 @@ function porQue(list, first) {
 // La parada fijada de este trayecto y sentido: la primera de Mis paradas que sea una de sus paradas.
 // Yomer (1 dic): «fijar» y «Mi parada» eran dos cosas para lo mismo. Ahora solo hay guardar: la parada guardada
 // sale en el inicio (Mis paradas) y va la primera en cualquier trayecto que pase por ella.
+// Yomer (28 dic): «se pierde la información del que está llegando y directamente te pasa al siguiente». Lo que andas es una
+// estimación: a 3 min o menos puedes estar ya en la parada. Solo con hora real; más lejos sale en su fila, debajo.
+const CERCA_MIN = 3;
+function cercaLlega(b) { return !!b && b.miss && src(b) === 'live' && b.walk - margen() <= CERCA_MIN; }
+// El bus que llega a la parada del elegido antes que él. linea: la de la parada guardada (null, cualquiera); undefined, sin
+// parada guardada: solo si te deja antes en el destino o es de la misma línea.
+function elLlegando(elegido, list, linea) {
+  if (!elegido || elegido.miss) return null;
+  const antes = list.filter((b) => cercaLlega(b) && b.stop === elegido.stop && b.at < elegido.at), suya = antes.find((b) => b.linea === elegido.linea);
+  if (linea !== undefined) return (linea == null && antes[0]) || suya || null;
+  const b = llegaAntes(antes.concat(elegido));
+  return b && b !== elegido ? b : suya || null;
+}
 function pinDe(stops) {
   for (const x of store.paradas) if (stops.some((s) => Number(s.id) === Number(x.id))) return Number(x.id);
   return null;
@@ -1418,7 +1434,10 @@ function renderList(stops) {
   // Con ubicación, el grande es el que antes te deja en el destino (si no, el primero al que llegas andando).
   const first0 = atPin[0] || llegaAntes(favs.filter((b) => !b.miss)) || favs.find((b) => !b.miss) || favs[0];
   // Ronda 3 (P1): si el elegido es solo del horario y un bus en vivo igual de bueno pasa poco después, va ese.
-  const first = (first0 && first0.prog && !first0.miss && mejorVivo(first0, (atPin[0] ? atPin : favs).filter((b) => !b.miss))) || first0;
+  const elegido = (first0 && first0.prog && !first0.miss && mejorVivo(first0, (atPin[0] ? atPin : favs).filter((b) => !b.miss))) || first0;
+  // El que está llegando a esa parada, si la tienes al lado, se queda arriba hasta que se va; el elegido pasa a «Si pierdes este».
+  const first = elLlegando(elegido, favs, atPin[0] ? lPin : undefined) || elegido;
+  if (first && first !== elegido || cercaLlega(first)) { first.miss = false; first.quiza = true; }
   heroBus = first || null;
   avisaSal(viaS ? null : heroBus);
   // Si aun así es del horario y hay buses en vivo de esa línea, se dice.
@@ -1427,16 +1446,16 @@ function renderList(stops) {
   // Después del grande, los siguientes en la misma parada.
   // Yomer (27 dic): «Luego debería tener más opciones». Las de cualquier línea que te lleve, en la misma parada.
   const van = first && LIB ? directFrom(first.stop) : null;
-  const then = first ? all.filter((b) => b !== first && !b.miss && b.at >= first.at && b.stop === first.stop && (b.linea === first.linea || (b.fav && van && van[Number(b.linea)]))).slice(0, 6) : [];
+  const then = first ? all.filter((b) => b !== first && (!b.miss || (first.quiza && cercaLlega(b))) && b.at >= first.at && b.stop === first.stop && (b.linea === first.linea || (b.fav && van && van[Number(b.linea)]))).slice(0, 6) : [];
   // El que está a punto de pasar y no te da tiempo: se ve como referencia (por si ya estás en la parada o lo ves llegar).
   const gone = first && !first.miss ? all.filter((b) => b.miss && b.linea === first.linea && b.stop === first.stop && b.at < first.at).pop() : null;
   const hereOn = all.some((b) => b.walk != null);
   let hero = viaS ? viaHero(viaS) : '', sobre = hero ? viaHero.prox.html : '';
   if (first && !hero) {
     const sv = guardada(first.stop);
-    sobre = prox(first, fromPin ? 'Próximo en tu parada guardada' : hereOn && !first.miss ? 'Próximo al que llegas' : 'Próximo bus');
+    sobre = prox(first, fromPin ? 'Próximo en tu parada guardada' : hereOn && !first.miss && !first.quiza ? 'Próximo al que llegas' : 'Próximo bus');
     hero = '<section class="hero">' + leaveBox(first) + '<div class="fila">' + stopBtn(first.stop, first) + (sv ? estrellaBtn(first.stop) : guardarBtn(first.stop, first.linea)) + '</div>' + rideRow(first, atPin[0] ? '' : porQue(favs.filter((b) => !b.miss), first)) +
-      (gone ? '<div class="then"><span>' + (gone.left <= 3 ? 'Está llegando, no te da tiempo:' : 'Antes pasa uno, no te da tiempo:') + '</span>' + tchip(gone) + '</div>' : '') +
+      (gone ? '<div class="then"><span>' + (gone.left <= 3 ? 'Está llegando, no te da tiempo:' : 'Antes pasa uno, no te da tiempo:') + '</span><span class="cual">' + chipDe(gone.linea) + tchip(gone) + '</span>' + '</div>' : '') +
       (sigVivo ? '<div class="vnote">Esta hora es la del horario y puede variar. El siguiente con hora real: ' + hhmm(sigVivo.at) + '</div>' : '') +
       (then.length ? '<h3 class="lgh" id="lg-t">Si pierdes este</h3><ul class="luego" role="list" tabindex="0" aria-labelledby="lg-t">' + then.map(luegoLi).join('') + '</ul>' : '') + '</section>';
   }
@@ -1927,7 +1946,7 @@ function renderMg() {
   const m = margen(), opts = MG_OPTS.includes(m) ? MG_OPTS : MG_OPTS.concat(m).sort((a, b) => a - b);
   $('mgopts').innerHTML = opts.map((v) => '<button data-m="' + v + '" aria-pressed="' + (v === m) + '">' + (v ? v + ' min' : 'Justo') + '</button>').join('');
   const b = heroBus;
-  if (b && b.walk && !b.miss) {
+  if (b && b.walk && !b.miss && !b.quiza) {
     const s = b.left - b.walk;
     $('mgprev').innerHTML = '<div class="leave ' + (s < 5 ? 'bad' : s < 10 ? 'warn' : 'ok') + '">' + ICON.walk + '<span><small>Con el ' + esc(lineInfo(b.linea).n) + ' de las ' + hhmm(b.at) + '</small><b>' + (s <= 0 ? '¡Sal ya!' : 'Sal en ' + s + ' min') + '</b><small>' + leaveWhy(b) + '</small></span></div>';
   } else $('mgprev').innerHTML = '';
@@ -2046,6 +2065,7 @@ function stUpdate() {
     const chip = '<div class="chip" style="--lc:' + li.c + '">' + esc(li.n) + '</div>';
     let cls = 'nt', big = 'Pasa a las ' + hhmm(b.at), small = when.replace(/^pasa a las \d\d:\d\d · /, '');
     if (cerca || b.walk === 0) { cls = 'ok'; big = 'Ya estás en la parada'; small = when; }
+    else if (b.quiza) { cls = 'bad'; big = 'Quizá no llegas'; small = when; }
     else if (b.walk != null) { const s = b.left - b.walk; cls = s < 5 ? 'bad' : s < 10 ? 'warn' : 'ok'; big = s <= 0 ? '¡Sal ya!' : 'Sal en ' + s + ' min'; small = when; }
     box = '<div class="leave ' + cls + '">' + chip + '<span><b>' + big + '</b><small>' + small + '</small></span></div>';
   }
