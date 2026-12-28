@@ -32,7 +32,7 @@ Para `og.png` hace falta la fuente DM Sans instalada.
 
 Se sirven desde `../fonts/`; la app no pide nada a Google Fonts.
 
-- **Torre**: la letra propia, solo en el logo `corunauta` (Yomer, 28 dic 2026: en textos pequeños cansaba). Se genera con `python3 tools/letra-torre.py` (necesita `fonttools brotli shapely`). El carácter `U+E001`, de ancho cero, es el punto verde de la primera «o». La normal, `torre-regular.woff2`, solo la usa la tarjeta del MCP.
+- **Torre**: la letra propia, solo en el logo `corunauta` (Yomer, 28 dic 2026: en textos pequeños cansaba). Se genera con `python3 tools/letra-torre.py` (necesita `fonttools brotli shapely`). El punto verde de la primera «o» lo dibuja `faro.css` (con el carácter `U+E001` de la fuente no salía en iPhone). La normal, `torre-regular.woff2`, solo la usa la tarjeta del MCP.
 - **Figtree**: todo lo demás. Sale de `@fontsource-variable/figtree` 6.0.0. `Texto` es la misma letra sin negritas (llega a 500); la gruesa se pide como `Figtree`, solo en lo que se mira de un vistazo.
 
 ## Iconos
