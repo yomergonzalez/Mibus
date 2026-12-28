@@ -48,8 +48,8 @@ COLORS = {
 #   aviso   lo que se le dice al usuario (app, páginas de línea y MCP); en inglés, en i18n.js
 AVISO_URL = 'https://tranviascoruna.com/horarios-de-salida-y-retirada-en-fechas-navidenas'
 BUHO = ('1800', '1801')
-# Empieza a las 00:30 y alterna los dos recorridos cada 30 min desde San Andrés: 00:30 y 01:00. Así no
-# entra el 1801 de las 00:05 ni su vuelta de las 00:40.
+# Empieza a las 00:30. El 1801 (que en el GTFS del 28 dic ya no trae viajes) salía a las 00:05 y volvía a las
+# 00:40: esos dos no entran.
 BUHO_DESDE = {'1800': 30, '1801': 60}
 ESPECIALES = [
     {'fecha': '20261231', 'nombre': 'Nochevieja', 'base': '20261231',
@@ -60,7 +60,7 @@ ESPECIALES = [
     {'fecha': '20270101', 'nombre': 'Año Nuevo', 'base': '20261225', 'buho': '20261227',
      'vale': lambda linea, sale: linea not in BUHO and sale >= 10 * 60,
      'aviso': 'El 1 de enero los buses salen de cocheras a las 10:00 y hay menos de lo normal: las horas son aproximadas. '
-              'El búho circula de 00:30 a 07:30, cada 30 minutos; las horas de después de las 05:40 no están publicadas.'},
+              'El búho circula de 00:30 a 07:30 con dos buses, uno en cada sentido: aquí solo sale el recorrido habitual hasta las 05:20, porque Tranvías no ha publicado las demás horas.'},
 ]
 
 
@@ -170,7 +170,8 @@ def main(path, hoy=None):
         elif 5 not in wd and 6 in wd:
             nombre = 'domingo o festivo'
         else:
-            nombre = 'especial'
+            # Mezcla sábados con otros días: pocas fechas, festivos (Reyes, 1 de mayo…; Navidad y Año Nuevo)
+            nombre = 'festivo' if len(ds) <= 20 else 'especial'
         tipos.append({'id': renum[old], 'nombre': nombre, 'fechas': len(ds), 'desde': ds[0], 'hasta': ds[-1]})
 
     dias = defaultdict(set)

@@ -22,10 +22,10 @@ globalThis.fetch = async (u) => {
 };
 
 let n = 0;
-async function stop(y, mo, d, h) {
+async function stop(y, mo, d, h, id = 119) {
   now = RD.UTC(y, mo - 1, d, h - 1, 0); // invierno: UTC+1
   const w = (await import(path.join(REPO, 'cloudflare/worker.js') + '?v=' + n++)).default;
-  const r = await w.fetch(new Request('https://x/api/stop?id=119'), {}, { waitUntil() {} });
+  const r = await w.fetch(new Request('https://x/api/stop?id=' + id), {}, { waitUntil() {} });
   return r.json();
 }
 const tipo = (nombre) => IDX.tipos.filter((t) => t.nombre === nombre).sort((a, b) => b.fechas - a.fechas)[0].id;
@@ -123,9 +123,9 @@ test('Nochevieja: a última hora ya no salen buses normales', { skip: !esp.inclu
   assert.ok((await stop(2026, 12, 30, 22)).lineas.length > 0, 'el 30 es un día normal');
 });
 test('Año Nuevo: de madrugada solo el búho, y nada más hasta las 10', { skip: !esp.includes('Año Nuevo') && 'ya no está en gtfs/' }, async () => {
-  const noche = await stop(2027, 1, 1, 2);
+  const noche = await stop(2027, 1, 1, 2, 167); // San Andrés, 121: cabecera del búho
   assert.deepEqual([...new Set(noche.lineas.map((l) => l.linea))].filter((l) => l !== 1800 && l !== 1801), []);
   assert.ok(noche.lineas.length > 0, 'el búho sale');
-  assert.deepEqual((await stop(2027, 1, 1, 8)).lineas, []);
-  assert.ok((await stop(2027, 1, 1, 12)).lineas.length > 2);
+  assert.deepEqual((await stop(2027, 1, 1, 8, 167)).lineas, []);
+  assert.ok((await stop(2027, 1, 1, 12, 167)).lineas.length > 2);
 });

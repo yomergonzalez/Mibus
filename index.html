@@ -612,7 +612,7 @@ header{background:#0f2a44}.pane{background:var(--card);-webkit-backdrop-filter:n
     <div class="vseg" id="lnseg" role="group" aria-label="Sentido"></div>
     <p class="lnvia" id="lnvia" hidden></p>
     <p class="lnfar" id="lnfar" hidden></p>
-    <p class="note lnbuh" id="lnbuh" hidden>Solo de madrugada los sábados, domingos y festivos (las noches de viernes, sábado y vísperas de festivo), más o menos cada hora entre las 00:05 y las 05:40.</p>
+    <p class="note lnbuh" id="lnbuh" hidden>Solo de madrugada los sábados, domingos y festivos (las noches de viernes, sábado y vísperas de festivo), más o menos cada hora entre las 00:30 y las 05:20.</p>
     <div class="lst lnst" id="lnlist"></div>
     <div class="pie"><button class="godest" data-inicio><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-casa"/></svg><span>Inicio</span></button></div>
   </div>
@@ -2295,7 +2295,7 @@ async function hzRun() {
     box.innerHTML = '<p class="note" style="margin:0">' + esc(tipo) + '</p>' + avisoDia + '<p class="note">' + (HZ.mode === 'llegar' ? 'Ningún bus llega antes de esa hora.' : 'No hay ningún bus después de esa hora.') + '</p>' +
       (ex ? '<div class="hzr"><span class="chip" style="--lc:' + li.c + '">' + esc(li.n) + '</span><span><b>' + (HZ.mode === 'llegar' ? 'Primer bus ese día: llega a las ' + hmMin(ex.llega) : 'Último bus ese día: ' + hmMin(ex.pasa)) + '</b><small>' + esc('En ' + shortName(ex.parada)) + '</small></span></div>' : '') +
       // De noche, el búho (ronda 3, N5): el planificador mira un solo día y no ve sus horas de después de medianoche.
-      (HZ.mode !== 'llegar' && hh >= 21 && !dia.aviso ? '<p class="note">Las noches de viernes, sábado y vísperas de festivo pasa el búho (línea BUH), más o menos cada hora hasta las 05:40. Búscalo en Líneas.</p>' : '');
+      (HZ.mode !== 'llegar' && hh >= 21 && !dia.aviso ? '<p class="note">Las noches de viernes, sábado y vísperas de festivo pasa el búho (línea BUH), más o menos cada hora hasta las 05:20. Búscalo en Líneas.</p>' : '');
     return;
   }
   box.innerHTML = '<p class="note" style="margin:0">' + esc(tipo) + '</p>' + avisoDia + ops.map((o) => {
@@ -2703,7 +2703,7 @@ function openLine(id, from) {
   $('ln-c').textContent = li.n; $('ln-c').style.setProperty('--lc', li.c);
   $('ln-t').textContent = 'Línea ' + li.n;
   // «BUH» no dice nada a quien no es de aquí (ronda 2). Días y horas del GTFS (ronda 3): solo tipos de día sábado,
-  // domingo o festivo, de 00:05 a 05:40 (test/i18n.test.js comprueba que el GTFS sigue diciendo eso).
+  // domingo o festivo, de 00:30 a 05:20 (test/i18n.test.js comprueba que el GTFS sigue diciendo eso).
   $('ln-s').textContent = li.n === 'BUH' ? 'Búho, bus nocturno · Elige tu parada' : 'Elige tu parada para ver cuándo pasa';
   $('lnbuh').hidden = li.n !== 'BUH';
   capa('lnsheet', true);

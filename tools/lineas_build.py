@@ -53,7 +53,24 @@ def frecuencia(t):
     return f'cada {a} min' if a == b else f'cada {a} a {b} min'
 
 
-def tipos_de_dia(tipos, salidas):
+def tramos(tipos, dias, id_):
+    """«del 1 de julio al 30 de julio y el 3 de agosto»: cuándo rige un tipo de laborable. Lo corta otro laborable."""
+    lab = {t['id'] for t in tipos if t['nombre'] == 'laborable'}
+    out, abierto = [], False
+    for d, ids in sorted(dias.items()):
+        if id_ in ids:
+            if abierto:
+                out[-1][1] = d
+            else:
+                out.append([d, d])
+            abierto = True
+        elif lab & set(ids):
+            abierto = False
+    txt = [f'el {fecha(a)}' if a == b else f'del {fecha(a)} al {fecha(b)}' for a, b in out]
+    return ', '.join(txt[:-1]) + (' y ' if len(txt) > 1 else '') + txt[-1]
+
+
+def tipos_de_dia(tipos, salidas, dias):
     """[(nombre, minutos)] para una línea y sentido. salidas: {id de tipo: [minutos]}.
 
     Los laborables con otro horario (Navidad, sin clases) solo salen si cambian algo, con sus fechas.
@@ -67,7 +84,7 @@ def tipos_de_dia(tipos, salidas):
                 lab = s or []
                 nombre = 'Laborables'
             elif (s or []) != lab:
-                nombre = f"Laborables del {fecha(t['desde'])} al {fecha(t['hasta'])}"
+                nombre = 'Laborables ' + tramos(tipos, dias, t['id'])
             else:
                 continue
         elif t['nombre'] == 'sábado':
@@ -152,7 +169,7 @@ def main(destino):
         for rid in rids:
             deps = lee(f'gtfs/lines/{rid}.json')['d']
             for did, vs in rutas[rid].items():
-                sentidos.append((vs, tipos_de_dia(indice['tipos'], deps[did]['s'])))
+                sentidos.append((vs, tipos_de_dia(indice['tipos'], deps[did]['s'], indice['dias'])))
         extremos = [(nombre(vs[0]['p'][0][0]), nombre(vs[0]['p'][-1][0])) for vs, _ in sentidos]
         de, a = extremos[0]
         viaje = f'{de} – {a}' if len(rids) == 1 else ' y '.join(f'{x} – {y}' for x, y in extremos[::2])
