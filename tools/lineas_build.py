@@ -53,7 +53,24 @@ def frecuencia(t):
     return f'cada {a} min' if a == b else f'cada {a} a {b} min'
 
 
-def tipos_de_dia(tipos, salidas):
+def tramos(tipos, dias, id_):
+    """«del 1 de julio al 30 de julio y el 3 de agosto»: cuándo rige un tipo de laborable. Lo corta otro laborable."""
+    lab = {t['id'] for t in tipos if t['nombre'] == 'laborable'}
+    out, abierto = [], False
+    for d, ids in sorted(dias.items()):
+        if id_ in ids:
+            if abierto:
+                out[-1][1] = d
+            else:
+                out.append([d, d])
+            abierto = True
+        elif lab & set(ids):
+            abierto = False
+    txt = [f'el {fecha(a)}' if a == b else f'del {fecha(a)} al {fecha(b)}' for a, b in out]
+    return ', '.join(txt[:-1]) + (' y ' if len(txt) > 1 else '') + txt[-1]
+
+
+def tipos_de_dia(tipos, salidas, dias):
     """[(nombre, minutos)] para una línea y sentido. salidas: {id de tipo: [minutos]}.
 
     Los laborables con otro horario (Navidad, sin clases) solo salen si cambian algo, con sus fechas.
@@ -67,7 +84,7 @@ def tipos_de_dia(tipos, salidas):
                 lab = s or []
                 nombre = 'Laborables'
             elif (s or []) != lab:
-                nombre = f"Laborables del {fecha(t['desde'])} al {fecha(t['hasta'])}"
+                nombre = 'Laborables ' + tramos(tipos, dias, t['id'])
             else:
                 continue
         elif t['nombre'] == 'sábado':
@@ -119,6 +136,11 @@ def pagina(ruta, titulo, desc, cuerpo):
 
 def main(destino):
     meta, rutas, indice = lee('gtfs/meta.json'), lee('gtfs/routes.json'), lee('gtfs/index.json')
+    # Días sueltos con horario anunciado aparte (Nochevieja, Año Nuevo): ESPECIALES en gtfs_build.py.
+    avisos = [t for t in indice['tipos'] if t.get('aviso')]
+    especial = ''.join(f'<p><b>{escape(t["nombre"])}.</b> {escape(t["aviso"])}</p>\n' for t in avisos)
+    if avisos:
+        especial += f'<p><a href="{escape(avisos[0]["fuente"])}">Aviso de Tranvías</a></p>\n'
     nombre = lambda sid: escape(meta['stops'][str(sid)])
     vale = f"del {fecha(indice['desde'], True)} al {fecha(indice['hasta'], True)}"
 
@@ -147,7 +169,7 @@ def main(destino):
         for rid in rids:
             deps = lee(f'gtfs/lines/{rid}.json')['d']
             for did, vs in rutas[rid].items():
-                sentidos.append((vs, tipos_de_dia(indice['tipos'], deps[did]['s'])))
+                sentidos.append((vs, tipos_de_dia(indice['tipos'], deps[did]['s'], indice['dias'])))
         extremos = [(nombre(vs[0]['p'][0][0]), nombre(vs[0]['p'][-1][0])) for vs, _ in sentidos]
         de, a = extremos[0]
         viaje = f'{de} – {a}' if len(rids) == 1 else ' y '.join(f'{x} – {y}' for x, y in extremos[::2])
@@ -199,7 +221,7 @@ def main(destino):
 <p>{"Une" if len(rids) == 1 else "Son dos recorridos:"} {viaje}. Aquí tienes sus paradas en orden, el primer y el último bus de cada sentido y cada cuánto pasa.</p>
 {noche}<a class="go" href="../../?linea={n}">Abrir la {"línea " + n if n != "BUH" else "línea del búho"} en vivo</a>
 <p>Horario previsto que publica Tranvías, {vale}. Después puede cambiar. Algunos festivos, como Navidad, tienen horario propio.</p>
-{chr(10).join(trozos)}
+{especial}{chr(10).join(trozos)}
 <h2>Otras líneas</h2>
 <ul class="lineas">{otras}</ul>
 <p><a href="../">Todas las líneas de bus de A Coruña</a></p>'''

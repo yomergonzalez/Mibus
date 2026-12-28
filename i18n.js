@@ -128,9 +128,9 @@
     'Escribe el número que pone en el poste de la parada, su nombre, la calle o el barrio. Luego eliges tu línea y la guardas.': 'Type the number on the stop’s pole, its name, the street or the area. Then pick your line and save it.',
     'Sin paradas con ese nombre. Prueba con el número del poste, la calle o el barrio.': 'No stops with that name. Try the number on the pole, the street or the area.',
     'Buscando calles y barrios…': 'Looking for streets and areas…', '1 parada': '1 stop', 'Guardada. Tócala para ver cuándo pasa': 'Saved. Tap it to see when it comes',
-    'Solo de madrugada los sábados, domingos y festivos (las noches de viernes, sábado y vísperas de festivo), más o menos cada hora entre las 00:05 y las 05:40.': 'Only in the early hours of Saturdays, Sundays and holidays (Friday and Saturday nights and nights before a holiday), roughly every hour between 00:05 and 05:40.',
+    'Solo de madrugada los sábados, domingos y festivos (las noches de viernes, sábado y vísperas de festivo), más o menos cada hora entre las 00:30 y las 05:20.': 'Only in the early hours of Saturdays, Sundays and holidays (Friday and Saturday nights and nights before a holiday), roughly every hour between 00:30 and 05:20.',
     'Solo de madrugada los sábados, domingos y festivos': 'Only in the early hours of Saturdays, Sundays and holidays',
-    'Las noches de viernes, sábado y vísperas de festivo pasa el búho (línea BUH), más o menos cada hora hasta las 05:40. Búscalo en Líneas.': 'On Friday and Saturday nights and nights before a holiday, the owl night bus (line BUH) runs roughly every hour until 05:40. Find it under Lines.', 'Elige tu parada': 'Pick your stop',
+    'Las noches de viernes, sábado y vísperas de festivo pasa el búho (línea BUH), más o menos cada hora hasta las 05:20. Búscalo en Líneas.': 'On Friday and Saturday nights and nights before a holiday, the owl night bus (line BUH) runs roughly every hour until 05:20. Find it under Lines.', 'Elige tu parada': 'Pick your stop',
     'No hay bus hasta aquí': 'No bus goes here', 'Ni directo ni con un cambio cerca de ti. Prueba con un destino cercano.': 'Not direct, nor with one change near you. Try a nearby destination.',
     'Trayecto guardado, con la ida y la vuelta.': 'Trip saved, there and back.', 'Trayecto guardado. No hay bus de vuelta.': 'Trip saved. There’s no bus back.',
     'Escribe el nombre de la calle de la parada.': 'Type the street name of the stop.', 'Sin resultados.': 'No results.', 'Paradas': 'Stops', 'Cerca de ti': 'Near you', 'Ver paradas cerca de mí': 'See stops near me',
@@ -163,12 +163,19 @@
     'Pasa por': 'Goes past', 'y': 'and', 'Salida': 'Start', 'Final': 'Last stop',
     'Calle, sitio, parada o línea…': 'Street, place, stop or line…', '¿Ya sabes tu línea?': 'Know your line?', 'O busca tu parada arriba, por su nombre o su número.': 'Or search your stop above, by its name or number.',
     'Ningún bus llega antes de esa hora.': 'No bus gets there by that time.', 'No hay ningún bus después de esa hora.': 'No bus after that time.', 'Aún no está publicado el horario de ese día.': 'That day’s timetable isn’t out yet.',
+    // Nochevieja y Año Nuevo: AVISOS en index.html y ESPECIALES en tools/gtfs_build.py
+    'Aviso de Tranvías': 'Notice from the bus company (in Spanish)',
+    'Horario especial de Nochevieja': 'New Year’s Eve timetable', 'Horario especial de Año Nuevo': 'New Year’s Day timetable',
+    'El 31, el último bus sale de cada cabecera a las 21:30. Búho de 00:30 a 07:30, cada 30 minutos. El 1 de enero, buses desde las 10:00 y menos de lo normal.': 'On the 31st, the last bus leaves each terminus at 21:30. Night bus (BUH) from 00:30 to 07:30, every 30 minutes. On 1 January, buses start at 10:00 and there are fewer than usual.',
+    'Búho hasta las 07:30, cada 30 minutos. Los demás buses salen de cocheras a las 10:00 y hay menos de lo normal.': 'Night bus (BUH) until 07:30, every 30 minutes. Other buses leave the depot at 10:00 and there are fewer than usual.',
+    'El 31 de diciembre el último bus sale de cada cabecera a las 21:30. El búho empieza a las 00:30.': 'On 31 December the last bus leaves each terminus at 21:30. The night bus (BUH) starts at 00:30.',
+    'El 1 de enero los buses salen de cocheras a las 10:00 y hay menos de lo normal: las horas son aproximadas. El búho circula de 00:30 a 07:30 con dos buses, uno en cada sentido: aquí solo sale el recorrido habitual hasta las 05:20, porque Tranvías no ha publicado las demás horas.': 'On 1 January buses leave the depot at 10:00 and there are fewer than usual, so times are approximate. The night bus (BUH) runs from 00:30 to 07:30 with two buses, one in each direction: only the usual route until 05:20 is shown here, because the company hasn’t published the other times.',
     'tu origen': 'your starting point', 'tu destino': 'your destination', 'donde estás': 'where you are', 'de allí': 'there',
   };
   // Nombres que pone la app (no los de las paradas): «Aquí → Marineda City», «Guardado: Casa»…
   var P = function (x) { return Object.prototype.hasOwnProperty.call(EN, x) ? EN[x] : x; };
   var MES = { enero: 'January', febrero: 'February', marzo: 'March', abril: 'April', mayo: 'May', junio: 'June', julio: 'July', agosto: 'August', septiembre: 'September', octubre: 'October', noviembre: 'November', diciembre: 'December' };
-  var DIA = { 'laborable': 'weekdays', 'día laborable': 'weekdays', 'sábado': 'Saturdays', 'domingo o festivo': 'Sundays and holidays' };
+  var DIA = { 'laborable': 'weekdays', 'día laborable': 'weekdays', 'sábado': 'Saturdays', 'domingo o festivo': 'Sundays and holidays', 'festivo': 'a public holiday', 'Nochevieja': 'New Year’s Eve', 'Año Nuevo': 'New Year’s Day' };
   // «1,2 km» → «1.2 km»; «250 metros» (lo que oye quien usa lector de pantalla) → «250 metres».
   function dist(d) { return d.replace(/^(\d+),(\d)/, '$1.$2').replace('kilómetro', 'kilometre').replace('metros', 'metres'); }
   var PAT = [

@@ -22,10 +22,10 @@ globalThis.fetch = async (u) => {
 };
 
 let n = 0;
-async function stop(y, mo, d, h) {
+async function stop(y, mo, d, h, id = 119) {
   now = RD.UTC(y, mo - 1, d, h - 1, 0); // invierno: UTC+1
   const w = (await import(path.join(REPO, 'cloudflare/worker.js') + '?v=' + n++)).default;
-  const r = await w.fetch(new Request('https://x/api/stop?id=119'), {}, { waitUntil() {} });
+  const r = await w.fetch(new Request('https://x/api/stop?id=' + id), {}, { waitUntil() {} });
   return r.json();
 }
 const tipo = (nombre) => IDX.tipos.filter((t) => t.nombre === nombre).sort((a, b) => b.fechas - a.fechas)[0].id;
@@ -46,6 +46,7 @@ const lejos = (RD.UTC(yHasta + 1, 0, 6) - RD.UTC(yHasta, +IDX.hasta.slice(4, 6) 
 test('1 y 6 de enero van como festivo', { skip: lejos && 'el feed no acaba cerca de fin de año' }, async () => {
   const y = yHasta + 1;
   for (const d of [1, 6]) {
+    if (IDX.dias[y + '010' + d]) continue; // con horario propio (Año Nuevo): no se estima
     const j = await stop(y, 1, d, 10);
     assert.equal(j.tipo, 'domingo o festivo, estimado');
   }
@@ -89,4 +90,42 @@ test('el laborable estimado de enero no es el de Navidad', async () => {
     assert.equal(j.tipo, 'laborable, estimado');
     assert.deepEqual(j.lineas.find((l) => l.linea === 1400).buses.map((b) => Number(b.tiempo)), [20]);
   } finally { globalThis.fetch = antes; }
+});
+
+// Un índice nuevo renumera los tipos de día: la parada guardada con el anterior ya no vale (daría «sin buses»).
+test('con un índice nuevo no se usa la parada guardada con el anterior', async () => {
+  const antes = globalThis.fetch;
+  let v = 1;
+  const pedidas = [];
+  globalThis.fetch = async (u) => {
+    if (/gtfs\/index\.json/.test(u)) return Response.json({ generado: 'v' + v, hasta: '20270131', dias: { 20270112: [v] }, tipos: [{ id: v, nombre: 'laborable' }] });
+    if (/gtfs\/stops\/119\.json/.test(u)) { pedidas.push(String(u)); return Response.json({ id: 119, l: { 1400: { [v]: [610, 730] } } }); }
+    return new Response('', { status: 503 });
+  };
+  try {
+    now = RD.UTC(2027, 0, 12, 9);
+    const w = (await import(path.join(REPO, 'cloudflare/worker.js') + '?v=' + n++)).default;
+    const pide = async () => (await w.fetch(new Request('https://x/api/stop?id=119'), {}, { waitUntil() {} })).json();
+    assert.equal((await pide()).lineas.length, 1);
+    v = 2; now += 2 * 3600e3;
+    assert.equal((await pide()).lineas.length, 1);
+    assert.equal(pedidas.length, 2);
+  } finally { globalThis.fetch = antes; }
+});
+
+// Nochevieja y Año Nuevo 2026-27 (ESPECIALES en tools/gtfs_build.py). Pasadas las fechas, gtfs/ deja de traerlos.
+const esp = IDX.tipos.filter((t) => t.aviso).map((t) => t.nombre);
+test('Nochevieja: a última hora ya no salen buses normales', { skip: !esp.includes('Nochevieja') && 'ya no está en gtfs/' }, async () => {
+  const tarde = await stop(2026, 12, 31, 20);
+  assert.equal(tarde.tipo, 'Nochevieja');
+  assert.ok(tarde.lineas.length > 2);
+  assert.deepEqual((await stop(2026, 12, 31, 23)).lineas, []);
+  assert.ok((await stop(2026, 12, 30, 22)).lineas.length > 0, 'el 30 es un día normal');
+});
+test('Año Nuevo: de madrugada solo el búho, y nada más hasta las 10', { skip: !esp.includes('Año Nuevo') && 'ya no está en gtfs/' }, async () => {
+  const noche = await stop(2027, 1, 1, 2, 167); // San Andrés, 121: cabecera del búho
+  assert.deepEqual([...new Set(noche.lineas.map((l) => l.linea))].filter((l) => l !== 1800 && l !== 1801), []);
+  assert.ok(noche.lineas.length > 0, 'el búho sale');
+  assert.deepEqual((await stop(2027, 1, 1, 8, 167)).lineas, []);
+  assert.ok((await stop(2027, 1, 1, 12, 167)).lineas.length > 2);
 });

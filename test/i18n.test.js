@@ -65,7 +65,7 @@ test('gtfs: el búho solo va de madrugada en sábado, domingo o festivo, de 00:0
   for (const f of fs.readdirSync(path.join(__dirname, '..', 'gtfs', 'stops'))) {
     const st = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'gtfs', 'stops', f), 'utf8'));
     for (const l of ['1800', '1801']) for (const [p, ts] of Object.entries(st.l[l] || {})) {
-      assert.ok(['sábado', 'domingo o festivo', 'festivo'].includes(nombre(p)), 'BUH en un día ' + nombre(p));
+      assert.ok(['sábado', 'domingo o festivo', 'festivo', 'Año Nuevo'].includes(nombre(p)), 'BUH en un día ' + nombre(p));
       mn = Math.min(mn, ...ts); mx = Math.max(mx, ...ts);
     }
   }
@@ -132,4 +132,14 @@ test('inicio: un solo buscador', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
   assert.doesNotMatch(html, /<b>Mi parada<\/b>/);
   assert.match(html, /function hCercaDe\(\)/);
+});
+
+test('i18n: los avisos de Nochevieja y Año Nuevo tienen inglés', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8').match(/const AVISOS = \[([\s\S]*?)\n\];/)[1];
+  const py = fs.readFileSync(path.join(__dirname, '..', 'tools', 'gtfs_build.py'), 'utf8').match(/^ESPECIALES = \[([\s\S]*?)^\]/m)[1];
+  const textos = [...html.matchAll(/\b[ts]: '([^']+)'/g)].map((m) => m[1])
+    .concat([...py.matchAll(/'aviso': ((?:'[^']+'\s*)+)/g)].map((m) => [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]).join('')));
+  assert.equal(textos.length, 6);
+  for (const x of textos) assert.notEqual(I.t(x), x, x);
+  assert.equal(I.t('Horario de Año Nuevo'), 'Timetable for New Year’s Day');
 });

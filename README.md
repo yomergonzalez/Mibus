@@ -57,7 +57,9 @@ python3 -m unittest discover -s test -p 'test_*.py'
 - responder "según horario" cuando iTranvías no responde y no hay un dato reciente;
 - tener un catálogo de líneas y paradas de respaldo.
 
-Los IDs de parada y línea son los mismos que en iTranvías. El GTFS actual llega hasta el 31/12/2026.
+Los IDs de parada y línea son los mismos que en iTranvías. El GTFS actual llega hasta el 31/12/2027.
+
+**Días con horario anunciado aparte.** Tranvías no mete en el GTFS algunos cambios (en Nochevieja, último bus a las 21:30). Van en `ESPECIALES`, en `tools/gtfs_build.py`: qué viajes circulan ese día y el aviso que ven la app, las páginas de línea y el MCP. Se aplican al generar `gtfs/`, así que la actualización semanal no los pisa, y pasada la fecha dejan de aplicarse. El aviso del inicio es `AVISOS`, en `index.html`.
 
 **Se actualiza solo.** El workflow `.github/workflows/gtfs.yml` corre cada lunes (y a mano desde Actions → «Generar datos GTFS» → Run workflow): descarga el GTFS, regenera `gtfs/`, pasa los tests y hace commit. Si los datos caducan en menos de 21 días, el run falla para que llegue el aviso.
 

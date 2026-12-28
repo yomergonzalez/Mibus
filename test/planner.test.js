@@ -137,10 +137,11 @@ test('andar calibrado con Google desde casa (27 nov): Pla y Cancela 11 min, Av. 
 
 // Bajada algo más lejos del destino (28 nov, Torre de Hércules): el 6 te deja en Monte Alto, a ~560 m.
 // De vuelta salía (subida a ≤ 600 m) y de ida no (bajada a ≤ 400 m), aunque llega igual de rápido que el 3A.
+// Con datos fijos: en el GTFS de 2027 el 6A tarda 2 min más y se queda fuera por poco.
 test('opcionesDirectas: línea que te baja a ≤ 800 m si llega igual de rápido (el 6 a la Torre)', () => {
   const real = MiBusPlanner.crear({
-    meta: JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'gtfs', 'meta.json'), 'utf8')),
-    routes: JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'gtfs', 'routes.json'), 'utf8')),
+    meta: JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'gtfs-nov2026', 'meta.json'), 'utf8')),
+    routes: JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'gtfs-nov2026', 'routes.json'), 'utf8')),
   });
   const CASA = [43.36185, -8.41825], TORRE = [43.3858, -8.4065], ECI = [43.3555, -8.4045];
   const r = { radioOrigenM: 600, radioDestinoM: 400 };

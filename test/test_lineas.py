@@ -35,9 +35,11 @@ class Lineas(unittest.TestCase):
     def test_laborables_distintos_llevan_fechas(self):
         tipos = [{'id': 0, 'nombre': 'laborable', 'desde': '20261113', 'hasta': '20261221'},
                  {'id': 3, 'nombre': 'laborable', 'desde': '20261222', 'hasta': '20261231'}]
-        self.assertEqual([n for n, _ in L.tipos_de_dia(tipos, {'0': [1], '3': [1]})], ['Laborables'])
-        self.assertEqual([n for n, _ in L.tipos_de_dia(tipos, {'0': [1], '3': [2]})],
-                         ['Laborables', 'Laborables del 22 de diciembre al 31 de diciembre'])
+        # El 24 rige el normal: corta el tramo. El 25 (festivo) no.
+        dias = {'20261221': [0], '20261222': [3], '20261223': [3], '20261224': [0], '20261225': [5], '20261228': [3], '20261229': [3]}
+        self.assertEqual([n for n, _ in L.tipos_de_dia(tipos, {'0': [1], '3': [1]}, dias)], ['Laborables'])
+        self.assertEqual([n for n, _ in L.tipos_de_dia(tipos, {'0': [1], '3': [2]}, dias)],
+                         ['Laborables', 'Laborables del 22 de diciembre al 23 de diciembre y del 28 de diciembre al 29 de diciembre'])
 
 
 if __name__ == '__main__':
