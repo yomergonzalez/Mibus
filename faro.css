@@ -75,8 +75,8 @@ body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}.toast{bottom:calc(
 .asoma:not([hidden])~.toast{bottom:calc(114px + env(safe-area-inset-bottom))}
 
 /* ---------- Arriba, al deslizar: los minutos siguen a la vista ---------- */
-.fijo{position:fixed;z-index:10;left:0;right:0;top:0;display:flex;align-items:center;justify-content:center;gap:12px;padding:calc(6px + env(safe-area-inset-top)) 18px 6px;min-height:52px;background:light-dark(rgba(255,255,255,.94),rgba(16,37,58,.94));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);font-size:16px;visibility:hidden;transform:translateY(-105%);transition:transform .2s,visibility .2s;pointer-events:none}
-.fijo.on{visibility:visible;transform:none}.fijo b{font-size:24px;line-height:1}.fijo b.h{font-size:20px}.fijo b{font-variant-numeric:tabular-nums}.fijo .st{padding:0;background:none;color:var(--mute);font-style:normal;font-size:15px;gap:6px}.fijo .st::before{margin:0}
+.fijo{position:fixed;z-index:10;left:0;right:0;top:0;display:flex;align-items:center;justify-content:center;gap:12px;padding:calc(6px + env(safe-area-inset-top)) 18px 6px;min-height:52px;color-scheme:dark;background:#0f2a44;color:var(--ink);--cara:#0f2a44;font-size:16px;visibility:hidden;transform:translateY(-105%);transition:transform .2s,visibility .2s;pointer-events:none}
+.fijo.on{visibility:visible;transform:none}.fijo b{font-size:24px;line-height:1}.fijo b.h{font-size:20px}.fijo b,.fijo .st{white-space:nowrap}.fijo b{font-variant-numeric:tabular-nums}@media (max-width:359px){.fijo{gap:8px;padding-inline:10px}.fijo b{font-size:20px}.fijo b.h{font-size:18px}.fijo .st{font-size:14px}}.fijo .st{padding:0;background:none;color:var(--mute);font-style:normal;font-size:15px;gap:6px}.fijo .st::before{margin:0}
 body.editing .fijo,body.editing .asoma{display:none}html{scroll-padding:64px 0 112px}
 
 /* ---------- Lo único en negrita: minutos, hora, cuándo salir, número de línea y el título de cada pantalla ---------- */
@@ -129,7 +129,12 @@ background:linear-gradient(var(--cara),var(--cara)) padding-box,linear-gradient(
 /* ---------- Tarjetas, listas y paneles: superficie lisa y filo fino ---------- */
 .card,.stop,.missed,.a2hs,.lst,.dlist,.dadd,.pop,.here,.optl,.opt,.wcard,.hadd,.pay li,.shtip,.pbmine,.pbl,.hzr,.vzl,.hztime{background:var(--g1);border-radius:22px;box-shadow:inset 0 0 0 1px var(--filo)}
 .optl .opt{background:none;box-shadow:none;border-radius:0}.opt:not(.optl .opt){border-color:transparent}.opt[aria-pressed=true]{border-color:var(--verde)}.hadd{border:0}
-.stop>h3{background:none;font-size:18px}.stop.pinned{box-shadow:inset 0 0 0 2.5px var(--verde)}
+/* «Tus paradas» (Yomer, 28 dic: «hace falta algo de distinción»): el nombre sobre azul claro, el próximo bus en grueso y una columna por hora. */
+.stop{position:relative}.stop>h3{background:light-dark(#e3ecf4,#1b3a58);font-size:18px;color:var(--ink)}.stop>h3 .nm{font-family:Figtree,system-ui,sans-serif;font-weight:700}
+.stop::after{content:"";position:absolute;inset:0;border:1px solid var(--filo);border-radius:inherit;pointer-events:none}.stop.pinned{box-shadow:none}.stop.pinned::after{border:2.5px solid var(--verde)}
+.stop .ts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 0}.stop .ts>.t{border-left:1px solid var(--line)}
+.stop .t{display:grid;grid-template-columns:auto auto;align-items:center;justify-content:center;padding:0;font-size:18px;line-height:1.25}.stop .t::before{grid-area:1/1}.stop .t small{grid-area:2/1/auto/span 2;margin:0;text-align:center;font-size:14px}
+.stop .ts>:first-child:not(.gone),.stop .ts>.gone+.t{font-family:Figtree,system-ui,sans-serif;font-weight:700}
 .gh,.lab,.svlab{text-transform:none;letter-spacing:0;font-size:17px;font-weight:700;color:var(--ink)}
 .ts{gap:4px 10px}.t{padding:4px 0;background:none!important;border-radius:0;font-size:16px}.t small{font-size:13px;margin-left:3px}.legend .t{font-size:13px}
 .st{padding:0;background:none!important}
@@ -166,7 +171,7 @@ background:linear-gradient(var(--cara),var(--cara)) padding-box,linear-gradient(
 @keyframes sp-ve{from{opacity:0}}@keyframes sp-bar{from{transform:translateX(-110%)}to{transform:translateX(260%)}}
 @media (prefers-reduced-motion:reduce){#splash *{animation:none!important}}
 
-@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){:root{--mute:var(--ink)}.acc,.asoma,.fijo{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}.card,.stop,.lst,.opt,.pop,.dlist{outline:1.5px solid var(--mute)}}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){:root{--mute:var(--ink)}.acc,.asoma{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}.card,.stop,.lst,.opt,.pop,.dlist{outline:1.5px solid var(--mute)}}
 @media (forced-colors:active){.farito{forced-color-adjust:none}}
 @media (prefers-reduced-motion:reduce){.fijo{transition:none}}
 /* Móvil tumbado: la barra de abajo no va fija, que taparía media pantalla. */
