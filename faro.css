@@ -16,8 +16,10 @@ body{background:var(--bg)}
 
 /* ---------- La cabecera: los minutos y el faro, de pie sobre una línea ---------- */
 .mar{position:relative;height:calc(376*var(--u));border-bottom:1px solid var(--line)}.corta .mar{height:calc(340*var(--u))}.mini{--u:.8px}
-.farito{position:absolute;right:max(26px,calc(50vw - 294px));bottom:0;width:calc(66*var(--u));height:calc(132*var(--u))}
+.farito{position:absolute;right:max(26px,calc(50vw - 294px));bottom:0;width:calc(66*var(--u));height:calc(132*var(--u));overflow:visible;clip-path:inset(0 -60px)}
 .f1{fill:light-dark(#0f2a44,#41607d)}.f2{fill:light-dark(#2f5273,#2c4a66)}.f3{fill:light-dark(#0f2a44,#6f8daa)}.f4{fill:var(--verde)}
+/* La ola: pequeña, plana y quieta, en la base del faro. Se afina a los lados para no llegar a la hora ni al borde. */
+.f5{fill:light-dark(#2f5273,#35546f)}.f6{fill:none;stroke:light-dark(#0f2a44,#8aa6c0);stroke-width:2.2;stroke-linecap:round}
 /* La barra de estado del iPhone (iOS 26) solo toma el color de un elemento fijo arriba, y WebKit no lo ve si mide 10 px o menos o si es un
    ::before (LocalFrameView::fixedContainerEdges). Sin esta franja la pinta clara y difumina el logo. «¿A dónde vas?» ya es fija. */
 .tapa{position:fixed;z-index:9;top:0;left:0;right:0;height:14px;background-color:#0f2a44;pointer-events:none}

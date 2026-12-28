@@ -41,4 +41,4 @@ Dibujados para la app, en una rejilla de 24 × 24 con trazo redondo. El rasgo co
 
 ## El faro
 
-Pequeño, plano y quieto, de pie sobre la línea que cierra la cabecera: `<symbol id="i-faro">` en `index.html`. Colores y aros de línea: `faro.css`. La escena en 3D con olas (`faro.js`) se quitó el 28 dic 2026; está en el historial, PR #116.
+Pequeño, plano y quieto, de pie sobre la línea que cierra la cabecera: `<symbol id="i-faro">` en `index.html`. La ola de la base (`<g class="ola">`) también es plana y quieta. Colores y aros de línea: `faro.css`. La escena en 3D con olas (`faro.js`) se quitó el 28 dic 2026; está en el historial, PR #116.
