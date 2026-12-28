@@ -15,6 +15,7 @@
   var URL_USO = 'https://mibus.ygmessiah.workers.dev/api/uso', NO = 'skipgc';
   // [evento, selector]. Gana el primero que encaje, así que lo concreto va antes que lo general.
   var EV = [
+    ['parada_inicio', '.pie [data-inicio]'],
     ['cabecera_inicio', '[data-inicio]'],
     ['cabecera_idioma', '[data-lang]'],
     ['cabecera_actualizar', '#refresh, #upd'],
@@ -51,7 +52,8 @@
     ['misparadas_editar', '#hbody [data-mp]'],
     ['misparadas_o_parada_abrir', '#hbody [data-pb]'],
     // Trayecto (pantalla principal)
-    ['trayecto_nuevo', '[data-new], #newtrip, #godest, #list [data-a="wizard"]'],
+    ['trayecto_inicio', '#godest'],
+    ['trayecto_nuevo', '[data-new], #newtrip, #list [data-a="wizard"]'],
     ['trayecto_cambiar', '#drow [data-dest], #triplist [data-trip]'],
     ['trayecto_lista', '#drow [data-more], #route [data-more]'],
     ['trayecto_borrar', '#triplist .armed[data-del]'],

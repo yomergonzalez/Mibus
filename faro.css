@@ -70,11 +70,14 @@ header{background:none;color:var(--ink);padding:max(12px,env(safe-area-inset-top
 .acc{position:fixed;z-index:10;left:0;right:0;bottom:0;max-width:none;margin:0;flex-wrap:nowrap;justify-content:center;align-items:center;gap:14px;padding:5px 18px max(5px,env(safe-area-inset-bottom));background:light-dark(rgba(255,255,255,.96),rgba(16,37,58,.96));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
 /* Lo que queda a medias se desvanece, no se corta: se ve que hay más debajo. */
 .acc::before,.asoma::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% + 1px);height:16px;background:linear-gradient(transparent,var(--bg));pointer-events:none}.asoma:not([hidden]){z-index:11}
-.acc .godest,.acc .vozb{flex:0 1 296px;min-height:52px;padding:0;border-radius:0;background:none;box-shadow:none;color:var(--ink);font-weight:700}
-.acc .godest{gap:8px;font-size:16px}.acc .godest svg{flex:none;width:22px;height:22px}.acc .godest span{opacity:1;white-space:normal;line-height:1.15}
-.acc .vozb{flex-shrink:0;flex-basis:auto;gap:10px}.acc .vozb b{font-size:17px}
+:is(.acc,.pie) .godest,:is(.acc,.pie) .vozb{flex:0 1 296px;min-height:52px;padding:0;border-radius:0;background:none;box-shadow:none;color:var(--ink);font-weight:700}
+:is(.acc,.pie) .godest{gap:8px;font-size:16px;margin:0}:is(.acc,.pie) .godest svg{flex:none;width:22px;height:22px}:is(.acc,.pie) .godest span{opacity:1;white-space:normal;line-height:1.15}
+:is(.acc,.pie) .vozb{flex-shrink:0;flex-basis:auto;width:auto;margin:0;gap:10px}:is(.acc,.pie) .vozb b{font-size:17px}
 body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}.toast{bottom:calc(80px + env(safe-area-inset-bottom))}
-@media (max-width:359px){.acc{gap:8px;padding-inline:12px}.acc .vozb b{font-size:15px}.acc .godest{font-size:15px}}
+@media (max-width:359px){.acc{gap:8px;padding-inline:12px}:is(.acc,.pie) .vozb b{font-size:15px}:is(.acc,.pie) .godest{font-size:15px}}
+/* Con la parada o la línea abierta, la misma barra al pie del panel: «Inicio» no cambia de sitio (Yomer, 28 dic). */
+.pie{position:sticky;z-index:2;bottom:0;display:flex;justify-content:center;align-items:center;gap:14px;margin:6px -16px 0;padding:5px 18px max(5px,env(safe-area-inset-bottom));background:light-dark(#fff,#10253a);border-top:1px solid var(--line)}
+.sheet .pane:has(>.pie){padding-bottom:0}#lnsheet .pie{margin-top:0}.pie .godest:only-child{flex-basis:512px}#lnsheet .grab{align-self:center}@media (max-width:359px){.pie{gap:8px;padding-inline:12px}}
 
 .asoma{position:fixed;z-index:10;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:10px;height:34px;padding:0 18px;border:0;background:light-dark(rgba(255,255,255,.96),rgba(16,37,58,.96));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--mute);font:400 15px/1.2 Texto,system-ui,sans-serif;border-top:1px solid var(--line);cursor:pointer}.asoma[hidden]{display:none}
 .asoma b{color:var(--ink)}.asoma .tx{display:flex;align-items:center;gap:7px;min-width:0;white-space:nowrap;overflow:hidden}.asoma .tx b+.chip{margin-left:8px}.asoma .chip{min-width:26px!important;height:26px!important;border-width:3px!important;font-size:12px!important;box-shadow:none}.asoma .chev{flex:none;transform:rotate(90deg)}
@@ -88,10 +91,10 @@ body.editing .fijo,body.editing .asoma{display:none}html{scroll-padding:64px 0 1
 /* ---------- Lo único en negrita: minutos, hora, cuándo salir, número de línea y el título de cada pantalla ---------- */
 b,strong{font-weight:700}
 .nu .n,.pasa .big,.prox .lbl.solo,.leave b,.fijo b,.vleg b,.chip,.mm-chips span,.mm-bus span,.home h1.hq,.wb h2,.pane h2{font-family:Figtree,system-ui,sans-serif;font-weight:700!important}
-.hero .leave>.ic,.hero .pi,.acc .vozb>svg,.locbtn>.ic{box-sizing:border-box;flex:none;width:28px!important;height:28px!important;border-radius:0!important;background:none!important;color:var(--ink)!important;box-shadow:none}
-.hero .pi .ic{width:28px!important;height:28px!important}.acc .vozb>svg{width:32px!important;height:32px!important;color:var(--verde)!important}
+.hero .leave>.ic,.hero .pi,:is(.acc,.pie) .vozb>svg,.locbtn>.ic{box-sizing:border-box;flex:none;width:28px!important;height:28px!important;border-radius:0!important;background:none!important;color:var(--ink)!important;box-shadow:none}
+.hero .pi .ic{width:28px!important;height:28px!important}:is(.acc,.pie) .vozb>svg{width:32px!important;height:32px!important;color:var(--verde)!important}
 
-.route .to,.acc .vozb b{font-family:Figtree,system-ui,sans-serif;font-weight:600}
+.route .to,:is(.acc,.pie) .vozb b{font-family:Figtree,system-ui,sans-serif;font-weight:600}
 
 /* ---------- Tu trayecto ---------- */
 main{position:relative;z-index:1;padding:6px 14px 14px}
