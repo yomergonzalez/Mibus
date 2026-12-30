@@ -1,0 +1,47 @@
+name: Generar calles y sitios
+
+# Descarga de OpenStreetMap las calles, portales y sitios de A Coruña, regenera lugares.json
+# (lo que lee el buscador) y pasa sus tests antes de guardar. El día 3 de cada mes y a mano.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 5 3 * *"
+  push:
+    branches: [claude/project-thread-5x3any]
+    paths: [tools/lugares_build.py]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: TEMPORAL estado de Photon
+        run: |
+          curl -sS -m 60 -D - -o /tmp/p -w 'codigo %{http_code} tiempo %{time_total}\n' 'https://photon.komoot.io/api/?q=calle%20real&limit=2&bbox=-8.48,43.30,-8.35,43.40' || true
+          head -c 500 /tmp/p || true
+
+      - name: Descargar y generar lugares.json
+        run: python tools/lugares_build.py
+
+      - name: Tests
+        run: node --test test/buscador.test.js
+
+      - name: Guardar cambios
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add lugares.json
+          if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
+          git commit -m "Calles y sitios de OpenStreetMap (lugares.json)"
+          git pull --rebase
+          git push
