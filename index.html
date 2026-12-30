@@ -630,7 +630,7 @@ header{background:#0f2a44}.pane{background:var(--card);-webkit-backdrop-filter:n
     <ul class="pay">
       <li><b>1,30 € en efectivo</b><span>Pagas al conductor al subir. Acepta billetes de hasta 5 €.</span></li>
       <li><b>Con tarjeta bancaria, no</b><span>En el bus no se puede pagar con la tarjeta del banco.</span></li>
-      <li><b>0,45 € con la tarjeta Millennium o el QR de la app Coruña</b><span>La Millennium cuesta 3 € y se pide con cita previa (con DNI) en la estación de autobuses, María Pita o Ágora. Se recarga en cajeros de Abanca.</span></li>
+      <li><b>0,45 € con la tarjeta Millennium o el QR de la app Coruña</b><span>La Millennium cuesta 3 € y se pide con cita previa (con DNI) en la antigua estación de autobuses (Caballeros), María Pita o Ágora. Se recarga en cajeros de Abanca.</span></li>
       <li><b>Menores de 15 años, gratis</b><span>Hay tarifas reducidas para jóvenes, universitarios y otros grupos con la Millennium.</span></li>
     </ul>
     <p class="note">Precios del Concello para 2026. Pueden cambiar: si dudas, pregunta al conductor.</p>
@@ -3324,6 +3324,15 @@ const H = { q: '', res: [], searching: false, origen: null, pick: false, parada:
 if (!Array.isArray(store.recent)) store.recent = [];
 if (!Array.isArray(store.lugares)) store.lugares = [];
 if (!Array.isArray(store.origenes)) store.origenes = [];
+// Las estaciones se mudaron (tren, dic 2024; autobuses, 3 nov 2026): lo que se guardó con el sitio viejo pasa al nuevo.
+const MUDADAS = [
+  { de: [43.3533, -8.4062], a: [43.3530, -8.4103], detalle: 'Intermodal · Av. da Sardiñeira' },
+  { de: [43.3525, -8.409], a: [43.3497, -8.4119], detalle: 'Av. do Ferrocarril' },
+];
+for (const x of [].concat(store.recent, store.origenes, store.lugares, store.origen || [])) {
+  const m = x && x.pos && /^estaci/i.test(x.nombre) && MUDADAS.find((y) => y.de[0] === x.pos[0] && y.de[1] === x.pos[1]);
+  if (m) { x.pos = m.a.slice(); if (x.detalle) x.detalle = m.detalle; }
+}
 // El punto de salida que escribiste se recuerda ORIGEN_MIN minutos (también si recargas), y los últimos
 // salen como atajo al elegir desde dónde sales. Usabilidad (30 nov): sin ubicación había que escribirlo
 // en cada búsqueda («¡Ya te lo dije!»). Pero el recordado solo suple a la ubicación: en cuanto la hay, se sale de

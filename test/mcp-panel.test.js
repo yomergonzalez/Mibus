@@ -83,3 +83,15 @@ test('el panel usa sus propios colores: los del chat llegan como light-dark() y 
   assert.doesNotMatch(c.text, /Mi bus|[Ee]n vivo|programado<|🕒|🚶/);
   assert.deepEqual(c._meta.ui.csp.resourceDomains, ['https://corunauta.es']);
 });
+
+test('MCP público: las estaciones son las de ahora, no las paradas con el nombre de la antigua', async () => {
+  const viejo = globalThis.fetch;
+  const paradas = [[9, 'Cabaleiros, fronte á Estación Autobuses'], [74, 'Cabaleiros, Estación Autobuses'], [99, 'Rda. de Outeiro, 109'], [119, 'Estación de Trens, glorieta'], [256, 'Av. da Sardiñeira, Estación de Buses'], [264, 'Rda. de Outeiro, Hotel Avenida'], [562, 'Av. do Ferrocarril, 14'], [567, 'Av. do Ferrocarril, 33']];
+  globalThis.fetch = async (u) => (String(u).includes('func=7') ? Response.json({ iTranvias: { actualizacion: { lineas: [{ id: 1100, lin_comer: '11' }], paradas: paradas.map(([id, nombre]) => ({ id, nombre })) } } }) : viejo(u));
+  try {
+    const busca = async (texto) => (await rpc('/mcp/public', 12, 0, 'tools/call', { name: 'buscar_parada', arguments: { texto } })).content[0].text;
+    for (const q of ['estación de autobuses', 'Estación de buses', 'intermodal']) { const t = await busca(q); assert.match(t, /Sardiñeira/, q); assert.doesNotMatch(t, /Cabaleiros/, q); }
+    assert.match(await busca('estación de tren'), /Ferrocarril/);
+    assert.match(await busca('cabaleiros estación autobuses'), /Cabaleiros/);
+  } finally { globalThis.fetch = viejo; }
+});

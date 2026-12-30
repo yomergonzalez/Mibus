@@ -30,9 +30,11 @@
     { nombre: 'Hospital (CHUAC)', detalle: 'As Xubias', pos: [43.3445, -8.388], alias: ['chuac', 'hospital', 'urgencias', 'xubias', 'materno', 'emergency'] },
     { nombre: 'Campus de Elviña', detalle: 'Universidade', pos: [43.3335, -8.41], alias: ['campus', 'elvina', 'universidad', 'universidade', 'udc', 'facultad', 'university'] },
     { nombre: 'Marineda City', detalle: 'Centro comercial', pos: [43.346, -8.429], alias: ['marineda', 'centro comercial', 'mall', 'shopping centre', 'shopping center'] },
-    { nombre: 'Estación de tren', detalle: 'San Cristóbal', pos: [43.3525, -8.409], alias: ['tren', 'renfe', 'adif', 'estacion de trens', 'san cristobal', 'train station', 'railway station', 'train'] },
+    // La provisional, hasta que abra la de la Intermodal: Av. do Ferrocarril (sin fecha a 14 dic 2026).
+    { nombre: 'Estación de tren', detalle: 'Av. do Ferrocarril', pos: [43.3497, -8.4119], alias: ['tren', 'renfe', 'adif', 'estacion de trens', 'san cristobal', 'train station', 'railway station', 'train'] },
     { nombre: 'Obelisco', detalle: 'Centro', pos: [43.3687, -8.4018], alias: ['obelisco', 'centro', 'cantones', 'marina', 'city centre', 'city center', 'downtown'] },
-    { nombre: 'Estación de autobuses', detalle: 'Caballeros', pos: [43.3533, -8.4062], alias: ['autobuses', 'estacion de buses', 'alsa', 'monbus', 'caballeros', 'cabaleiros', 'bus station', 'coach station'] },
+    // Desde el 3 nov 2026, en la Intermodal. A pie solo se entra por Av. da Sardiñeira, junto a Correos.
+    { nombre: 'Estación de autobuses', detalle: 'Intermodal · Av. da Sardiñeira', pos: [43.3530, -8.4103], alias: ['autobuses', 'estacion de buses', 'alsa', 'monbus', 'intermodal', 'estacion intermodal', 'bus station', 'coach station'] },
     { nombre: 'Praza de María Pita', detalle: 'Concello · Cidade Vella', pos: [43.3709, -8.3961], alias: ['maria pita', 'plaza de maria pita', 'ayuntamiento', 'concello', 'ciudad vieja', 'cidade vella', 'town hall', 'city hall', 'old town'] },
     { nombre: 'Playa de Riazor', detalle: 'Riazor · Orzán', pos: [43.3686, -8.4108], alias: ['riazor', 'playa', 'praia', 'orzan', 'playa del orzan', 'estadio', 'beach', 'riazor beach', 'stadium'] },
     { nombre: 'Aquarium Finisterrae', detalle: 'Paseo Marítimo', pos: [43.3810, -8.4080], alias: ['aquarium', 'acuario', 'finisterrae', 'domus', 'casa del hombre'] },

@@ -53,3 +53,18 @@ test('remoto: si no contesta nadie, lo dice (fallo); con lugares.json no pregunt
   assert.ok(!n.fallo);
   assert.equal(pedidos.length, 2);
 });
+
+// La de autobuses se mudó a la Intermodal el 3 nov 2026 y la app seguía mandando a Caballeros.
+test('estaciones: siempre las de ahora, nunca las cerradas', () => {
+  const busca = (q) => B.mezclar(q, B.locales(q, idx), meta);
+  const lejos = (a, b) => Math.hypot((a[0] - b[0]) * 111320, (a[1] - b[1]) * 81000);
+  for (const [qs, nombre, pos, vieja] of [
+    [['estacion de autobuses', 'estación de buses', 'bus station', 'intermodal', 'alsa'], 'Estación de autobuses', [43.3530, -8.4103], [43.3533, -8.4062]],
+    [['estacion de tren', 'renfe', 'estación de trens'], 'Estación de tren', [43.3497, -8.4119], [43.3528, -8.4091]],
+  ]) for (const q of qs) {
+    const r = busca(q);
+    assert.equal(r[0].nombre, nombre, q);
+    assert.ok(lejos(r[0].pos, pos) < 60, q);
+    for (const x of r) if (x.tipo !== 'parada' && /estaci/i.test(x.nombre) && !/^antig/i.test(x.nombre)) assert.ok(lejos(x.pos, vieja) > 100, q + ' → ' + x.nombre);
+  }
+});
