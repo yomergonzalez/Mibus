@@ -19,6 +19,11 @@ RAIZ = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 WEB = 'https://corunauta.es/'
 MESES = 'enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split()
 INI, FIN = '  <!-- lineas: lo escribe tools/lineas_build.py -->\n', '  <!-- /lineas -->\n'
+# Quita lo que lleva data-hasta cuando en A Coruña ya es el día siguiente.
+CADUCA = '''<script>(function () {
+  var hoy = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' }).replace(/-/g, '');
+  document.querySelectorAll('[data-hasta]').forEach(function (e) { if (hoy > e.dataset.hasta) e.remove(); });
+})();</script>'''
 
 
 def lee(rel):
@@ -165,7 +170,10 @@ def main(destino):
     avisos = [t for t in indice['tipos'] if t.get('aviso')]
     especial = ''.join(f'<p><b>{escape(t["nombre"])}.</b> {escape(t["aviso"])}</p>\n' for t in avisos)
     if avisos:
+        # La página no se regenera hasta el lunes siguiente: los avisos se quitan solos al pasar el último día.
+        caduca = f'data-hasta="{max(t["hasta"] for t in avisos)}"'
         especial += f'<p><a href="{escape(avisos[0]["fuente"])}">Aviso de Tranvías</a></p>\n'
+        especial = f'<div {caduca}>\n{especial}</div>\n{CADUCA}\n'
     nombre = lambda sid: escape(meta['stops'][str(sid)])
     vale = f"del {fecha(indice['desde'], True)} al {fecha(indice['hasta'], True)}"
 
@@ -252,7 +260,7 @@ def main(destino):
         if cambia:
             frase.append('Otros días cambia: míralo más abajo.')
         if avisos:
-            frase.append(f'{y_lista([escape(t["nombre"]) for t in avisos])} {"tienen" if len(avisos) > 1 else "tiene"} otro horario: lo tienes más abajo.')
+            frase.append(f'<span {caduca}>{y_lista([escape(t["nombre"]) for t in avisos])} {"tienen" if len(avisos) > 1 else "tiene"} otro horario: lo tienes más abajo.</span>')
 
         noche = '<p>El búho solo circula de madrugada, los sábados, domingos y festivos. Las 00:30 del sábado son la noche del viernes al sábado.</p>\n' if n == 'BUH' else ''
         otras = ' '.join(f'<li><a href="../{slug(o)}/">{o}</a></li>' for o in numeros if o != n)
