@@ -13,7 +13,7 @@ import re
 import shutil
 import sys
 from datetime import date
-from html import escape
+from html import escape, unescape
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 WEB = 'https://corunauta.es/'
@@ -67,7 +67,7 @@ def tramos(tipos, dias, id_):
         elif lab & set(ids):
             abierto = False
     txt = [f'el {fecha(a)}' if a == b else f'del {fecha(a)} al {fecha(b)}' for a, b in out]
-    return ', '.join(txt[:-1]) + (' y ' if len(txt) > 1 else '') + txt[-1]
+    return y_lista(txt)
 
 
 def tipos_de_dia(tipos, salidas, dias):
@@ -97,6 +97,31 @@ def tipos_de_dia(tipos, salidas, dias):
             out.append((nombre, s or []))
     pos = lambda n: 0 if n == 'Laborables' else 1 if n.startswith('Lab') else 2 if n == 'Sábados' else 3
     return sorted(out, key=lambda x: pos(x[0]))
+
+
+def y_lista(xs):
+    return ', '.join(xs[:-1]) + (' y ' if len(xs) > 1 else '') + xs[-1]
+
+
+def primero_y_ultimo(sentidos):
+    """(días, [(primero, último) o None por sentido], ¿cambia algún otro día?, días sin servicio).
+
+    sentidos: lo que da tipos_de_dia para cada sentido. Manda el primer tipo de día con buses
+    (casi siempre laborables) y se le suman los que tienen el mismo primer y último bus.
+    """
+    por_dia = {}
+    for i, dias in enumerate(sentidos):
+        for d, t in dias:
+            por_dia.setdefault(d, [None] * len(sentidos))[i] = (t[0], t[-1]) if t else None
+    con = {d: v for d, v in por_dia.items() if any(v)}
+    horas = next(iter(con.values()))
+    # Los laborables de verano o Navidad no van en la frase: si cambian, cuentan como «otro día».
+    iguales = [d for d, v in con.items() if v == horas and not d.startswith('Laborables ')]
+    if {'Laborables', 'Sábados', 'Domingos y festivos'} <= set(iguales):
+        dias = 'todos los días'
+    else:
+        dias = 'los ' + y_lista([x for d in iguales for x in d.lower().split(' y ')])
+    return dias, horas, any(v != horas for v in con.values()), [d.lower() for d in por_dia if d not in con]
 
 
 def pagina(ruta, titulo, desc, cuerpo):
@@ -164,7 +189,9 @@ def main(destino):
     for n in numeros:
         rids = grupos[n]
         linea = 'Búho (BUH)' if n == 'BUH' else f'Línea {n}'
-        largo = 'Bus búho (BUH) de A Coruña' if n == 'BUH' else f'Línea {n} de bus en A Coruña'
+        # Como lo escribe la gente en Google: «horario bus 11 coruña», «linea 20 coruña».
+        bus = {'BUH': 'bus búho', 'UDC': 'bus universitario UDC'}.get(n, f'bus {n}')
+        largo = f'Horario del {bus} en A Coruña'
         sentidos = []  # (variantes, tipos de día) de cada recorrido y sentido
         for rid in rids:
             deps = lee(f'gtfs/lines/{rid}.json')['d']
@@ -215,11 +242,24 @@ def main(destino):
             h.append('</ol>')
             trozos.append('\n'.join(h))
 
+        cuando, horas, cambia, sin = primero_y_ultimo([dias for _, dias in sentidos])
+        salidas = [(x, hora(h[0]), hora(h[1])) for (x, _), h in zip(extremos, horas) if h]
+        x, p1, u1 = salidas[0]
+        frase = [f'{cuando.capitalize()}, el <b>primer {bus}</b> sale de {x} a las <b>{p1}</b> y el <b>último</b> a las <b>{u1}</b>.']
+        frase += [f'Desde {x}, el primero sale a las <b>{p}</b> y el último a las <b>{u}</b>.' for x, p, u in salidas[1:]]
+        if sin and n != 'BUH':  # el búho ya explica abajo qué noches circula
+            frase.append(f'Los {y_lista(sin)} no circula.')
+        if cambia:
+            frase.append('Otros días cambia: míralo más abajo.')
+        if avisos:
+            frase.append(f'{y_lista([escape(t["nombre"]) for t in avisos])} {"tienen" if len(avisos) > 1 else "tiene"} otro horario: lo tienes más abajo.')
+
         noche = '<p>El búho solo circula de madrugada, los sábados, domingos y festivos. Las 00:30 del sábado son la noche del viernes al sábado.</p>\n' if n == 'BUH' else ''
         otras = ' '.join(f'<li><a href="../{slug(o)}/">{o}</a></li>' for o in numeros if o != n)
-        cuerpo = f'''<h1>{largo}: paradas y horarios</h1>
-<p>{"Une" if len(rids) == 1 else "Son dos recorridos:"} {viaje}. Aquí tienes sus paradas en orden, el primer y el último bus de cada sentido y cada cuánto pasa.</p>
-{noche}<a class="go" href="../../?linea={n}">Abrir la {"línea " + n if n != "BUH" else "línea del búho"} en vivo</a>
+        cuerpo = f'''<h1>{largo}</h1>
+<p>{" ".join(frase)}</p>
+{noche}<a class="go" href="../../?linea={n}">Ver la hora real del {"búho" if n == "BUH" else "bus " + n}</a>
+<p>La {"línea " + n if n != "BUH" else "línea del búho (BUH)"} {"une" if len(rids) == 1 else "son dos recorridos:"} {viaje}. Abajo tienes todas las salidas, cada cuánto pasa y sus paradas en orden.</p>
 <p>Horario previsto que publica Tranvías, {vale}. Después puede cambiar. Algunos festivos, como Navidad, tienen horario propio.</p>
 {especial}{chr(10).join(trozos)}
 <h2>Otras líneas</h2>
@@ -227,10 +267,10 @@ def main(destino):
 <p><a href="../">Todas las líneas de bus de A Coruña</a></p>'''
         lab = next((t for d, t in sentidos[0][1] if t), [])
         dia = next((d for d, t in sentidos[0][1] if t), '')
-        desc = f'{linea} de A Coruña, {viaje.replace("&#x27;", chr(39))}: paradas en los dos sentidos, frecuencia y horarios. {dia}: primer bus {hora(lab[0])}, último {hora(lab[-1])}.'
+        desc = unescape(f'{largo}, {cuando}: ' + '; '.join(f'desde {x}, de {p} a {u}' for x, p, u in salidas) + f'. Paradas de la línea {n} y hora real.')
         os.makedirs(os.path.join(carpeta, slug(n)))
         with open(os.path.join(carpeta, slug(n), 'index.html'), 'w', encoding='utf-8') as f:
-            f.write(pagina(f'lineas/{slug(n)}/', f'{largo}: paradas, horario y frecuencia · Corunauta', desc, cuerpo))
+            f.write(pagina(f'lineas/{slug(n)}/', f'{largo}: paradas y hora real', desc, cuerpo))
         fr = frecuencia(lab)
         filas.append(f'<li><a href="{slug(n)}/">{linea}</a> <small>{viaje}{f" · {dia.lower()}, {fr}" if fr else ""}</small></li>')
 
