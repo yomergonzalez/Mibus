@@ -2887,9 +2887,9 @@ async function logMcp(env, req, reqText, res, trace) {
 
 
 // ---------- Buscador de destinos (Photon, OpenStreetMap) ----------
-// Photon permite buscar mientras se escribe; el servidor público es gratuito con uso razonable,
-// así que cada búsqueda se guarda una semana en la caché del Worker y el cliente espera a que
-// el usuario deje de escribir. Solo A Coruña y alrededores (donde llega el bus urbano).
+// Respaldo: la web busca primero en su lugares.json y solo pregunta aquí si no encuentra nada.
+// Photon es un servidor público, gratuito y sin garantías (el 30 dic 2026 rechazaba al Worker), así que
+// cada búsqueda se guarda una semana en la caché del Worker y el cliente espera a que se deje de escribir. Solo A Coruña y alrededores (donde llega el bus urbano).
 // ---------- Camino a pie hasta la parada («Ver parada», openrouteservice) ----------
 // Clave gratuita de openrouteservice en el Secret ORS_KEY (2000 rutas/día, 40/min). Nos
 // quedamos por debajo con presupuesto propio y la ruta se guarda 30 días por parada y
@@ -2960,6 +2960,7 @@ export async function rutaAPie(id, lat, lon) {
   }
 }
 
+let photonLog = 0;
 const PHOTON = 'https://photon.komoot.io/api/';
 const CORUNA_BBOX = [-8.48, 43.30, -8.35, 43.40]; // oeste, sur, este, norte
 
@@ -2971,8 +2972,19 @@ async function buscarLugares(q, lat, lon, ctx) {
   const hit = await cache.match(key);
   if (hit) return hit.json();
   const u = PHOTON + '?q=' + encodeURIComponent(q) + '&limit=10&bbox=' + CORUNA_BBOX.join(',') + sesgo;
-  const r = await fetch(u, { headers: { 'Accept': 'application/json', 'User-Agent': 'MiBus-Coruna/1.0 (+https://corunauta.es/)' } });
-  if (!r.ok) throw new Error('Photon ' + r.status);
+  const t0 = Date.now();
+  let r = null, fallo = '';
+  try { r = await fetch(u, { headers: { 'Accept': 'application/json', 'User-Agent': 'MiBus-Coruna/1.0 (+https://corunauta.es/)' }, signal: AbortSignal.timeout(6000) }); } catch (e) { fallo = String((e && e.name) || e); }
+  if (!r || !r.ok) {
+    // Se apunta en upstream_log (server='photon') por qué falla, una vez cada 10 min. Nunca lo que se buscaba
+    // ni el cuerpo de la respuesta, que podría repetirlo.
+    if (ENV && ENV.DB && Date.now() - photonLog > 600e3) {
+      photonLog = Date.now();
+      const p = logUpstream(ENV, '/photon', [{ q: null, status: r ? r.status : 0, ms: Date.now() - t0, ct: r ? r.headers.get('content-type') : null, server: 'photon', body: fallo || null }]);
+      if (ctx && ctx.waitUntil) ctx.waitUntil(p); else await p;
+    }
+    throw new Error('Photon ' + (r ? r.status : fallo));
+  }
   const out = photonResultados(await r.json());
   const put = cache.put(key, new Response(JSON.stringify(out), { headers: { 'cache-control': 'public, max-age=604800' } }));
   if (ctx && ctx.waitUntil) ctx.waitUntil(put); else await put;

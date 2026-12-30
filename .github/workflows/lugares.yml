@@ -34,7 +34,7 @@ jobs:
         run: python tools/lugares_build.py
 
       - name: Tests
-        run: node --test test/buscador.test.js
+        run: node --test test/buscador.test.js test/lugares.test.js
 
       - name: Guardar cambios
         run: |

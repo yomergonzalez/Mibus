@@ -10,7 +10,7 @@ la app decía «Sin resultados» con calles que existen.
 
 Formato (posiciones como enteros, grados × 1e5):
   zonas:  ["Os Mallos", …]
-  calles: [[nombre, zona, lat, lon, [otros nombres], [portal, lat, lon, portal, lat, lon, …]], …]
+  calles: [[nombre, zona, lat, lon, [otros nombres], [portal, Δlat, Δlon, portal, …]], …]  (Δ desde la calle)
   sitios: [[nombre, detalle, lat, lon, [otros nombres]], …]
 Los campos del final se omiten si están vacíos.
 """
@@ -157,10 +157,15 @@ def construye(osm):
             ps = [vs[i][2] for i in g]
             medio = (sum(p[0] for p in ps) / len(ps), sum(p[1] for p in ps) / len(ps))
             pos = min(ps, key=lambda p: dist(p, medio))
-            tags = {}
+            # Otros nombres: solo los que llevan al menos un cuarto de los tramos con alguno. Un tramo mal
+            # etiquetado hacía que «Ronda de Outeiro» llevase a la Avenida de Fisterra.
+            veces = {}
             for i in g:
-                tags.update(vs[i][3])
-            calles.append({'n': vs[g[0]][1], 'z': muni or zona(pos), 'p': pos, 'ps': ps, 'o': otros(tags, vs[g[0]][1]), 'num': {}})
+                for o in otros(vs[i][3], vs[i][1]):
+                    veces.setdefault(norm(o), [o, 0])[1] += 1
+            con = sum(1 for i in g if otros(vs[i][3], vs[i][1]))
+            alias = [o for o, n in veces.values() if n * 4 >= con]
+            calles.append({'n': vs[g[0]][1], 'z': muni or zona(pos), 'p': pos, 'ps': ps, 'o': alias, 'num': {}})
 
     # Portales: a la calle de ese nombre que tengan más cerca.
     indice = {}
@@ -180,7 +185,8 @@ def construye(osm):
     jc = []
     for c in sorted(calles, key=lambda c: (norm(c['n']), c['z'], c['p'])):
         f = [c['n'], noms.index(c['z']) if c['z'] else -1] + e5(c['p'])
-        nums = [x for n in sorted(c['num']) for x in [n] + e5(c['num'][n])]
+        base = e5(c['p'])
+        nums = [x for n in sorted(c['num']) for x in [n] + [a - b for a, b in zip(e5(c['num'][n]), base)]]
         if c['o'] or nums:
             f.append(c['o'])
         if nums:
@@ -191,7 +197,7 @@ def construye(osm):
     porSitio = {}
     for nombre, p, t in sorted(sitios, key=lambda s: (norm(s[0]), -len(s[2]), s[1])):
         k = norm(nombre)
-        if not k or any(dist(q, p) < 150 for q in porSitio.get(k, [])):
+        if not k or k in ('a coruna', 'coruna') or any(dist(q, p) < 150 for q in porSitio.get(k, [])):
             continue
         if any(min(dist(q, p) for q in c['ps']) < 150 for c in indice.get(k, [])):  # la plaza ya está como calle
             continue

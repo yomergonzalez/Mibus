@@ -150,6 +150,7 @@
     'Escribe tu dirección y vuelve con un toque': 'Type your address and get home with one tap', 'Hazlo cuando estés en casa, con la ubicación activada': 'Do it when you’re home, with location on',
     'Guardados': 'Saved', 'Recientes': 'Recent', 'Sugeridos': 'Suggested', 'Cargando sitios…': 'Loading places…', 'Volver a casa': 'Go home',
     'Sin resultados. Prueba con el nombre de la calle o de un sitio conocido.': 'No results. Try a street name or a well-known place.',
+    'No hemos podido buscar. Mira si tienes conexión y vuelve a escribirlo.': 'We couldn’t search. Check your connection and type it again.',
     '¿No encuentras tu sitio?': 'Can’t find your place?', 'Dínoslo': 'Tell us', 'Enviando…': 'Sending…', 'No se pudo enviar': 'Couldn’t send it',
     'Dínoslo y nos ayudas a mejorar el buscador. Solo se envía lo que has escrito, sin saber quién eres.': 'Tell us and you’ll help improve the search. We only get what you typed, not who you are.',
     'Mira si tienes conexión y vuelve a intentarlo.': 'Check your connection and try again.', 'Gracias, nos ha llegado': 'Thanks, we got it',

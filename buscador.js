@@ -3,7 +3,9 @@
  *
  * Mezcla tres fuentes, de más a menos fiable:
  *   1. Sitios populares de A Coruña (sin red, salen como botones antes de escribir).
- *   2. Lugares y direcciones de OpenStreetMap vía el Worker (/api/buscar → Photon).
+ *   2. Calles, portales y sitios de OpenStreetMap: lugares.json, que se descarga al buscar y se consulta en el
+ *      móvil. Solo si ahí no hay nada se pregunta al Worker (/api/buscar → Photon), que puede fallar: el
+ *      30 dic 2026 Photon rechazaba al Worker y calles que existen salían como «Sin resultados».
  *   3. Nombres de parada (sin red: sirve si el buscador no responde o ya sabes la parada).
  *
  * Todo devuelve { nombre, detalle, tipo, pos: [lat, lon] } con tipo
@@ -104,7 +106,7 @@
 
   // «Rda. de Outeiro» y «Ronda de Outeiro» → «outeiro»: sin el tipo de vía, abreviaturas ni artículos.
   const TIPOS_VIA = new Set(['ronda', 'rda', 'avenida', 'avda', 'av', 'rua', 'r', 'calle', 'c', 'praza', 'pza', 'plaza', 'pr', 'paseo', 'pso',
-    'travesia', 'trav', 'camino', 'cmno', 'glorieta', 'glor', 'estrada', 'ctra', 'carretera', 'de', 'da', 'do', 'das', 'dos', 'del', 'la', 'el', 'los', 'las', 'os', 'as', 'a', 'o']);
+    'travesia', 'trav', 'rolda', 'camino', 'cmno', 'glorieta', 'glor', 'estrada', 'ctra', 'carretera', 'de', 'da', 'do', 'das', 'dos', 'del', 'la', 'el', 'los', 'las', 'os', 'as', 'a', 'o']);
   function nucleoCalle(nombre) {
     return norm(nombre).split(' ').filter((w) => w && !TIPOS_VIA.has(w)).join(' ');
   }
@@ -185,24 +187,133 @@
     return out.slice(0, max || 8);
   }
 
+  // ---------- Calles y sitios propios (lugares.json, lo genera tools/lugares_build.py) ----------
+  const pal = (n) => norm(n).split(' ').filter(Boolean);
+
+  /** lugares.json → lista lista para buscar, con los nombres ya sin tildes y partidos en palabras. */
+  function indice(datos) {
+    const g = (n) => n / 1e5;
+    const fila = (tipo, nombre, detalle, lat, lon, otros, num) => ({
+      tipo, nombre, detalle, pos: [g(lat), g(lon)], num: num || [],
+      n: [nombre].concat(otros || []).map((x) => ({ t: norm(x), w: pal(x), k: tipo === 'calle' ? nucleoCalle(x) : '' })),
+    });
+    return datos.calles.map((c) => fila('calle', c[0], datos.zonas[c[1]] || 'Calle', c[2], c[3], c[4], c[5]))
+      .concat(datos.sitios.map((s) => fila('sitio', s[0], s[1], s[2], s[3], s[4])));
+  }
+
+  // ¿Difieren en una letra como mucho (cambiada, de más, de menos o dos cruzadas)?
+  function casiIgual(a, b) {
+    if (a === b) return true;
+    if (Math.abs(a.length - b.length) > 1) return false;
+    let i = 0;
+    while (i < a.length && a[i] === b[i]) i++;
+    const x = a.slice(i), y = b.slice(i);
+    return x.slice(1) === y.slice(1) || x.slice(1) === y || x === y.slice(1) || (x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2));
+  }
+  const cabe = (qw, w) => qw.every((a) => w.some((b) => b.startsWith(a)));
+  const cabeCasi = (qw, w) => qw.every((a) => w.some((b) => b.startsWith(a) || (a.length >= 5 && (casiIgual(a, b) || casiIgual(a, b.slice(0, a.length))))));
+
+  // Nota de un nombre para la búsqueda: menos es mejor, null si no encaja.
+  function nota(q, x, casi) {
+    if (x.t === q.t) return 0;
+    if (q.k && x.k === q.k) return 0.2; // «orillamar» es la calle, no el bar de ese nombre
+    const va = casi ? cabeCasi : cabe;
+    if (va(q.w, x.w)) return x.t.startsWith(q.t) ? 2 : 3;
+    return q.k && x.k && va(q.k.split(' '), x.k.split(' ')) ? 3 : null;
+  }
+
+  function mejores(texto, idx, cerca, soloCalles) {
+    // «calle real a coruña»: la ciudad sobra.
+    const t = norm(texto).replace(/(.) (?:(?:en )?(?:a|la) )?coruna$/, '$1');
+    const q = { t, w: pal(t), k: nucleoCalle(t) };
+    if (t.length < 2) return [];
+    const via = (n) => ({ rua: 'calle', r: 'calle', c: 'calle', praza: 'plaza', pza: 'plaza', av: 'avenida', avda: 'avenida', rda: 'ronda', rolda: 'ronda' }[n] || n);
+    const v = TIPOS_VIA.has(q.w[0]) ? via(q.w[0]) : '';
+    for (const casi of [false, true]) {
+      const out = [];
+      for (const e of idx) {
+        if (soloCalles && e.tipo !== 'calle') continue;
+        let m = null;
+        for (let i = 0; i < e.n.length; i++) { let s = nota(q, e.n[i], casi); if (s != null && i) s += 0.5; /* otro nombre */ if (s != null && (m == null || s < m)) m = s; }
+        if (m == null) continue;
+        // A igual nombre: el tipo de vía que se escribió, las calles con más portales y lo que queda más cerca.
+        if (v && !e.n.some((x) => via(x.w[0]) === v)) m += 0.9;
+        m -= Math.min(e.num.length / 3, 60) / 200;
+        if (cerca) m += Math.min(distM(cerca, e.pos) / 1000, 5) / 20;
+        out.push({ e, m });
+      }
+      if (out.length) return out.sort((a, b) => a.m - b.m || a.e.nombre.length - b.e.nombre.length).map((x) => x.e);
+    }
+    return [];
+  }
+
+  // El portal `num` de una calle: el suyo, o el más cercano de la misma acera si no está a más de 10 números.
+  function portalDe(e, num) {
+    let m = null;
+    for (let i = 0; i < e.num.length; i += 3) {
+      const d = Math.abs(e.num[i] - num);
+      if (d <= 10 && d % 2 === 0 && (!m || d < m.d)) m = { d, pos: [e.pos[0] + e.num[i + 1] / 1e5, e.pos[1] + e.num[i + 2] / 1e5] };
+    }
+    if (!m) return null;
+    const r = { nombre: e.nombre + ', ' + num, detalle: (m.d ? 'Ubicación aproximada' : '') + (e.detalle !== 'Calle' ? (m.d ? ' · ' : '') + e.detalle : ''), tipo: 'direccion', pos: m.pos.map((v) => Math.round(v * 1e5) / 1e5) };
+    if (m.d) r.aprox = true;
+    return r;
+  }
+
+  /** Busca en lugares.json. idx = indice(datos); cerca = [lat, lon] para desempatar. */
+  function locales(q, idx, cerca, max) {
+    const sale = (e) => ({ nombre: e.nombre, detalle: e.detalle, tipo: e.tipo, pos: e.pos });
+    const c = conNumero(q), out = [];
+    if (c) for (const e of mejores(c.calle, idx, cerca, true).slice(0, 4)) out.push(portalDe(e, c.num) || sale(e));
+    // Con el portal exacto en una calle, sobran los aproximados de otras parecidas.
+    if (out.some((r) => r.tipo === 'direccion' && !r.aprox)) for (let i = out.length - 1; i >= 0; i--) if (out[i].aprox) out.splice(i, 1);
+    // Con número, las calles que sí lo tienen van delante.
+    out.sort((a, b) => (a.tipo === 'calle') - (b.tipo === 'calle'));
+    for (const e of mejores(q, idx, cerca)) {
+      if (out.length >= (max || 6)) break;
+      if (!out.some((o) => o.nombre === e.nombre && distM(o.pos, e.pos) < 400)) out.push(sale(e));
+    }
+    return out.slice(0, max || 6);
+  }
+
+  // Una descarga para todas las búsquedas; si falla, se vuelve a intentar en la siguiente.
+  let carga = null;
+  function cargar(url, f) {
+    f = f || (typeof fetch !== 'undefined' ? fetch : null);
+    if (!url || !f) return Promise.resolve(null);
+    if (!carga) {
+      carga = f(url).then((r) => { if (!r.ok) throw new Error('lugares ' + r.status); return r.json(); }).then(indice)
+        .catch(() => { carga = null; return null; });
+    }
+    return carga;
+  }
+
   /**
-   * Busca en el Worker. Devuelve [] si no hay red o el buscador falla:
-   * la pantalla sigue funcionando con populares y paradas.
+   * Calles y sitios para lo escrito: primero lugares.json (opts.lugares = su URL) y, si ahí no hay nada, el
+   * Worker. Si no contesta ninguno de los dos devuelve [] con `fallo: true`, para no decir «Sin resultados»
+   * cuando en realidad no se ha podido buscar; populares y paradas siguen funcionando.
    */
   async function remoto(q, opts) {
     opts = opts || {};
     if (norm(q).length < 3) return [];
     const f = opts.fetch || (typeof fetch !== 'undefined' ? fetch : null);
-    if (!f || !opts.base) return [];
+    if (!f) return [];
+    // Con mala cobertura la descarga puede tardar: a los 8 s se pregunta al Worker, y ella sigue por detrás.
+    let reloj = 0;
+    const idx = await Promise.race([cargar(opts.lugares, f), new Promise((ok) => { reloj = setTimeout(() => ok(null), 8000); })]);
+    clearTimeout(reloj);
+    const mios = idx ? locales(q, idx, opts.cerca) : [];
+    if (mios.length || !opts.base) return mios;
+    const nada = () => (idx ? [] : Object.assign([], { fallo: true }));
     let u = opts.base.replace(/\/$/, '') + '/api/buscar?q=' + encodeURIComponent(q);
     if (opts.cerca) u += '&lat=' + opts.cerca[0].toFixed(2) + '&lon=' + opts.cerca[1].toFixed(2);
     try {
       const r = await f(u, { signal: opts.signal });
-      if (!r.ok) return [];
+      if (!r.ok) return nada();
       const j = await r.json();
       return Array.isArray(j.resultados) ? j.resultados : [];
     } catch (e) {
-      return [];
+      return nada();
     }
   }
 
@@ -212,5 +323,5 @@
     return mezclar(q, await remoto(q, opts), opts.meta, opts.max);
   }
 
-  return { POPULARES, populares, lineas, paradas, mezclar, remoto, buscar, norm, encaja, conNumero, portal, conPortal };
+  return { POPULARES, populares, lineas, paradas, mezclar, remoto, cargar, indice, locales, buscar, norm, encaja, conNumero, portal, conPortal };
 });

@@ -723,7 +723,7 @@ header{background:#0f2a44}.pane{background:var(--card);-webkit-backdrop-filter:n
   <p class="sub"><a href="lineas/">Todas las líneas, con paradas y horarios</a><br><a href="bus-personas-ciegas/">Bus en voz alta para personas ciegas o con baja visión</a><br><a href="asistentes-ia/">Usarlo desde Claude o ChatGPT</a></p>
   <h3 class="lab" id="alines-t">Líneas</h3><div class="alines" role="group" aria-labelledby="alines-t"><button type="button" class="chip" data-linea="1" style="--lc:#982135" aria-label="Línea 1">1</button><button type="button" class="chip" data-linea="1A" style="--lc:#E46078" aria-label="Línea 1A">1A</button><button type="button" class="chip" data-linea="2" style="--lc:#FDB515" aria-label="Línea 2">2</button><button type="button" class="chip" data-linea="2A" style="--lc:#FDCB5A" aria-label="Línea 2A">2A</button><button type="button" class="chip" data-linea="3" style="--lc:#C0910F" aria-label="Línea 3">3</button><button type="button" class="chip" data-linea="3A" style="--lc:#D3B255" aria-label="Línea 3A">3A</button><button type="button" class="chip" data-linea="4" style="--lc:#00B17A" aria-label="Línea 4">4</button><button type="button" class="chip" data-linea="5" style="--lc:#6792BC" aria-label="Línea 5">5</button><button type="button" class="chip" data-linea="6" style="--lc:#F96B09" aria-label="Línea 6">6</button><button type="button" class="chip" data-linea="6A" style="--lc:#FC9751" aria-label="Línea 6A">6A</button><button type="button" class="chip" data-linea="7" style="--lc:#019FA2" aria-label="Línea 7">7</button><button type="button" class="chip" data-linea="11" style="--lc:#F94F8E" aria-label="Línea 11">11</button><button type="button" class="chip" data-linea="12" style="--lc:#019F02" aria-label="Línea 12">12</button><button type="button" class="chip" data-linea="12A" style="--lc:#4DB94C" aria-label="Línea 12A">12A</button><button type="button" class="chip" data-linea="14" style="--lc:#025BBF" aria-label="Línea 14">14</button><button type="button" class="chip" data-linea="17" style="--lc:#A15011" aria-label="Línea 17">17</button><button type="button" class="chip" data-linea="20" style="--lc:#982135" aria-label="Línea 20">20</button><button type="button" class="chip" data-linea="21" style="--lc:#355787" aria-label="Línea 21">21</button><button type="button" class="chip" data-linea="22" style="--lc:#934165" aria-label="Línea 22">22</button><button type="button" class="chip" data-linea="23" style="--lc:#8E47AD" aria-label="Línea 23">23</button><button type="button" class="chip" data-linea="23A" style="--lc:#AE7FC5" aria-label="Línea 23A">23A</button><button type="button" class="chip" data-linea="24" style="--lc:#056E74" aria-label="Línea 24">24</button><button type="button" class="chip" data-linea="BUH" style="--lc:#35264F" aria-label="Línea BUH">BUH</button><button type="button" class="chip" data-linea="UDC" style="--lc:#D61D3F" aria-label="Línea UDC">UDC</button></div>
 </section>
-<footer>Horas reales de iTranvías (Compañía de Tranvías de A Coruña). Se actualiza cada 30 s. Contamos de forma anónima y sin cookies las visitas, su hora, de qué web llegan, los botones pulsados, hasta dónde se baja en el inicio, las líneas abiertas y la parada más cercana al destino buscado. Lo que escribes en el buscador no se guarda, salvo que pulses «Dínoslo». <button type="button" id="usono">No contar mi uso</button></footer>
+<footer>Horas reales de iTranvías (Compañía de Tranvías de A Coruña). Se actualiza cada 30 s. Contamos de forma anónima y sin cookies las visitas, su hora, de qué web llegan, los botones pulsados, hasta dónde se baja en el inicio, las líneas abiertas y la parada más cercana al destino buscado. Lo que escribes en el buscador no se guarda, salvo que pulses «Dínoslo». Calles y sitios: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>. <button type="button" id="usono">No contar mi uso</button></footer>
 <script>
 {
 
@@ -1964,7 +1964,7 @@ async function renderAdd() {
       esc((TIPO[r.tipo] || 'Sitio') + (r.detalle ? ' · ' + r.detalle : '')) + ' · ver paradas cerca</small></span>' + ICON.chev + '</button>').join('') + '</div>';
     if (stops.length) h += '<div class="lab">Paradas</div>' + addList(stops);
     if (hidden) h += '<p class="note">' + (stops.length ? 'Y ' : '') + hidden + (hidden > 1 ? ' paradas con ese nombre no van' : ' parada con ese nombre no va') + ' directo a ' + esc(destN) + '.</p>';
-    if (!h) h = '<p class="note">' + (qn.length >= 3 && AD.rq !== q ? 'Buscando…' : 'Sin resultados. Prueba con la calle o un sitio conocido.') + '</p>';
+    if (!h) h = '<p class="note">' + (qn.length >= 3 && AD.rq !== q ? 'Buscando…' : AD.rq === q && AD.fallo ? NO_BUSCO : 'Sin resultados. Prueba con la calle o un sitio conocido.') + '</p>';
   } else {
     if (e.from && e.to) {
       const g = P.porParadaDeSubida(P.opcionesDirectas(e.from, e.to, { radioOrigenM: 600, radioDestinoM: 400 }))
@@ -1995,9 +1995,9 @@ $('q').oninput = () => {
   AD.timer = setTimeout(async () => {
     let lib = null; try { lib = await ensureLibs(); } catch (e) { return; }
     const e = tripEnds();
-    const rem = await lib.B.remoto(q, { base: PROXY, cerca: (here && here.p) || e.from || null });
+    const rem = await lib.B.remoto(q, { base: PROXY, lugares: LUGARES, cerca: (here && here.p) || e.from || null });
     if (AD.q !== q) return;
-    AD.remote = rem; AD.rq = q; renderAdd();
+    AD.remote = rem; AD.fallo = rem.fallo; AD.rq = q; renderAdd();
   }, 350);
 };
 $('res').onclick = (ev) => {
@@ -2262,7 +2262,7 @@ function hzLista() {
   const box = $('hzplist'), otro = HZ.pick === 'd' ? HZ.o : HZ.d, lejos = (x) => x && x.pos && !(otro && km(x.pos, otro.pos) <= CERCA_DESTINO_KM);
   HZ.rows = [];
   const grupo = (t, xs, ico, sub) => (xs.length ? (t ? '<div class="lab">' + t + '</div>' : '') + '<div class="lst">' + xs.map((x) => '<button class="hrow" data-hzr="' + (HZ.rows.push(x) - 1) + '">' + (ico ? '<span class="hi">' + ico(x) + '</span>' : '') + '<span class="ht"><b>' + esc(x.nombre === 'Aquí' ? 'Usar mi ubicación' : x.nombre) + '</b><small>' + esc(sub(x)) + '</small></span></button>').join('') + '</div>' : '');
-  if (HZ.q.trim()) { pinta(box, grupo('', HZ.res.filter(lejos), null, tipoTxt) || '<p class="note">' + (HZ.busca || !LIB ? 'Buscando…' : 'Sin resultados. Prueba con el nombre de la calle o de un sitio conocido.') + '</p>'); return; }
+  if (HZ.q.trim()) { pinta(box, grupo('', HZ.res.filter(lejos), null, tipoTxt) || '<p class="note">' + (HZ.busca || !LIB ? 'Buscando…' : HZ.fallo ? NO_BUSCO : 'Sin resultados. Prueba con el nombre de la calle o de un sitio conocido.') + '</p>'); return; }
   const aqui = HZ.pick === 'o' ? [origin()].filter((x) => lejos(x) && x.aqui) : [];
   const g = lugares().filter((x) => lejos(x) && !(aqui[0] && aqui[0].nombre === x.nombre)), fuera = (x) => lejos(x) && !g.some((y) => km(y.pos, x.pos) < 0.15);
   pinta(box, grupo('', aqui, () => ICON_NAV, (x) => (x.nombre === 'Aquí' ? x.cerca || 'Donde estás ahora' : 'Donde estás ahora')) +
@@ -2271,13 +2271,13 @@ function hzLista() {
 }
 function hzBusca() {
   const q = HZ.q = $('hzq').value; clearTimeout(HZ.bt);
-  HZ.busca = q.trim().length >= 3;
+  HZ.busca = q.trim().length >= 3; HZ.fallo = false;
   if (!LIB) { hzLista(); ensureLibs().then(() => { if (HZ.pick && HZ.q === q) hzBusca(); }).catch(() => {}); return; }
   HZ.res = LIB.B.mezclar(q, [], LIB.meta); hzLista();
   if (HZ.busca) HZ.bt = setTimeout(async () => {
-    const rem = await LIB.B.remoto(q, { base: PROXY, cerca: (HZ.o && HZ.o.pos) || null });
+    const rem = await LIB.B.remoto(q, { base: PROXY, lugares: LUGARES, cerca: (HZ.o && HZ.o.pos) || null });
     if (HZ.q !== q || !HZ.pick) return;
-    HZ.busca = false; HZ.res = LIB.B.mezclar(q, rem, LIB.meta); hzLista();
+    HZ.busca = false; HZ.fallo = rem.fallo; HZ.res = LIB.B.mezclar(q, rem, LIB.meta); hzLista();
   }, 350);
 }
 function hzPon(x) {
@@ -2923,6 +2923,7 @@ $('pb').onclick = runPlan;
 // (github.io o corunauta.es) los tiene al lado de index.html y el Worker los sirve en el suyo.
 // Antes, desde otro dominio se pedían a github.io, que con el dominio propio redirige y fallaba.
 const PAGES = location.protocol === 'file:' ? 'https://corunauta.es/' : '';
+const LUGARES = PAGES + 'lugares.json'; // calles y sitios: se descarga al ir a buscar
 let libs = null, W = null, wTimer = 0;
 function loadScript(src) { return new Promise((ok, ko) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ko; document.head.appendChild(s); }); }
 // Con mala cobertura un fetch puede quedarse colgado sin fallar nunca: sin límite, el asistente
@@ -2944,6 +2945,7 @@ const ICON_WALK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" s
 const ICON_BUS = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-bus"/></svg>';
 const lineColor = (l) => { const m = W && W.lib && W.lib.meta.lines[l]; return m && /^#[0-9a-f]{3,8}$/i.test(m.c || '') ? m.c : lineInfo(Number(l)).c; };
 // «Parada nº 119» ya dice que es una parada: sin «Parada · Parada 119».
+const NO_BUSCO = 'No hemos podido buscar. Mira si tienes conexión y vuelve a escribirlo.';
 const tipoTxt = (r) => (r.tipo === 'parada' ? r.detalle || '' : (TIPO[r.tipo] || '') + (r.detalle ? ' · ' + r.detalle : ''));
 const TIPO = { popular: 'Sitio', sitio: 'Sitio', direccion: 'Dirección', calle: 'Calle', parada: 'Parada' };
 const chipsOf = (ids) => '<span class="lc">' + ids.map((l) => { const m = W && W.lib && W.lib.meta.lines[l]; const li = m ? { n: m.n, c: /^#[0-9a-f]{3,8}$/i.test(m.c || '') ? m.c : lineInfo(Number(l)).c } : lineInfo(Number(l)); return '<span class="chip" style="--lc:' + li.c + '">' + esc(li.n) + '</span>'; }).join('') + '</span>';
@@ -3164,21 +3166,21 @@ function wRenderRes() {
   }
   box.innerHTML = W.res.length ? '<div class="lst">' + W.res.map((r, i) => '<button data-k="' + i + '"><span><b>' + esc(r.nombre) + '</b><small>' + esc(tipoTxt(r)) + '</small></span></button>').join('') + '</div>' +
     (W.searching ? '<p class="note">Buscando más…</p>' : '') :
-    '<p class="note">' + (W.searching ? 'Buscando…' : 'Sin resultados. Prueba con el nombre de la calle o de un sitio conocido.') + '</p>';
+    '<p class="note">' + (W.searching ? 'Buscando…' : W.fallo ? NO_BUSCO : 'Sin resultados. Prueba con el nombre de la calle o de un sitio conocido.') + '</p>';
 }
 function wSearch() {
   const q = W.q;
   if (!W.lib) { wRenderRes(); return; }
   W.res = W.lib.B.mezclar(q, [], W.lib.meta);
-  W.searching = q.trim().length >= 3;
+  W.searching = q.trim().length >= 3; W.fallo = false;
   wRenderRes();
   clearTimeout(wTimer);
   if (!W.searching) return;
   wTimer = setTimeout(async () => {
     const near = (W.origen && W.origen.pos) || (here && here.p) || null;
-    const rem = await W.lib.B.remoto(q, { base: PROXY, cerca: near });
+    const rem = await W.lib.B.remoto(q, { base: PROXY, lugares: LUGARES, cerca: near });
     if (!W || W.q !== q) return;
-    W.searching = false;
+    W.searching = false; W.fallo = rem.fallo;
     W.res = W.lib.B.mezclar(q, rem, W.lib.meta);
     wRenderRes();
   }, 350);
@@ -3619,9 +3621,9 @@ function hBody() {
       return '<div class="hrow2"><button class="hrow" data-pb="' + esc(r.id) + '" aria-label="Parada ' + esc(r.nombre) + ': ver buses"><span class="hi stop"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-parada"/></svg></span><span class="ht"><b>' + esc(r.nombre) + '</b><small>' + esc(tipoTxt(r)) + '</small></span>' + chipsOf(LIB.P.lineasDe(String(r.id))) + '</button>' +
         '<button class="pbb" data-k="' + i + '" aria-label="Cómo llegar a ' + esc(r.nombre) + '">Cómo llegar</button></div>';
     }).join('') + '</div>' + hCercaDe() + (H.searching ? '<p class="note">Buscando más…</p>' : '');
-    else if (H.searching || (!ls.length && !paga)) h += '<p class="note">' + (H.searching ? 'Buscando…' : 'Sin resultados. Prueba con el nombre de la calle o de un sitio conocido.') + '</p>' + hFalta();
+    else if (H.searching || (!ls.length && !paga)) h += '<p class="note">' + (H.searching ? 'Buscando…' : H.fallo ? NO_BUSCO : 'Sin resultados. Prueba con el nombre de la calle o de un sitio conocido.') + '</p>' + (H.fallo ? '' : hFalta());
     const n = (LIB ? H.res.length : 0) + ls.length + (paga ? 1 : 0);
-    if (!H.searching && LIB) $('hcount').textContent = n ? n + (n === 1 ? ' resultado' : ' resultados') : 'Sin resultados';
+    if (!H.searching && LIB) $('hcount').textContent = n ? n + (n === 1 ? ' resultado' : ' resultados') : H.fallo ? NO_BUSCO : 'Sin resultados';
     pinta(box, h); return;
   }
   $('hcount').textContent = '';
@@ -3688,18 +3690,18 @@ function hSearch() {
   const q = H.q;
   if (!LIB) { hBody(); return; }
   H.res = LIB.B.mezclar(q, [], LIB.meta);
-  H.searching = q.trim().length >= 3;
+  H.searching = q.trim().length >= 3; H.fallo = false;
   hBody();
   clearTimeout(hTimer);
   if (!H.searching) return;
   hTimer = setTimeout(async () => {
     const o = origin();
-    const rem = await LIB.B.remoto(q, { base: PROXY, cerca: (o && o.pos) || null });
+    const rem = await LIB.B.remoto(q, { base: PROXY, lugares: LUGARES, cerca: (o && o.pos) || null });
     if (H.q !== q) return;
-    H.searching = false; H.res = LIB.B.mezclar(q, rem, LIB.meta); hBody();
+    H.searching = false; H.fallo = rem.fallo; H.res = LIB.B.mezclar(q, rem, LIB.meta); hBody();
     // Una vez por búsqueda, no por letra; nunca lo escrito.
     if (!H.contada) { H.contada = true; uso('busca'); }
-    clearTimeout(hSinRes); if (!H.res.length) hSinRes = setTimeout(() => { if (H.q === q) uso('busca_sin_resultado'); }, 2000);
+    clearTimeout(hSinRes); if (!H.res.length && !H.fallo) hSinRes = setTimeout(() => { if (H.q === q) uso('busca_sin_resultado'); }, 2000);
   }, 350);
 }
 function hPick(r) {
@@ -3805,6 +3807,7 @@ function hAct(e) {
 $('hwhere').onclick = hAct;
 $('hmipar').onclick = hAct;
 $('hbody').onclick = hAct;
+$('hq').addEventListener('focus', () => { ensureLibs().then((l) => l.B.cargar(LUGARES)).catch(() => {}); }); // al ir a escribir, las calles ya van bajando
 $('hq').oninput = () => { H.q = $('hq').value; H.msg = null; hSearch(); };
 $('hclose').onclick = closeHome;
 $('home').addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('hclose').hidden) closeHome(); });
