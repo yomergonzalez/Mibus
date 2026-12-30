@@ -6,9 +6,6 @@ on:
   workflow_dispatch:
   schedule:
     - cron: "41 5 3 * *"
-  push:
-    branches: [claude/project-thread-5x3any]
-    paths: [tools/lugares_build.py]
 
 permissions:
   contents: write
@@ -24,11 +21,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-
-      - name: TEMPORAL estado de Photon
-        run: |
-          curl -sS -m 60 -D - -o /tmp/p -w 'codigo %{http_code} tiempo %{time_total}\n' 'https://photon.komoot.io/api/?q=calle%20real&limit=2&bbox=-8.48,43.30,-8.35,43.40' || true
-          head -c 500 /tmp/p || true
 
       - name: Descargar y generar lugares.json
         run: python tools/lugares_build.py
