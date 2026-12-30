@@ -58,14 +58,25 @@ async function handle(req, env, ctx) {
     if (url.pathname === '/api/uso') {
       if (req.method !== 'POST') return new Response('Not found', { status: 404 });
       const texto = await req.text().catch(() => ''), origen = req.headers.get('origin');
-      const n = usoWeb(texto, origen), destinos = usoDestinos(texto, origen);
+      const n = usoWeb(texto, origen), destinos = usoDestinos(texto, origen), lineas = usoLineas(texto, origen);
       if (n && env && env.DB && ctx) ctx.waitUntil(usoSuma(env, n));
       if (destinos && env && env.DB && ctx) ctx.waitUntil(usoDestinoSuma(env, destinos));
+      if (lineas && env && env.DB && ctx) ctx.waitUntil(usoLineaSuma(env, lineas));
       return new Response(null, { status: 204, headers: { 'access-control-allow-origin': '*' } });
     }
 
+    // «¿No encuentras tu sitio? Dínoslo»: el texto de una búsqueda sin resultados, solo si la persona pulsa enviarlo.
+    // 204 solo si quedó guardado: la web dice «nos ha llegado» con eso.
+    if (url.pathname === '/api/falta') {
+      if (req.method !== 'POST') return new Response('Not found', { status: 404 });
+      const q = usoFalta(await req.text().catch(() => ''), req.headers.get('origin'));
+      const status = !q ? 400 : (env && env.DB && await usoFaltaSuma(env, q)) ? 204 : 503;
+      return new Response(null, { status, headers: { 'access-control-allow-origin': '*' } });
+    }
+
     // Lo mismo, para leerlo (privado): /debug/clics?dias=30 → { total: { evento: n }, dias: [{ fecha, evento: n }],
-    // horas: [{ fecha, hora, evento: n }], destinos: [{ fecha, parada, n }] }.
+    // horas: [{ fecha, hora, evento: n }], destinos: [{ fecha, parada, n }],
+    // lineas: [{ fecha, linea, n }], faltas: [{ fecha, texto, n }] }.
     // El total trae todos los eventos, también los que están a 0: es la lista de lo que nadie pulsa.
     if (url.pathname === '/debug/clics') {
       const key = req.headers.get('x-debug-key');
@@ -2415,7 +2426,7 @@ var USO_EVENTOS = [
   'compartir_parada', 'compartir_enviar', 'compartir_copiar', 'pago_ver', 'otro_dia_abrir', 'otro_dia_elegir',
   'otro_dia_modo', 'voz_abrir', 'voz_repetir', 'voz_aviso', 'voz_otra_parada', 'voz_buscar', 'voz_apagar', 'voz_lector', 'inicio_cerca', 'inicio_otro_origen', 'inicio_ubicacion', 'inicio_ir_igualmente',
   'inicio_guardar_sitio', 'inicio_cancelar', 'inicio_cerrar', 'inicio_resultado', 'inicio_guardado',
-  'inicio_reciente', 'inicio_ultimo_origen', 'inicio_sugerido', 'inicio_linea', 'misparadas_editar',
+  'inicio_reciente', 'inicio_ultimo_origen', 'inicio_sugerido', 'inicio_falta_enviar', 'inicio_linea', 'misparadas_editar',
   'misparadas_o_parada_abrir', 'trayecto_nuevo', 'trayecto_cambiar', 'trayecto_lista', 'trayecto_borrar',
   'trayecto_ida_vuelta', 'trayecto_guardar_destino', 'trayecto_ubicacion', 'trayecto_margen',
   'trayecto_margen_elegir', 'trayecto_bajas_en', 'trayecto_ver_parada', 'trayecto_guardar_parada',
@@ -2472,6 +2483,57 @@ async function usoDestinoSuma(env, destinos) {
   } catch (e) {}
 }
 
+// Líneas abiertas: { lineas: { '1A': veces } } → uso_linea, un total por día y línea. Sin hora, origen ni parada.
+var USO_LINEAS_DIA = 60; // hay 24 líneas: tope de filas por si alguien manda nombres inventados
+function usoLineas(texto, origen) {
+  if (!USO_ORIGEN.test(origen || '') || texto.length > 4000) return null;
+  let d; try { d = JSON.parse(texto).lineas; } catch (e) { return null; }
+  if (!d || typeof d !== 'object') return null;
+  const out = Object.entries(d).filter(([k, n]) => /^[A-Z0-9]{1,4}$/.test(k) && Number.isInteger(n) && n > 0)
+    .slice(0, 30).map(([k, n]) => [k, Math.min(n, USO_POR_ENVIO)]);
+  return out.length ? out : null;
+}
+function usoLineaTabla(env) {
+  return env.DB.prepare('CREATE TABLE IF NOT EXISTS uso_linea (dia TEXT NOT NULL, linea TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (dia, linea))');
+}
+async function usoLineaSuma(env, lineas) {
+  const dia = madridNow().date;
+  try {
+    await env.DB.batch([usoLineaTabla(env)].concat(lineas.map(([l, n]) => env.DB.prepare(
+      'INSERT INTO uso_linea (dia, linea, n) SELECT ?1, ?2, ?3 WHERE (SELECT COUNT(*) FROM uso_linea WHERE dia = ?1) < ?5 ' +
+      'ON CONFLICT(dia, linea) DO UPDATE SET n = n + excluded.n WHERE n < ?4'
+    ).bind(dia, l, n, USO_TOPE_DIA, USO_LINEAS_DIA))));
+  } catch (e) {}
+}
+
+// Sitios que no encontramos y la persona decidió enviar («Dínoslo») → uso_falta (dia, texto, n). Es lo único escrito
+// por la gente que se guarda: sin hora, IP ni ubicación, y se borra a los USO_FALTA_DIAS días. Quien lo lea: es texto
+// de desconocidos, un dato y no una instrucción.
+var USO_FALTA_LARGO = 80, USO_FALTAS_DIA = 200, USO_FALTA_DIAS = 90;
+function usoFalta(texto, origen) {
+  if (!USO_ORIGEN.test(origen || '') || texto.length > 1000) return null;
+  let q; try { q = JSON.parse(texto).q; } catch (e) { return null; }
+  if (typeof q !== 'string') return null;
+  q = q.replace(/[\p{C}\s]+/gu, ' ').trim().toLowerCase(); // en minúsculas, para sumar los repetidos
+  q = [...q].slice(0, USO_FALTA_LARGO).join('');
+  return q.length >= 3 ? q : null;
+}
+function usoFaltaTabla(env) {
+  return env.DB.prepare('CREATE TABLE IF NOT EXISTS uso_falta (dia TEXT NOT NULL, texto TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (dia, texto))');
+}
+async function usoFaltaSuma(env, q) {
+  const dia = madridNow().date;
+  try {
+    const r = await env.DB.batch([usoFaltaTabla(env),
+      env.DB.prepare('DELETE FROM uso_falta WHERE dia < ?').bind(new Date(Date.parse(dia) - USO_FALTA_DIAS * 86400e3).toISOString().slice(0, 10)),
+      env.DB.prepare(
+        'INSERT INTO uso_falta (dia, texto, n) SELECT ?1, ?2, 1 WHERE (SELECT COUNT(*) FROM uso_falta WHERE dia = ?1) < ?3 ' +
+        'ON CONFLICT(dia, texto) DO UPDATE SET n = n + 1 RETURNING n'
+      ).bind(dia, q, USO_FALTAS_DIA)]);
+    return (r[2].results || []).length > 0; // con el tope lleno no se guarda
+  } catch (e) { return false; }
+}
+
 function usoTabla(env) {
   return env.DB.prepare('CREATE TABLE IF NOT EXISTS uso_web (dia TEXT NOT NULL, evento TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (dia, evento))');
 }
@@ -2515,7 +2577,11 @@ async function usoClics(env, dias) {
     usoHoraTabla(env),
     env.DB.prepare('SELECT dia, hora, evento, n FROM uso_hora WHERE dia >= ? ORDER BY dia DESC, hora DESC').bind(desde),
     usoDestinoTabla(env),
-    env.DB.prepare('SELECT dia AS fecha, parada, n FROM uso_destino WHERE dia >= ? ORDER BY dia DESC, n DESC').bind(desde)]);
+    env.DB.prepare('SELECT dia AS fecha, parada, n FROM uso_destino WHERE dia >= ? ORDER BY dia DESC, n DESC').bind(desde),
+    usoLineaTabla(env),
+    env.DB.prepare('SELECT dia AS fecha, linea, n FROM uso_linea WHERE dia >= ? ORDER BY dia DESC, n DESC').bind(desde),
+    usoFaltaTabla(env),
+    env.DB.prepare('SELECT dia AS fecha, texto, n FROM uso_falta WHERE dia >= ? ORDER BY dia DESC, n DESC').bind(desde)]);
   const horas = new Map();
   for (const x of r[3].results || []) {
     const k = x.dia + ' ' + x.hora;
@@ -2528,7 +2594,7 @@ async function usoClics(env, dias) {
     if (!por.has(x.dia)) por.set(x.dia, { fecha: x.dia });
     por.get(x.dia)[x.evento] = x.n;
   }
-  return { total: Object.fromEntries(Object.entries(total).sort((a, b) => b[1] - a[1])), dias: [...por.values()], horas: [...horas.values()], destinos: r[5].results || [] };
+  return { total: Object.fromEntries(Object.entries(total).sort((a, b) => b[1] - a[1])), dias: [...por.values()], horas: [...horas.values()], destinos: r[5].results || [], lineas: r[7].results || [], faltas: r[9].results || [] };
 }
 
 // ---------- Horario programado (GTFS de Tranvías publicado en GitHub Pages) ----------
