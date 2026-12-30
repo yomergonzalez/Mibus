@@ -126,6 +126,42 @@ test('clics: destinos, un total por día y parada, sin hora ni nada más', async
   assert.equal(d.destinos.length, 2);
 });
 
+test('clics: líneas, un total por día y línea, sin nada más', async () => {
+  const w = await worker(), e = entorno();
+  await envia(w, e, { lineas: { '1A': 1, BUH: 2, 'Rúa Real': 1, '1a': 1, 5: 'x', 6: -1 } });
+  await envia(w, e, { lineas: { '1A': 1 } });
+  await envia(w, e, { lineas: { '1A': 1 } }, 'https://otra.es');
+  for (const b of [{ lineas: null }, { lineas: 'x' }]) await envia(w, e, b);
+  await e.listo();
+  const h = e.env.DB.db.prepare('SELECT * FROM uso_linea ORDER BY linea').all().map((x) => ({ ...x }));
+  assert.deepEqual(h.map((x) => [x.linea, x.n]), [['1A', 2], ['BUH', 2]]);
+  assert.deepEqual(Object.keys(h[0]).sort(), ['dia', 'linea', 'n']);
+  assert.deepEqual(filas(e), []);
+});
+
+test('falta: «Dínoslo» guarda solo el texto y el día, y dice la verdad si no pudo', async () => {
+  const w = await worker(), e = entorno();
+  const falta = (q, origin = 'https://corunauta.es', env = e.env) => w.fetch(new Request('https://w.dev/api/falta', {
+    method: 'POST', body: JSON.stringify({ q }), headers: { origin } }), env, e.ctx).then((r) => r.status);
+  assert.equal(await falta(' Pazo\n  de X '), 204);
+  assert.equal(await falta('pazo de x'), 204);
+  assert.equal(await falta('ñ'.repeat(300)), 204);
+  for (const q of ['ab', '   ', 5, null]) assert.equal(await falta(q), 400);
+  assert.equal(await falta('pazo de x', 'https://otra.es'), 400);
+  assert.equal(await falta('pazo de x', 'https://corunauta.es', {}), 503);
+  const leer = () => e.env.DB.db.prepare('SELECT * FROM uso_falta ORDER BY n DESC').all().map((x) => ({ ...x }));
+  assert.deepEqual(leer().map((x) => [x.texto, x.n]), [['pazo de x', 2], ['ñ'.repeat(80), 1]]);
+  assert.deepEqual(Object.keys(leer()[0]).sort(), ['dia', 'n', 'texto']);
+  // Lo viejo se borra, y con el tope del día lleno no dice que se guardó.
+  e.env.DB.db.exec("INSERT INTO uso_falta VALUES ('2020-01-01', 'viejo', 1)");
+  for (let i = 0; i < 198; i++) assert.equal(await falta('sitio ' + i), 204);
+  assert.equal(await falta('uno más'), 503);
+  assert.equal(leer().length, 200);
+  const d = await (await w.fetch(new Request('https://w.dev/debug/clics', { headers: { 'x-debug-key': 'k' } }), e.env, e.ctx)).json();
+  assert.equal(d.faltas.length, 200);
+  assert.deepEqual(d.lineas, []);
+});
+
 test('clics: cada paso sale de eventos que existen', () => {
   const todos = U.SUELTOS.concat(U.EV.map((x) => x[0]));
   for (const p in U.PASOS) for (const ev of U.PASOS[p]) assert.ok(todos.includes(ev), p + ': ' + ev);

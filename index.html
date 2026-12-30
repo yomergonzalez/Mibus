@@ -719,7 +719,7 @@ header{background:#0f2a44}.pane{background:var(--card);-webkit-backdrop-filter:n
   <p class="sub"><a href="lineas/">Todas las líneas, con paradas y horarios</a><br><a href="bus-personas-ciegas/">Bus en voz alta para personas ciegas o con baja visión</a><br><a href="asistentes-ia/">Usarlo desde Claude o ChatGPT</a></p>
   <h3 class="lab" id="alines-t">Líneas</h3><div class="alines" role="group" aria-labelledby="alines-t"><button type="button" class="chip" data-linea="1" style="--lc:#982135" aria-label="Línea 1">1</button><button type="button" class="chip" data-linea="1A" style="--lc:#E46078" aria-label="Línea 1A">1A</button><button type="button" class="chip" data-linea="2" style="--lc:#FDB515" aria-label="Línea 2">2</button><button type="button" class="chip" data-linea="2A" style="--lc:#FDCB5A" aria-label="Línea 2A">2A</button><button type="button" class="chip" data-linea="3" style="--lc:#C0910F" aria-label="Línea 3">3</button><button type="button" class="chip" data-linea="3A" style="--lc:#D3B255" aria-label="Línea 3A">3A</button><button type="button" class="chip" data-linea="4" style="--lc:#00B17A" aria-label="Línea 4">4</button><button type="button" class="chip" data-linea="5" style="--lc:#6792BC" aria-label="Línea 5">5</button><button type="button" class="chip" data-linea="6" style="--lc:#F96B09" aria-label="Línea 6">6</button><button type="button" class="chip" data-linea="6A" style="--lc:#FC9751" aria-label="Línea 6A">6A</button><button type="button" class="chip" data-linea="7" style="--lc:#019FA2" aria-label="Línea 7">7</button><button type="button" class="chip" data-linea="11" style="--lc:#F94F8E" aria-label="Línea 11">11</button><button type="button" class="chip" data-linea="12" style="--lc:#019F02" aria-label="Línea 12">12</button><button type="button" class="chip" data-linea="12A" style="--lc:#4DB94C" aria-label="Línea 12A">12A</button><button type="button" class="chip" data-linea="14" style="--lc:#025BBF" aria-label="Línea 14">14</button><button type="button" class="chip" data-linea="17" style="--lc:#A15011" aria-label="Línea 17">17</button><button type="button" class="chip" data-linea="20" style="--lc:#982135" aria-label="Línea 20">20</button><button type="button" class="chip" data-linea="21" style="--lc:#355787" aria-label="Línea 21">21</button><button type="button" class="chip" data-linea="22" style="--lc:#934165" aria-label="Línea 22">22</button><button type="button" class="chip" data-linea="23" style="--lc:#8E47AD" aria-label="Línea 23">23</button><button type="button" class="chip" data-linea="23A" style="--lc:#AE7FC5" aria-label="Línea 23A">23A</button><button type="button" class="chip" data-linea="24" style="--lc:#056E74" aria-label="Línea 24">24</button><button type="button" class="chip" data-linea="BUH" style="--lc:#35264F" aria-label="Línea BUH">BUH</button><button type="button" class="chip" data-linea="UDC" style="--lc:#D61D3F" aria-label="Línea UDC">UDC</button></div>
 </section>
-<footer>Horas reales de iTranvías (Compañía de Tranvías de A Coruña). Se actualiza cada 30 s. Contamos de forma anónima y sin cookies las visitas, su hora, de qué web llegan, los botones pulsados y la parada más cercana al destino buscado. <button type="button" id="usono">No contar mi uso</button></footer>
+<footer>Horas reales de iTranvías (Compañía de Tranvías de A Coruña). Se actualiza cada 30 s. Contamos de forma anónima y sin cookies las visitas, su hora, de qué web llegan, los botones pulsados, las líneas abiertas y la parada más cercana al destino buscado. Lo que escribes en el buscador no se guarda, salvo que pulses «Dínoslo». <button type="button" id="usono">No contar mi uso</button></footer>
 <script>
 {
 
@@ -2701,6 +2701,7 @@ $('vzbody').onclick = (e) => {
 let LN = null;
 function openLine(id, from) {
   if (!LIB) { ensureLibs().then(() => openLine(id, from)).catch(() => {}); return; }
+  if (window.USO) window.USO.linea(String((LIB.meta.lines[id] || {}).n)); // LIB.meta: la de lineInfo() puede no haber llegado aún
   const rec = LIB.P.recorridoLinea(String(id));
   if (!rec.length) { toast('No tenemos el recorrido de esa línea'); return; }
   const me = stHere() || hereAprox(), o = !$('home').hidden ? origin() : null, p = (o && o.pos) || (me && me.p) || null;
@@ -3472,7 +3473,7 @@ function hParadaHtml() {
     const cerca = LIB.P.paradasCerca(r.pos, 500).filter((p) => !seen.has(String(p.id))).slice(0, 4);
     if (cerca.length) h += '<div class="lab">Cerca de ' + esc(r.nombre) + '</div>' + lista(cerca.map((p) => Object.assign({}, p, { metros: null })));
   }
-  if (!h) h = '<p class="note">' + (H.searching ? 'Buscando…' : 'Sin paradas con ese nombre. Prueba con el número del poste, la calle o el barrio.') + '</p>';
+  if (!h) h = '<p class="note">' + (H.searching ? 'Buscando…' : 'Sin paradas con ese nombre. Prueba con el número del poste, la calle o el barrio.') + '</p>' + hFalta();
   else if (H.searching) h += '<p class="note">Buscando calles y barrios…</p>';
   $('hcount').textContent = seen.size ? seen.size + (seen.size === 1 ? ' parada' : ' paradas') : '';
   return h;
@@ -3483,6 +3484,25 @@ function hCercaDe() {
   const r = H.res.find((x) => x.pos && x.tipo !== 'parada'); if (!r) return '';
   const ps = LIB.P.paradasCerca(r.pos, 500).slice(0, 3); if (!ps.length) return '';
   return '<div class="lab">Paradas cerca de ' + esc(r.nombre) + '</div><div class="lst">' + ps.map((p) => hParadaRow(Object.assign({}, p, { metros: null }), null).replace('<span class="ht">', '<span class="hi stop"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-parada"/></svg></span><span class="ht">')).join('') + '</div>';
+}
+// Búsqueda sin resultados: «Dínoslo» envía lo escrito, y solo si se pulsa (Yomer, 30 dic). Sin nada de quién lo envía.
+// H.falta = { q, est: 'envia' | 'ok' | 'mal' } vale mientras siga escrito eso mismo.
+function hFalta() {
+  const q = H.q.trim(); if (H.searching || q.length < 3) return '';
+  const est = H.falta && H.falta.q === q ? H.falta.est : '';
+  if (est === 'ok') return '<div class="wcard"><b id="hfalta" tabindex="-1">Gracias, nos ha llegado</b><p class="note">Mientras, prueba con una calle o un sitio que esté cerca.</p></div>';
+  return '<div class="wcard"><b id="hfalta" tabindex="-1">' + (est === 'mal' ? 'No se pudo enviar' : '¿No encuentras tu sitio?') + '</b><p class="note">' +
+    (est === 'mal' ? 'Mira si tienes conexión y vuelve a intentarlo.' : 'Dínoslo y nos ayudas a mejorar el buscador. Solo se envía lo que has escrito, sin saber quién eres.') + '</p>' +
+    '<button class="bigbtn sec" data-h="falta"' + (est === 'envia' ? ' disabled' : '') + '>' + (est === 'envia' ? 'Enviando…' : est === 'mal' ? 'Reintentar' : 'Dínoslo') + '</button></div>';
+}
+async function faltaEnvia() {
+  const f = H.falta = { q: H.q.trim(), est: 'envia' }; hBody();
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 10000);
+  // Texto plano: así no hay consulta previa de CORS.
+  try { const r = await fetch(PROXY + '/api/falta', { method: 'POST', body: JSON.stringify({ q: f.q }), signal: c.signal }); f.est = r.ok ? 'ok' : 'mal'; } catch (e) { f.est = 'mal'; }
+  clearTimeout(t);
+  if (H.falta !== f || H.q.trim() !== f.q) return; // ya escribió otra cosa
+  hBody(); const m = $('hfalta'); if (m) m.focus({ preventScroll: true }); // el botón cambió: que se lea el resultado
 }
 function hBody() {
   const box = $('hbody'), o = origin();
@@ -3517,7 +3537,7 @@ function hBody() {
       return '<div class="hrow2"><button class="hrow" data-pb="' + esc(r.id) + '" aria-label="Parada ' + esc(r.nombre) + ': ver buses"><span class="hi stop"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-parada"/></svg></span><span class="ht"><b>' + esc(r.nombre) + '</b><small>' + esc(tipoTxt(r)) + '</small></span>' + chipsOf(LIB.P.lineasDe(String(r.id))) + '</button>' +
         '<button class="pbb" data-k="' + i + '" aria-label="Cómo llegar a ' + esc(r.nombre) + '">Cómo llegar</button></div>';
     }).join('') + '</div>' + hCercaDe() + (H.searching ? '<p class="note">Buscando más…</p>' : '');
-    else if (H.searching || (!ls.length && !paga)) h += '<p class="note">' + (H.searching ? 'Buscando…' : 'Sin resultados. Prueba con el nombre de la calle o de un sitio conocido.') + '</p>';
+    else if (H.searching || (!ls.length && !paga)) h += '<p class="note">' + (H.searching ? 'Buscando…' : 'Sin resultados. Prueba con el nombre de la calle o de un sitio conocido.') + '</p>' + hFalta();
     const n = (LIB ? H.res.length : 0) + ls.length + (paga ? 1 : 0);
     if (!H.searching && LIB) $('hcount').textContent = n ? n + (n === 1 ? ' resultado' : ' resultados') : 'Sin resultados';
     pinta(box, h); return;
@@ -3665,6 +3685,7 @@ function hAct(e) {
     if (!locBusy) autoTab();
     hRender();
   }
+  else if (a === 'falta') faltaEnvia();
   else if (a === 'anyway') { const d = H.msg && H.msg.anyway; H.msg = null; if (d) goTo(d, true); }
   // Guarda tu casa: con ubicación, donde estás; sin ella, escribiendo la dirección (usabilidad, 30 nov).
   else if (a === 'lugar') { if (stHere()) openSave('lugar', b); else { H.casa = true; H.pick = true; H.q = ''; $('hq').value = ''; H.msg = null; hRender(); $('hq').focus(); } }

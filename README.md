@@ -43,7 +43,7 @@ python3 -m unittest discover -s test -p 'test_*.py'
 
 `index.html` carga [GoatCounter](https://www.goatcounter.com/) (`corunauta.goatcounter.com`): cuenta visitas sin cookies ni datos personales, así que no hace falta banner. No cuenta visitas desde `localhost`. Panel: https://corunauta.goatcounter.com
 
-`uso.js` cuenta además qué botones se pulsan. Al Worker (`POST /api/uso`) solo le llega el nombre del botón y cuántas veces; lo suma en la tabla `uso_web` de D1 (`dia`, `evento`, `n`). No guarda línea, lo que se escribe, IP ni identificador, así que da totales, no personas ni quién vuelve. «No contar mi uso», en el pie, lo apaga en ese navegador junto con GoatCounter.
+`uso.js` cuenta además qué botones se pulsan. Al Worker (`POST /api/uso`) solo le llega el nombre del botón y cuántas veces; lo suma en la tabla `uso_web` de D1 (`dia`, `evento`, `n`). No guarda lo que se escribe, IP ni identificador, así que da totales, no personas ni quién vuelve. «No contar mi uso», en el pie, lo apaga en ese navegador junto con GoatCounter.
 
 - Leerlo: `curl -H 'x-debug-key: <DEBUG_KEY>' 'https://mibus.ygmessiah.workers.dev/debug/clics?dias=30'`. `total` incluye los botones a 0, los que nadie pulsa.
 - O en D1 (`mibus-logs`): `SELECT evento, SUM(n) AS n FROM uso_web GROUP BY evento ORDER BY n DESC`.
@@ -51,6 +51,8 @@ python3 -m unittest discover -s test -p 'test_*.py'
 - **De dónde vienen y si ven un bus:** `de_<origen>` es una apertura y `ve_<origen>`, una apertura que llegó a tener un bus en pantalla. `ve_anuncio / de_anuncio` dice si el anuncio sirve. Los orígenes y los `?ref=` que se reconocen están en `ORIGENES` y `REF` de `uso.js`; uno que no esté ahí sale como `otro_enlace`.
 - **Hasta dónde llega la gente:** `paso_busca`, `paso_destino`, `paso_guarda` y `paso_inicio` (vuelve al inicio) cuentan una vez por apertura, así que se comparan con las aperturas (`abre_web` + `abre_app`); ver un bus es la suma de los `ve_`. Son totales sueltos: no dicen qué pasos dio cada persona.
 - **A dónde quieren ir:** `uso_destino` (`dia`, `parada`, `n`) suma la parada más cercana a cada destino buscado, sin hora ni origen. Quien elige un destino guardado no cuenta.
+- **Qué líneas miran:** `uso_linea` (`dia`, `linea`, `n`) suma cada vez que se abre una línea, sin hora ni parada: `SELECT linea, SUM(n) AS n FROM uso_linea GROUP BY linea ORDER BY n DESC`.
+- **Qué no encuentran:** `uso_falta` (`dia`, `texto`, `n`) guarda lo escrito en una búsqueda sin resultados, solo si la persona pulsa «Dínoslo» (`POST /api/falta`). Sin hora ni ubicación, se borra a los 90 días y vale aunque se haya pulsado «No contar mi uso», porque es un envío a propósito: `SELECT dia, texto, n FROM uso_falta ORDER BY dia DESC, n DESC`. Las búsquedas sin resultado que nadie envía solo suman en `busca_sin_resultado`, sin el texto.
 - **Cuándo falta cupo de iTranvías:** en `uso_hora`, `sin_real` = respuestas que dieron el horario en vez de la hora real por falta de cupo (`sin_real_sec`, en paradas secundarias de un trayecto). `sincupo` y `sincupo_sec` = consultas que no se hicieron; a menudo no se nota, porque aún vale el último dato. Son respuestas del servidor, no personas, y «No contar mi uso» no las apaga.
 - Un botón nuevo se añade a `EV` en `uso.js` y a `USO_EVENTOS` en `cloudflare/worker.js`.
 

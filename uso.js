@@ -1,9 +1,10 @@
 /*
  * Qué se usa y qué no: cuenta toques por botón, sin saber de quién son.
  *
- * Solo sale del navegador el nombre del botón (de la lista EV) y cuántas veces. Nunca la
- * línea, lo escrito en el buscador, la ubicación ni un identificador. De los destinos buscados, aparte, solo el número
- * de la parada más cercana (destino()). El Worker (/api/uso) lo suma en un total por día y,
+ * Solo sale del navegador el nombre del botón (de la lista EV) y cuántas veces. Nunca lo escrito en el buscador, la
+ * ubicación ni un identificador. Aparte, y cada cosa en su envío: de los destinos buscados, el número de la parada más
+ * cercana (destino()), y de las líneas abiertas, su nombre (linea()). Lo escrito solo se envía si la persona pulsa
+ * «Dínoslo» en una búsqueda sin resultados, y no pasa por aquí (faltaEnvia() en index.html). El Worker (/api/uso) lo suma en un total por día y,
  * solo aperturas y búsquedas, también por hora. Por eso no puede decir cuántas personas hay ni si alguien vuelve.
  *
  * De dónde viene cada apertura se reduce aquí a una palabra de ORIGENES (de_google, de_anuncio…); la dirección de la
@@ -52,6 +53,7 @@
     ['inicio_reciente', '#hbody [data-r]'],
     ['inicio_ultimo_origen', '#hbody [data-o]'],
     ['inicio_sugerido', '#hbody [data-p]'],
+    ['inicio_falta_enviar', '#hbody [data-h="falta"]'],
     ['inicio_linea', '#hbody [data-ln]'],
     ['misparadas_editar', '#hbody [data-mp]'],
     ['misparadas_o_parada_abrir', '#hbody [data-pb]'],
@@ -135,7 +137,7 @@
   }
   if (typeof document === 'undefined') { module.exports = { EV: EV, SUELTOS: SUELTOS, ORIGENES: ORIGENES, PASOS: PASOS, nombre: nombre, origen: origen }; return; }
 
-  var cola = {}, destinos = {}, dados = {}, timer = 0;
+  var cola = {}, destinos = {}, lineas = {}, dados = {}, timer = 0;
   function apagado() { try { return localStorage.getItem(NO) === 't'; } catch (e) { return false; } }
   function cuenta() {
     return !/^(localhost|127\.|\[::1\]|$)/.test(location.hostname) && !navigator.globalPrivacyControl &&
@@ -153,20 +155,27 @@
     destinos[id] = (destinos[id] || 0) + 1;
     if (!timer) timer = setTimeout(envia, 15000);
   }
-  // Va en su propio envío: el Worker no recibe el destino junto a los toques ni al origen.
+  // Línea abierta («1A»), desde el inicio, el pie o nuestras páginas de líneas.
+  function linea(l) {
+    if (!cuenta() || !/^[A-Z0-9]{1,4}$/.test(l)) return;
+    lineas[l] = (lineas[l] || 0) + 1;
+    if (!timer) timer = setTimeout(envia, 15000);
+  }
+  // Van en su propio envío: el Worker no recibe el destino ni la línea junto a los toques ni al origen.
   function manda(o) { try { navigator.sendBeacon(URL_USO, JSON.stringify(o)); } catch (e) {} }
   function envia() {
     clearTimeout(timer); timer = 0;
-    var c = cola, d = destinos; cola = {}; destinos = {};
+    var c = cola, d = destinos, l = lineas; cola = {}; destinos = {}; lineas = {};
     if (!cuenta()) return;
     // Texto plano: así no hay consulta previa de CORS. Si falla, se pierde: contar nunca estorba a la app.
     if (Object.keys(c).length) manda(c);
     if (Object.keys(d).length) manda({ destinos: d });
+    if (Object.keys(l).length) manda({ lineas: l });
   }
   // La pantalla ya enseña algún bus (lo llama index.html en cada repintado): se cuenta una vez por apertura.
   var de = null, visto = false;
   function vio() { if (visto || document.hidden) return; visto = true; if (de) n('ve_' + de); }
-  window.USO = { n: n, vio: vio, destino: destino };
+  window.USO = { n: n, vio: vio, destino: destino, linea: linea };
 
   // En captura: antes de que el botón actúe y se repinte. isTrusted: solo toques de verdad, no los .click() del código.
   document.addEventListener('click', function (e) {
@@ -200,7 +209,7 @@
     var b = document.getElementById('usono'); if (!b) return;
     function pinta() { b.textContent = apagado() ? 'Volver a contar mi uso' : 'No contar mi uso'; }
     b.onclick = function () {
-      cola = {}; destinos = {};
+      cola = {}; destinos = {}; lineas = {};
       try { if (apagado()) localStorage.removeItem(NO); else localStorage.setItem(NO, 't'); } catch (e) {}
       pinta();
     };
