@@ -93,6 +93,8 @@
     'Guardar parada': 'Save stop', 'Guardada en Mis paradas': 'Saved in My stops', 'Quitada de Mis paradas': 'Removed from My stops', 'Mis paradas': 'My stops', 'Inicio': 'Start', 'corunauta: ir al inicio': 'corunauta: go to start', 'Guardada': 'Saved', '¿Cuál es tu línea? Toca su número y la guardamos con la parada.': 'Which is your line? Tap its number and we’ll save it with the stop.', 'Guardada en Mis paradas. Toca el número de tu línea para guardarla también': 'Saved in My stops. Tap your line’s number to save it too', 'Este trayecto no tiene buses que calcular.': 'This trip has no buses to work out.', 'Cómo llegar desde la parada': 'Directions from the stop', 'Ver buses': 'See buses',
     'Sin datos de iTranvías ahora mismo. Lo volvemos a intentar en 30 s.': 'No data from iTranvías right now. We’ll try again in 30 s.',
     // Otro día u hora
+    'Ir otro día u hora': 'Go another day or time', 'Sales de': 'You leave from', 'Sales de donde estás ahora': 'You leave from where you are now', 'Elige': 'Choose', '¿A dónde vas ese día?': 'Where are you going that day?', 'Calle, sitio o parada…': 'Street, place or stop…',
+    'Elige desde dónde sales y te decimos qué bus coger.': 'Choose where you leave from and we’ll tell you which bus to take.', 'Elige a dónde vas y te decimos qué bus coger.': 'Choose where you’re going and we’ll tell you which bus to take.',
     'Cómo': 'How', 'Hora': 'Time', 'Otro día': 'Another day', 'Tengo que estar allí a las': 'I need to be there by', 'Salgo a las': 'I leave at',
     'Son las horas del horario de Tranvías. Ese día, mira la app un rato antes por si cambian.': 'These are Tranvías timetable times. On the day, check the app a little before in case they change.',
     'Buscando en el horario…': 'Searching the timetable…', 'No se pudo cargar el horario. Comprueba la conexión.': 'Couldn’t load the timetable. Check your connection.',
@@ -245,7 +247,6 @@
     [/^Guardada con la línea (\w+)\. Tócala para ver cuándo pasa$/, 'Saved with line $1. Tap it to see when it comes'],
     [/^Cómo llegar a (.+)$/, 'Directions to $1'],
     [/^Esta hora es la del horario y puede variar\. El siguiente con hora real: (\d\d:\d\d)$/, 'This time is from the timetable and may change. Next one with a live time: $1'],
-    [/^A (.+), otro día u hora$/, function (_, a) { return 'To ' + P(a) + ', another day or time'; }],
     [/^Te vale cualquier (\w+) hasta las (\d\d:\d\d) \(también (\d\d:\d\d)(?: y (\d\d:\d\d))?\)$/, function (m, l, h, a, b) { return 'Any ' + l + ' up to ' + h + ' works (also ' + a + (b ? ' and ' + b : '') + ')'; }],
     [/^Buscando cómo llegar a (.+)…$/, function (_, x) { return 'Finding how to get to ' + P(x) + '…'; }],
     [/^Buscando tu ubicación para ir a (.+)…$/, function (_, x) { return 'Finding your location to go to ' + P(x) + '…'; }],

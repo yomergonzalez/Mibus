@@ -85,7 +85,8 @@ h1.brand svg{flex:none;margin:-2px 0 -4px -3px}
 .svq button{min-height:44px;padding:0 16px;border-radius:22px;border:0;background:var(--bg);color:var(--ink);font:700 15px Texto,system-ui,sans-serif}
 .svq button[aria-pressed=true]{background:var(--ink);color:var(--card)}
 #svsheet{z-index:35}#mgsheet{z-index:38}
-#hzsheet{z-index:38}#hzsheet .pane{gap:10px;padding-top:8px}
+#hzsheet{z-index:38}#hzsheet .pane{gap:10px;padding-top:8px}#hzsheet .pane.elige>:not(.grab):not(.shd):not(#hzback):not(#hzpick){display:none}#hzpick,#hzplist{display:grid;gap:12px}#hzpick[hidden]{display:none}#hzpick .lab{margin:4px 0 -6px}
+#hzsheet .pane{grid-auto-rows:max-content}#hzviaje small{display:block}#hzviaje .hzcam{flex:none;color:var(--verde);font-weight:700;font-size:15px}
 .hzdays{display:flex;gap:6px;flex-wrap:wrap}.hzdays button,.hzdays label{min-height:40px;padding:0 14px;border-radius:20px;border:0;background:var(--bg);color:var(--ink);font:700 14px Texto,system-ui,sans-serif;display:inline-flex;align-items:center;gap:6px}
 .hzdays{flex-direction:column;align-items:stretch}.hzchips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.hzchips button{flex:none}.hzdays label{align-self:flex-start}.hzdays label.on{background:var(--ink);color:var(--card)}
 .hzdays button[aria-pressed=true]{background:var(--ink);color:var(--card)}.hzdays input{border:0;background:transparent;color:inherit;font:inherit;max-width:130px}
@@ -594,8 +595,11 @@ header{background:#0f2a44}.pane{background:var(--card);-webkit-backdrop-filter:n
   <button class="scrim" id="hzscrim" aria-label="Cerrar" aria-hidden="true" tabindex="-1"></button>
   <div class="pane" role="dialog" aria-modal="true" aria-labelledby="hz-t">
     <div class="grab"></div>
-    <div class="shd"><div><h2 id="hz-t">¿Otro día u hora?</h2><p class="sub" id="hz-sub"></p></div>
+    <button class="pbback" id="hzback" hidden>‹ Atrás</button>
+    <div class="shd"><div><h2 id="hz-t" tabindex="-1">¿Otro día u hora?</h2></div>
       <button class="sx" id="hzx" aria-label="Cerrar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div id="hzpick" hidden><label class="srch"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><use href="#i-busca"/></svg><input id="hzq" type="search" autocomplete="off" enterkeyhint="search" aria-labelledby="hz-t" placeholder="Calle, sitio o parada…"></label><div id="hzplist"></div></div>
+    <div class="lst" id="hzviaje"></div>
     <div class="hzdays" id="hzdays" role="group" aria-label="Día"></div>
     <div class="vseg" id="hzmode" role="group" aria-label="Cómo"><button data-m="llegar" aria-pressed="true">Llegar a las</button><button data-m="salir" aria-pressed="false">Salir a las</button></div>
     <label class="hztime"><span id="hz-tl">Hora</span><input type="time" id="hztime" value="10:00" step="300"></label>
@@ -662,7 +666,7 @@ header{background:#0f2a44}.pane{background:var(--card);-webkit-backdrop-filter:n
     <label class="srch"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><use href="#i-busca"/></svg><input id="hq" type="search" autocomplete="off" enterkeyhint="search" aria-label="A dónde vas" placeholder="Calle, sitio, parada o línea…"></label><p id="hcount" class="vh" aria-live="polite"></p>
     <button class="vozb" data-voz="1" aria-haspopup="dialog"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-voz"/></svg><span><b>¿Qué bus viene?</b><small>Te lo decimos en voz alta</small></span></button>
     <button class="hcerca" id="hmipar" data-h="parada"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-parada"/></svg><span>Paradas cerca de ti</span></button>
-    <button class="hcerca" id="hhz" data-hz="1" aria-haspopup="dialog" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span></span></button>
+    <button class="hcerca" id="hhz" data-hz="1" aria-haspopup="dialog" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Ir otro día u hora</span></button>
   </header>
   <div class="wb" id="hbody"></div>
 </div>
@@ -823,6 +827,7 @@ let histN = histAhora(), histYendo = 0, histT = 0;
 function capasN() {
   let n = document.querySelectorAll('.sheet:not([hidden])').length;
   if (!$('pbsheet').hidden && PB && PB.back) n++; // la línea de la que viene
+  if (!$('hzsheet').hidden && HZ.pick) n++; // eligiendo destino o salida en «Otro día u hora»
   if (!$('wiz').hidden) n += !W || (W.trip && W.step === 3) ? 1 : W.step;
   if (!$('home').hidden) n += ($('hclose').hidden ? 0 : 1) + ($('hwhere').querySelector('[data-h=cancel]') ? 1 : 0); // sin nada guardado, el inicio es la base
   return n;
@@ -847,6 +852,7 @@ addEventListener('popstate', () => {
 function atras() {
   const t = capaArriba(); if (!t) return;
   if (t.id === 'pbsheet' && PB && PB.back) $('pbback').click();
+  else if (t.id === 'hzsheet' && HZ.pick) hzElige('');
   else if (t.id === 'wiz') $('wback').click();
   else if (t.id === 'home') { const c = $('hwhere').querySelector('[data-h=cancel]'); if (c) c.click(); else closeHome(); }
   else cierraHoja(t.id);
@@ -1021,6 +1027,7 @@ function setTrip(id, dir) {
   const t = cfg.temp && id === cfg.id ? cfg : store.trips.find((x) => x.id === id); if (!t) return;
   cfg = t; tab = dir; manual = true; byLoc = false; filt = null; nearId = null;
   store.manualAt = Date.now();
+  { const e = tripEnds(t, dir); if (e.to && e.dest) addRecent({ nombre: e.dest, pos: e.to }); } // también cuenta como último destino («Ir otro día u hora»)
   save(); render(); refresh();
 }
 function stopName(id) { return meta.stops[id] || FALL_STOPS[id] || ('Parada nº ' + id); }
@@ -1116,8 +1123,8 @@ function stopLines(s) {
 // Líneas de la parada `id` que van directas al final del trayecto: línea → { bus, pie, baja }.
 // bus = minutos en el bus; pie = minutos andando de la parada de bajada al destino.
 // Por línea, la bajada con la que antes llegas (bus + pie), no la que antes te bajas.
-function directFrom(id) {
-  const e = tripEnds(), pos = LIB && LIB.meta.pos[id], out = {};
+function directFrom(id, t, dir) {
+  const e = tripEnds(t, dir), pos = LIB && LIB.meta.pos[id], out = {};
   if (!pos || !e.to) return null;
   for (const o of LIB.P.opcionesDirectas(pos, e.to, { radioOrigenM: 1, radioDestinoM: 400, inclusoSiAndarEsMejor: true })) {
     if (String(o.sube.id) !== String(id)) continue;
@@ -1871,9 +1878,9 @@ $('list').onclick = (e) => {
 // Sin escribir: las paradas que te llevan al destino del trayecto y las que tienes cerca.
 // Escribiendo: paradas por nombre y calles o sitios; al tocar un sitio, sus paradas cercanas.
 const AD = { q: '', place: null, remote: [], rq: '', seq: 0, timer: 0, locating: false, err: '', key: '' };
-function tripEnds() {
-  const ida = tab === 'ida', d = (ida ? cfg.destino : cfg.origen) || {};
-  return { from: endPos(cfg, ida ? 'origen' : 'destino'), to: endPos(cfg, ida ? 'destino' : 'origen'), dest: d.nombre || '' };
+function tripEnds(t, dir) { // sin decir cuál, el trayecto abierto
+  t = t || cfg; const ida = (dir || tab) === 'ida', d = (ida ? t.destino : t.origen) || {};
+  return { from: endPos(t, ida ? 'origen' : 'destino'), to: endPos(t, ida ? 'destino' : 'origen'), dest: d.nombre || '' };
 }
 // Paradas a menos de radioM de pos con bus directo al final del trayecto: id → { lines, min }.
 // min = lo que tardas desde esa parada (bus + andando desde la bajada) con la mejor línea.
@@ -2210,9 +2217,75 @@ function avisoHtml() {
 }
 // ---------- ¿Otro día u hora? (horario programado del GTFS, sin iTranvías) ----------
 // Usabilidad (30 nov, F7): Carmen quería saber cuándo salir mañana para llegar a las 10:30 y la app
-// solo planificaba «ahora». Usa las paradas y líneas del trayecto abierto, lo que tardas en el bus
-// y andando (directFrom) y lo que andas desde el inicio del trayecto.
-const HZ = { day: 0, ymd: '', mode: 'llegar', idx: null, stops: {} };
+// solo planificaba «ahora». Usa lo que tardas en el bus y andando (directFrom) y lo que andas hasta la parada.
+// Yomer (30 dic): el enlace del inicio llevaba el nombre del trayecto abierto, que al volver otro día era el guardado y no
+// el último. Ahora no lleva nombre: sale puesto tu último destino y aquí mismo se cambian el destino y la salida.
+// o, d: de dónde y a dónde ({ nombre, pos }). pick: 'd' o 'o' mientras eliges uno. tr: el viaje calculado para ellos.
+const HZ = { day: 0, ymd: '', mode: 'llegar', idx: null, stops: {}, o: null, d: null, pick: '', tr: null, q: '', res: [], rows: [] };
+// El último destino usado; si aún no hay ninguno, el del trayecto abierto.
+function hzUltimo() {
+  const r = store.recent.find((x) => x && x.pos); if (r) return { nombre: r.nombre, pos: r.pos };
+  if (!cfg.temp && !store.trips.length) return null;
+  const e = tripEnds(); return e.to ? { nombre: e.dest, pos: e.to } : null;
+}
+// De dónde sales: de donde estás; si ya estás en el destino (planeas mañana desde el trabajo) o no hay ubicación, de casa,
+// del inicio del trayecto guardado que va allí o del último sitio de donde saliste.
+function hzOrigen(d) {
+  const casa = lugares().find((x) => esCasa(x.nombre)), va = d && store.trips.find((t) => { const b = endPos(t, 'destino'); return b && km(b, d.pos) <= CERCA_DESTINO_KM; });
+  return [origin(), casa, va && { nombre: va.origen.nombre, pos: endPos(va, 'origen') }, store.origenes[0]].find((x) => x && x.pos && !(d && km(x.pos, d.pos) <= CERCA_DESTINO_KM)) || null;
+}
+// El viaje entre los dos: el guardado, con tus paradas, si es el mismo; si no, uno calculado que no toca el abierto.
+function hzViaje() {
+  const o = HZ.o, d = HZ.d; if (HZ.tr) return HZ.tr;
+  for (const t of store.trips) {
+    const a = endPos(t, 'origen'), b = endPos(t, 'destino'); if (!a || !b) continue;
+    if (km(o.pos, a) <= CERCA_INICIO_KM && km(d.pos, b) <= CERCA_DESTINO_KM && t.ida.length) return (HZ.tr = { t, dir: 'ida' });
+    if (km(o.pos, b) <= CERCA_INICIO_KM && km(d.pos, a) <= CERCA_DESTINO_KM && t.vuelta.length) return (HZ.tr = { t, dir: 'vuelta' });
+  }
+  const pl = planear(o.pos, d.pos, null, null, true);
+  return (HZ.tr = { t: { id: 'hz', temp: true, origen: o, destino: d, ida: chosenStops(tempSel(pl.ida)), vuelta: [] }, dir: 'ida', pl });
+}
+function hzFilas() {
+  const o = HZ.o, d = HZ.d, fila = (k, l, n) => '<button class="hrow" data-hzp="' + k + '"><span class="ht"><small>' + l + '</small><b>' + esc(n) + '</b></span><span class="hzcam">' + (n === 'Elige' ? '' : 'Cambiar') + '</span></button>';
+  pinta($('hzviaje'), fila('o', o && o.aqui && o.nombre === 'Aquí' ? 'Sales de donde estás ahora' : 'Sales de', !o ? 'Elige' : o.nombre === 'Aquí' ? o.cerca || 'Tu ubicación' : o.nombre) + fila('d', 'Vas a', d ? d.nombre : 'Elige'));
+}
+// Elegir el destino ('d') o la salida ('o') sin salir del panel; '' vuelve.
+function hzElige(k) {
+  const antes = HZ.pick; HZ.pick = k; HZ.q = ''; HZ.res = []; $('hzq').value = '';
+  $('hzpick').hidden = !k; $('hzback').hidden = !k; $('hzsheet').querySelector('.pane').classList.toggle('elige', !!k);
+  histSigue();
+  $('hz-t').textContent = k === 'd' ? '¿A dónde vas ese día?' : k ? '¿Desde dónde sales?' : '¿Otro día u hora?';
+  if (k) { hzLista(); $('hzsheet').querySelector('.pane').scrollTop = 0; $('hz-t').focus({ preventScroll: true }); ensureLibs().catch(() => {}); }
+  else if (antes) { const b = $('hzviaje').querySelector('[data-hzp="' + antes + '"]'); if (b) b.focus(); }
+}
+function hzLista() {
+  const box = $('hzplist'), otro = HZ.pick === 'd' ? HZ.o : HZ.d, lejos = (x) => x && x.pos && !(otro && km(x.pos, otro.pos) <= CERCA_DESTINO_KM);
+  HZ.rows = [];
+  const grupo = (t, xs, ico, sub) => (xs.length ? (t ? '<div class="lab">' + t + '</div>' : '') + '<div class="lst">' + xs.map((x) => '<button class="hrow" data-hzr="' + (HZ.rows.push(x) - 1) + '">' + (ico ? '<span class="hi">' + ico(x) + '</span>' : '') + '<span class="ht"><b>' + esc(x.nombre === 'Aquí' ? 'Usar mi ubicación' : x.nombre) + '</b><small>' + esc(sub(x)) + '</small></span></button>').join('') + '</div>' : '');
+  if (HZ.q.trim()) { pinta(box, grupo('', HZ.res.filter(lejos), null, tipoTxt) || '<p class="note">' + (HZ.busca || !LIB ? 'Buscando…' : 'Sin resultados. Prueba con el nombre de la calle o de un sitio conocido.') + '</p>'); return; }
+  const aqui = HZ.pick === 'o' ? [origin()].filter((x) => lejos(x) && x.aqui) : [];
+  const g = lugares().filter((x) => lejos(x) && !(aqui[0] && aqui[0].nombre === x.nombre)), fuera = (x) => lejos(x) && !g.some((y) => km(y.pos, x.pos) < 0.15);
+  pinta(box, grupo('', aqui, () => ICON_NAV, (x) => (x.nombre === 'Aquí' ? x.cerca || 'Donde estás ahora' : 'Donde estás ahora')) +
+    grupo('Guardados', g, (x) => (esCasa(x.nombre) ? IC_HOME : icoSitio(x.nombre, IC_STAR)), (x) => x.sub) +
+    grupo(HZ.pick === 'd' ? 'Recientes' : 'Últimos puntos de salida', (HZ.pick === 'd' ? store.recent : store.origenes).filter(fuera).slice(0, 5), () => IC_CLOCK, (x) => cuando(x.at)));
+}
+function hzBusca() {
+  const q = HZ.q = $('hzq').value; clearTimeout(HZ.bt);
+  HZ.busca = q.trim().length >= 3;
+  if (!LIB) { hzLista(); ensureLibs().then(() => { if (HZ.pick && HZ.q === q) hzBusca(); }).catch(() => {}); return; }
+  HZ.res = LIB.B.mezclar(q, [], LIB.meta); hzLista();
+  if (HZ.busca) HZ.bt = setTimeout(async () => {
+    const rem = await LIB.B.remoto(q, { base: PROXY, cerca: (HZ.o && HZ.o.pos) || null });
+    if (HZ.q !== q || !HZ.pick) return;
+    HZ.busca = false; HZ.res = LIB.B.mezclar(q, rem, LIB.meta); hzLista();
+  }, 350);
+}
+function hzPon(x) {
+  const k = HZ.pick; if (!x) return;
+  if (k === 'd') { HZ.d = { nombre: x.nombre, pos: x.pos }; addRecent(HZ.d); if (!HZ.o) HZ.o = hzOrigen(HZ.d); }
+  else HZ.o = x.aqui ? x : { nombre: x.nombre, pos: x.pos };
+  HZ.tr = null; hzFilas(); hzElige(''); hzRun();
+}
 const ymdOf = (d) => d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
 const hmMin = (m) => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
 function gtfsGet(path) { return fetch(PAGES + 'gtfs/' + path).then((r) => (r.ok ? r.json() : null)).catch(() => null); }
@@ -2221,9 +2294,10 @@ function openHz(from) {
   if (!HZ.ymd) { const d = new Date(); d.setDate(d.getDate() + 1); HZ.ymd = ymdOf(d); HZ.day = 1; }
   capa('hzsheet', true); $('hzx').focus();
   try { const v = localStorage.getItem('mibus-hz-' + HZ.mode); if (v) $('hztime').value = v; } catch (e) {}
-  hzDays(true); hzRun();
+  HZ.d = hzUltimo(); HZ.o = hzOrigen(HZ.d); HZ.tr = null; hzElige('');
+  hzDays(true); hzFilas(); hzRun();
 }
-function closeHz() { capa('hzsheet', false); if (HZ.from && document.contains(HZ.from)) HZ.from.focus(); }
+function closeHz() { hzElige(''); capa('hzsheet', false); if (HZ.from && document.contains(HZ.from)) HZ.from.focus(); }
 // Ronda 2 (30 nov): 7 días (para llegar al sábado y al domingo sin el selector de fecha), y el campo de fecha
 // no se vuelve a pintar en cada cambio (se reiniciaba al escribir y perdía el foco).
 function hzDays(nuevo) {
@@ -2246,8 +2320,8 @@ function hzDays(nuevo) {
   $('hz-tl').textContent = HZ.mode === 'llegar' ? 'Tengo que estar allí a las' : 'Salgo a las';
 }
 async function hzRun() {
-  const n = names(cfg), box = $('hzres');
-  $('hz-sub').textContent = n.from + ' → ' + n.to;
+  const box = $('hzres');
+  if (!HZ.d || !HZ.o) { HZ.seq = (HZ.seq || 0) + 1; box.innerHTML = '<p class="note">' + (HZ.d ? 'Elige desde dónde sales y te decimos qué bus coger.' : 'Elige a dónde vas y te decimos qué bus coger.') + '</p>'; return; }
   box.innerHTML = '<p class="note">Buscando en el horario…</p>';
   const seq = HZ.seq = (HZ.seq || 0) + 1;
   try { await ensureLibs(); } catch (e) { box.innerHTML = '<p class="note">No se pudo cargar el horario. Comprueba la conexión.</p>'; return; }
@@ -2262,11 +2336,14 @@ async function hzRun() {
     box.innerHTML = '<p class="note">' + (fuera && fin ? 'Elige una fecha entre hoy y el ' + esc(finTxt) + '.' : 'Aún no está publicado el horario de ese día.') + '</p>';
     return;
   }
-  // Desde dónde andas: el inicio del trayecto en este sentido (no tu GPS de ahora: el viaje es otro día).
-  const a = endPos(cfg, tab === 'ida' ? 'origen' : 'destino');
+  const { t, dir, pl } = hzViaje();
+  if (pl && km(HZ.o.pos, HZ.d.pos) <= YA_ESTAS_KM) { box.innerHTML = '<p class="note">Sales y vas al mismo sitio</p>'; return; }
+  if (pl && !t.ida.length) { const m = sinBus(pl, HZ.d); box.innerHTML = '<div class="wcard"><b>' + esc(m.t) + '</b><p class="note">' + esc(m.s) + '</p></div>'; return; }
+  // Desde dónde andas: la salida de este viaje, no el trayecto abierto.
+  const a = endPos(t, dir === 'ida' ? 'origen' : 'destino');
   const cands = [];
-  for (const s of cfg[tab]) {
-    const go = directFrom(s.id) || {}, q = posOf(s.id) || (LIB.meta.pos[s.id]);
+  for (const s of t[dir]) {
+    const go = directFrom(s.id, t, dir) || {}, q = posOf(s.id) || (LIB.meta.pos[s.id]);
     const andar = a && q ? Math.ceil(km(a, q) * 1000 * RODEO / ANDAR_M_MIN) + margen() : null;
     // Con un cambio (ronda 2, n.º 15): el primer bus, andar al segundo y el segundo, con sus horas de ese día.
     if (s.via) { const V = s.via; for (const l of s.lines || []) cands.push({ parada: String(s.id), linea: String(l), minBus: V.bus, minPie: V.pie || 0, minAndar: andar, cambio: { parada: String(V.id), linea: String(V.lines[0]), minBus: V.bus2 || 0, minFin: V.fin || 0 } }); continue; }
@@ -2315,8 +2392,12 @@ async function hzRun() {
     return '<div class="hzr' + (l2 ? ' dos' : '') + '"><span class="hzc">' + chips + '</span><span><b>' + (o.sal != null ? 'Sal a las ' + hmMin(o.sal) : 'Pasa a las ' + hmMin(o.pasa)) + ' · llegas ' + hmMin(o.llega) + '</b><small>' + esc(det) + '</small>' + (o.pasa >= 1440 ? '<small>De madrugada, ya el día siguiente</small>' : '') + '</span></div>';
   }).join('');
 }
+$('hzback').onclick = () => hzElige('');
+$('hzq').oninput = hzBusca;
+$('hzviaje').onclick = (e) => { const b = e.target.closest('[data-hzp]'); if (b) hzElige(b.dataset.hzp); };
+$('hzplist').onclick = (e) => { const b = e.target.closest('[data-hzr]'); if (b) hzPon(HZ.rows[Number(b.dataset.hzr)]); };
 $('hzx').onclick = closeHz; $('hzscrim').onclick = closeHz;
-$('hzsheet').addEventListener('keydown', (e) => { if (e.key === 'Escape') closeHz(); });
+$('hzsheet').addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (HZ.pick) hzElige(''); else closeHz(); } });
 $('hzdays').addEventListener('click', (e) => { const b = e.target.closest('[data-d]'); if (!b) return; HZ.ymd = b.dataset.d; hzDays(); hzRun(); });
 $('hzdays').addEventListener('change', (e) => { if (e.target.id !== 'hzdate' || !e.target.value) return; HZ.ymd = e.target.value.replace(/-/g, ''); hzDays(); hzRun(); });
 $('hzdays').addEventListener('focusout', (e) => { if (e.target.id === 'hzdate') hzDays(); });
@@ -3511,9 +3592,9 @@ function hBody() {
   if (H.busy) { pinta(box, '<div class="here">' + ICON_PIN + '<span><b>Buscando cómo llegar a ' + esc(H.busy) + '…</b><small>Paradas y buses desde ' + esc(o && o.nombre !== 'Aquí' ? o.nombre : 'donde estás') + '</small></span></div>'); return; }
   // Un solo buscador (Yomer, 1 dic): sin «Mi parada» aparte. Si no tienes paradas guardadas, «Paradas cerca de ti».
   $('hmipar').hidden = H.parada || H.pick || H.casa || !!store.paradas.length || !!H.q.trim();
-  // El viaje que tienes abierto, otro día u hora: estaba en la pantalla del bus y allí distraía (Yomer, 27 dic).
-  $('hhz').hidden = H.parada || H.pick || H.casa || !!H.q.trim() || !(cfg.temp || store.trips.length) || !(cfg[tab] || []).length;
-  $('hhz').lastElementChild.textContent = 'A ' + names(cfg).to + ', otro día u hora';
+  // Otro día u hora: estaba en la pantalla del bus y allí distraía (Yomer, 27 dic). Sin nombre: se elige dentro (30 dic).
+  $('hhz').hidden = H.parada || H.pick || H.casa || !!H.q.trim() || !hzUltimo();
+  if (!$('hzsheet').hidden && !HZ.o && !HZ.pick) { HZ.o = hzOrigen(HZ.d); if (HZ.o) { hzFilas(); hzRun(); } } // la ubicación llegó con el panel abierto
   if (H.parada) { pinta(box, hParadaHtml()); return; }
   let h = '';
   if (H.msg) h += '<div class="wcard"><b id="hmsg" tabindex="-1">' + esc(H.msg.t) + '</b>' + (H.msg.s ? '<p class="note">' + esc(H.msg.s) + '</p>' : '') + (H.msg.anyway ? '<button class="bigbtn" data-h="anyway">Ver los buses igualmente</button>' : '') +
