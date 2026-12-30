@@ -16,7 +16,7 @@ a:focus-visible{outline:3px solid light-dark(#0f2a44,#fff);outline-offset:3px;bo
 blockquote{margin:0 0 14px;padding:14px 18px;border-radius:14px;background:var(--card)}blockquote p:last-child{margin:0}
 code{font-size:.92em;overflow-wrap:anywhere;background:var(--card);padding:2px 6px;border-radius:6px}
 footer{font-size:1rem;color:var(--mute)}
-/* lineas/ */
+/* lineas/ y destinos/ */
 table{width:100%;border-collapse:collapse;margin:0 0 14px;font-size:1rem}caption{text-align:left;color:var(--mute);margin-bottom:6px}
 th,td{text-align:left;vertical-align:top;padding:8px 8px 8px 0;border-top:1px solid light-dark(#dbe4eb,#27405a)}thead th{border:0;color:var(--mute);font-weight:500}
 h3{font-size:1.1rem;margin:22px 0 8px}small{color:var(--mute);font-size:.9rem}
@@ -25,3 +25,5 @@ summary{min-height:44px;display:list-item;padding:10px 0;cursor:pointer;font-wei
 .paradas a,.todas a{display:inline-block;padding:8px 0 2px;font-weight:700}.paradas small,.todas small{display:block}
 .lineas{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px}.lineas li{margin:0}.lineas a{display:grid;place-items:center;min-width:52px;min-height:44px;padding:0 10px;border-radius:12px;background:var(--card);font-weight:700}
 .todas{list-style:none;padding:0}
+
+.ult thead th:first-child{width:44%}tbody th small{display:block;font-weight:400}.ult td,.ult thead th{font-size:.95rem}.ult td{font-variant-numeric:tabular-nums}

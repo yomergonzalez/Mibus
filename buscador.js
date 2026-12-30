@@ -41,6 +41,24 @@
     { nombre: 'Castillo de San Antón', detalle: 'Museo', pos: [43.3672, -8.3891], alias: ['san anton', 'castillo', 'castelo', 'museo arqueologico', 'castle', 'archaeology museum'] },
   ];
 
+  // Los de las páginas destinos/ (?ir=…): los mismos que en tools/destinos_build.py; lo comprueba un test.
+  const DESTINOS = {
+    'marineda-city': ['Marineda City', [43.34436, -8.42854]],
+    'hospital-chuac': ['Hospital (CHUAC)', [43.3445, -8.388]],
+    'estacion-intermodal': ['Estación de autobuses', [43.353, -8.4103]],
+    'campus-elvina': ['Campus de Elviña', [43.3335, -8.41]],
+    'obelisco': ['Obelisco', [43.36866, -8.4022]],
+    'praza-de-pontevedra': ['Praza de Pontevedra', [43.3675, -8.40775]],
+    'cuatro-caminos': ['Cuatro Caminos', [43.35719, -8.40438]],
+    'riazor': ['Playa de Riazor', [43.36915, -8.41138]],
+    'torre-de-hercules': ['Torre de Hércules', [43.38594, -8.40652]],
+    'espacio-coruna': ['Espacio Coruña', [43.33766, -8.41044]],
+  };
+  function destino(slug) {
+    const d = Object.prototype.hasOwnProperty.call(DESTINOS, slug) ? DESTINOS[slug] : null;
+    return d && { nombre: d[0], detalle: '', tipo: 'popular', pos: d[1].slice() };
+  }
+
   function norm(v) {
     return String(v || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
       .replace(/[^a-z0-9ñ ]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -325,5 +343,5 @@
     return mezclar(q, await remoto(q, opts), opts.meta, opts.max);
   }
 
-  return { POPULARES, populares, lineas, paradas, mezclar, remoto, cargar, indice, locales, buscar, norm, encaja, conNumero, portal, conPortal };
+  return { POPULARES, DESTINOS, destino, populares, lineas, paradas, mezclar, remoto, cargar, indice, locales, buscar, norm, encaja, conNumero, portal, conPortal };
 });

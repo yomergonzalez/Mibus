@@ -165,6 +165,8 @@ def pagina(ruta, titulo, desc, cuerpo):
 
 
 def main(destino):
+    import destinos_build  # aquí: destinos_build importa este módulo
+    llega = destinos_build.por_linea()
     meta, rutas, indice = lee('gtfs/meta.json'), lee('gtfs/routes.json'), lee('gtfs/index.json')
     # Días sueltos con horario anunciado aparte (Nochevieja, Año Nuevo): ESPECIALES en gtfs_build.py.
     avisos = [t for t in indice['tipos'] if t.get('aviso')]
@@ -263,6 +265,8 @@ def main(destino):
             frase.append(f'<span {caduca}>{y_lista([escape(t["nombre"]) for t in avisos])} {"tienen" if len(avisos) > 1 else "tiene"} otro horario: lo tienes más abajo.</span>')
 
         noche = '<p>El búho solo circula de madrugada, los sábados, domingos y festivos. Las 00:30 del sábado son la noche del viernes al sábado.</p>\n' if n == 'BUH' else ''
+        sitios = ' · '.join(f'<a href="../../destinos/{s}/">{escape(x)}</a>' for s, x in llega.get(n, []))
+        sitios = f'<h2>Sitios a los que te lleva</h2>\n<p>{sitios}</p>\n' if sitios else ''
         otras = ' '.join(f'<li><a href="../{slug(o)}/">{o}</a></li>' for o in numeros if o != n)
         cuerpo = f'''<h1>{largo}</h1>
 <p>{" ".join(frase)}</p>
@@ -270,7 +274,7 @@ def main(destino):
 <p>La {"línea " + n if n != "BUH" else "línea del búho (BUH)"} {"une" if len(rids) == 1 else "son dos recorridos:"} {viaje}. Abajo tienes todas las salidas, cada cuánto pasa y sus paradas en orden.</p>
 <p>Horario previsto que publica Tranvías, {vale}. Después puede cambiar. Algunos festivos, como Navidad, tienen horario propio.</p>
 {especial}{chr(10).join(trozos)}
-<h2>Otras líneas</h2>
+{sitios}<h2>Otras líneas</h2>
 <ul class="lineas">{otras}</ul>
 <p><a href="../">Todas las líneas de bus de A Coruña</a></p>'''
         lab = next((t for d, t in sentidos[0][1] if t), [])
@@ -288,6 +292,7 @@ def main(destino):
 <ul class="todas">
 {chr(10).join(filas)}
 </ul>
+<p><a href="../destinos/">Cómo ir en bus a Marineda, el hospital, las estaciones y otros sitios</a></p>
 <p>Horario previsto que publica Tranvías, {vale}. Después puede cambiar.</p>'''
     with open(os.path.join(carpeta, 'index.html'), 'w', encoding='utf-8') as f:
         f.write(pagina('lineas/', 'Líneas de bus de A Coruña: paradas y horarios · Corunauta', f'Las {len(numeros)} líneas de bus urbano de A Coruña con sus paradas en orden, el primer y el último bus y su frecuencia.', cuerpo))

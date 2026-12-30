@@ -1,8 +1,9 @@
-# ?parada= y ?linea= son la app abierta en un sitio concreto, no páginas distintas. Un buscador que las recorra
+# ?parada=, ?linea= y ?ir= son la app abierta en un sitio concreto, no páginas distintas. Un buscador que las recorra
 # gastaría el cupo de iTranvías (pocas consultas por minuto) que usan los viajeros.
 User-agent: *
 Allow: /
 Disallow: /*?*parada=
 Disallow: /*?*linea=
+Disallow: /*?*ir=
 
 Sitemap: https://corunauta.es/sitemap.xml

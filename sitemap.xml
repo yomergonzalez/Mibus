@@ -20,6 +20,19 @@
     <loc>https://corunauta.es/asistentes-ia/</loc>
     <lastmod>2026-12-26</lastmod>
   </url>
+  <!-- destinos: lo escribe tools/destinos_build.py -->
+  <url><loc>https://corunauta.es/destinos/</loc></url>
+  <url><loc>https://corunauta.es/destinos/marineda-city/</loc></url>
+  <url><loc>https://corunauta.es/destinos/hospital-chuac/</loc></url>
+  <url><loc>https://corunauta.es/destinos/estacion-intermodal/</loc></url>
+  <url><loc>https://corunauta.es/destinos/campus-elvina/</loc></url>
+  <url><loc>https://corunauta.es/destinos/obelisco/</loc></url>
+  <url><loc>https://corunauta.es/destinos/praza-de-pontevedra/</loc></url>
+  <url><loc>https://corunauta.es/destinos/cuatro-caminos/</loc></url>
+  <url><loc>https://corunauta.es/destinos/riazor/</loc></url>
+  <url><loc>https://corunauta.es/destinos/torre-de-hercules/</loc></url>
+  <url><loc>https://corunauta.es/destinos/espacio-coruna/</loc></url>
+  <!-- /destinos -->
   <!-- lineas: lo escribe tools/lineas_build.py -->
   <url><loc>https://corunauta.es/lineas/</loc></url>
   <url><loc>https://corunauta.es/lineas/1/</loc></url>
