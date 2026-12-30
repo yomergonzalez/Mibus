@@ -21,13 +21,19 @@
 <header><a href="../../">Corunauta, ir a la app</a></header>
 <main>
 <h1>Horario del bus 11 en A Coruña</h1>
-<p>Los laborables y sábados, el <b>primer bus 11</b> sale de As Lagoas a las <b>07:15</b> y el <b>último</b> a las <b>22:20</b>. Desde Área Comercial Marineda, el primero sale a las <b>07:05</b> y el último a las <b>23:10</b>. Otros días cambia: míralo más abajo. Nochevieja y Año Nuevo tienen otro horario: lo tienes más abajo.</p>
+<p>Los laborables y sábados, el <b>primer bus 11</b> sale de As Lagoas a las <b>07:15</b> y el <b>último</b> a las <b>22:20</b>. Desde Área Comercial Marineda, el primero sale a las <b>07:05</b> y el último a las <b>23:10</b>. Otros días cambia: míralo más abajo. <span data-hasta="20270101">Nochevieja y Año Nuevo tienen otro horario: lo tienes más abajo.</span></p>
 <a class="go" href="../../?linea=11">Ver la hora real del bus 11</a>
 <p>La línea 11 une As Lagoas – Área Comercial Marineda. Abajo tienes todas las salidas, cada cuánto pasa y sus paradas en orden.</p>
 <p>Horario previsto que publica Tranvías, del 23 de diciembre de 2026 al 31 de diciembre de 2027. Después puede cambiar. Algunos festivos, como Navidad, tienen horario propio.</p>
+<div data-hasta="20270101">
 <p><b>Nochevieja.</b> El 31 de diciembre el último bus sale de cada cabecera a las 21:30. El búho empieza a las 00:30.</p>
 <p><b>Año Nuevo.</b> El 1 de enero los buses salen de cocheras a las 10:00 y hay menos de lo normal: las horas son aproximadas. El búho circula de 00:30 a 07:30 con dos buses, uno en cada sentido: aquí solo sale el recorrido habitual hasta las 05:20, porque Tranvías no ha publicado las demás horas.</p>
 <p><a href="https://tranviascoruna.com/horarios-de-salida-y-retirada-en-fechas-navidenas">Aviso de Tranvías</a></p>
+</div>
+<script>(function () {
+  var hoy = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' }).replace(/-/g, '');
+  document.querySelectorAll('[data-hasta]').forEach(function (e) { if (hoy > e.dataset.hasta) e.remove(); });
+})();</script>
 <h2>De As Lagoas a Área Comercial Marineda</h2>
 <p>25 paradas y unos 49 minutos de punta a punta.</p>
 <table><caption>Salidas desde As Lagoas</caption><thead><tr><th scope="col">Días</th><th scope="col">Primero</th><th scope="col">Último</th><th scope="col">Frecuencia</th></tr></thead><tbody>

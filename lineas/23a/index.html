@@ -21,13 +21,19 @@
 <header><a href="../../">Corunauta, ir a la app</a></header>
 <main>
 <h1>Horario del bus 23A en A Coruña</h1>
-<p>Todos los días, el <b>primer bus 23A</b> sale de Abente y Lago a las <b>07:30</b> y el <b>último</b> a las <b>22:30</b>. Desde Francisco Sánchez, el primero sale a las <b>07:00</b> y el último a las <b>21:55</b>. Nochevieja y Año Nuevo tienen otro horario: lo tienes más abajo.</p>
+<p>Todos los días, el <b>primer bus 23A</b> sale de Abente y Lago a las <b>07:30</b> y el <b>último</b> a las <b>22:30</b>. Desde Francisco Sánchez, el primero sale a las <b>07:00</b> y el último a las <b>21:55</b>. <span data-hasta="20270101">Nochevieja y Año Nuevo tienen otro horario: lo tienes más abajo.</span></p>
 <a class="go" href="../../?linea=23A">Ver la hora real del bus 23A</a>
 <p>La línea 23A une Abente y Lago – Francisco Sánchez. Abajo tienes todas las salidas, cada cuánto pasa y sus paradas en orden.</p>
 <p>Horario previsto que publica Tranvías, del 23 de diciembre de 2026 al 31 de diciembre de 2027. Después puede cambiar. Algunos festivos, como Navidad, tienen horario propio.</p>
+<div data-hasta="20270101">
 <p><b>Nochevieja.</b> El 31 de diciembre el último bus sale de cada cabecera a las 21:30. El búho empieza a las 00:30.</p>
 <p><b>Año Nuevo.</b> El 1 de enero los buses salen de cocheras a las 10:00 y hay menos de lo normal: las horas son aproximadas. El búho circula de 00:30 a 07:30 con dos buses, uno en cada sentido: aquí solo sale el recorrido habitual hasta las 05:20, porque Tranvías no ha publicado las demás horas.</p>
 <p><a href="https://tranviascoruna.com/horarios-de-salida-y-retirada-en-fechas-navidenas">Aviso de Tranvías</a></p>
+</div>
+<script>(function () {
+  var hoy = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' }).replace(/-/g, '');
+  document.querySelectorAll('[data-hasta]').forEach(function (e) { if (hoy > e.dataset.hasta) e.remove(); });
+})();</script>
 <h2>De Abente y Lago a Francisco Sánchez</h2>
 <p>32 paradas y unos 40 minutos de punta a punta.</p>
 <table><caption>Salidas desde Abente y Lago</caption><thead><tr><th scope="col">Días</th><th scope="col">Primero</th><th scope="col">Último</th><th scope="col">Frecuencia</th></tr></thead><tbody>
