@@ -112,6 +112,18 @@ def grupos(puntos, tope):
     return out
 
 
+# Siguen en OpenStreetMap, pero ya no dan servicio: la app mandaba allí a quien buscaba la estación.
+CERRADOS = [
+    ('estacion de autobuses', (43.35363, -8.40600)),  # Cabaleiros: desde el 3 nov 2026, en la Intermodal
+    ('avenida de alfonso molina estacion de autobuses', (43.35321, -8.40653)),
+    ('estacion de trens', (43.35283, -8.40914)),  # hoy, la provisional de Av. do Ferrocarril
+]
+
+
+def cerrado(nombre, p):
+    return any(norm(nombre) == n and dist(q, p) < 100 for n, q in CERRADOS)
+
+
 def construye(osm):
     vias, sitios, portales, zonas, municipio, actual = [], [], [], [], {}, None
     for e in osm['elements']:
@@ -131,7 +143,7 @@ def construye(osm):
             for n in re.findall(r'\d+', t['addr:housenumber'])[:1]:
                 if 0 < int(n) < 2000:
                     portales.append((t['addr:street'].strip(), int(n), p))
-        if not nombre:
+        if not nombre or cerrado(nombre, p):
             continue
         if e['type'] == 'way' and t.get('highway'):
             vias.append((e['id'], nombre, p, t))

@@ -107,7 +107,7 @@
     '1,30 € en efectivo': '€1.30 in cash', 'Pagas al conductor al subir. Acepta billetes de hasta 5 €.': 'Pay the driver when you get on. Notes up to €5 accepted.',
     'Con tarjeta bancaria, no': 'No bank cards', 'En el bus no se puede pagar con la tarjeta del banco.': 'You can’t pay with a bank card on the bus.',
     '0,45 € con la tarjeta Millennium o el QR de la app Coruña': '€0.45 with the Millennium card or the Coruña app QR code',
-    'La Millennium cuesta 3 € y se pide con cita previa (con DNI) en la estación de autobuses, María Pita o Ágora. Se recarga en cajeros de Abanca.': 'The Millennium card costs €3. Book an appointment (bring ID) at the bus station, María Pita or Ágora. Top it up at Abanca cash machines.',
+    'La Millennium cuesta 3 € y se pide con cita previa (con DNI) en la antigua estación de autobuses (Caballeros), María Pita o Ágora. Se recarga en cajeros de Abanca.': 'The Millennium card costs €3. Book an appointment (bring ID) at the old bus station (Caballeros), María Pita or Ágora. Top it up at Abanca cash machines.',
     'Menores de 15 años, gratis': 'Free for under-15s', 'Hay tarifas reducidas para jóvenes, universitarios y otros grupos con la Millennium.': 'Reduced fares for young people, students and other groups with the Millennium card.',
     'Precios del Concello para 2026. Pueden cambiar: si dudas, pregunta al conductor.': 'City Council fares for 2026. They can change: if in doubt, ask the driver.',
     '1,30 € en efectivo · 0,45 € con Millennium': '€1.30 cash · €0.45 with Millennium',

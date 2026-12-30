@@ -1980,8 +1980,15 @@ function pubStopName(meta, id) {
 // Búsqueda de paradas por texto (sin alias personales tipo "casa").
 // iTranvías da los nombres en gallego: se aceptan equivalentes en castellano.
 var PUB_ES_GL = { cuatro: "catro", puerta: "porta", playa: "praia", iglesia: "igrexa", puerto: "porto", universidad: "universidade", ayuntamiento: "concello", castillo: "castelo", nuevo: "novo", nueva: "nova", jardin: "xardin", jardines: "xardins", junta: "xunta", torre: "torre", estacion: "estacion" };
+// Las estaciones se mudaron y sus nombres siguen en paradas de la antigua («Cabaleiros, Estación Autobuses»).
+var PUB_ESTACIONES = [
+  [/^(la )?estacion (de )?(auto)?bus(es)?$|^(la )?(estacion )?intermodal$/, [256, 99, 264]], // Av. da Sardiñeira, desde el 3 nov 2026
+  [/^(la )?estacion (de )?tren(e?s)?$/, [567, 562]] // provisional, Av. do Ferrocarril
+];
 function pubSearchStops(meta, texto, limit = 8) {
   const raw = String(texto == null ? "" : texto).trim();
+  const est = PUB_ESTACIONES.find((x) => x[0].test(norm(raw)));
+  if (est && est[1].every((id) => meta.stops[id])) return est[1].slice(0, limit);
   if (/^\d+$/.test(raw) && meta.stops[raw]) return [Number(raw)];
   const toks = norm(raw).split(" ").filter((t) => t && !STOP_WORDS.has(t));
   if (!toks.length) return [];
