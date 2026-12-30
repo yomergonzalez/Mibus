@@ -4,6 +4,7 @@ Web-app ligera para ver en tiempo real cuándo llegan los buses urbanos de A Cor
 
 - `index.html`: la app (GitHub Pages, sin build). `planner.js`, `buscador.js`, `mapa.js`, `voz.js` e `i18n.js` se cargan desde ella.
 - `cloudflare/worker.js`: proxy a iTranvías (CORS y caché), servidor MCP y skill de Alexa. Su URL va en `const PROXY` de `index.html`. La app no prueba por otros proxies: sería saltarse el límite de iTranvías.
+- `lugares.json`: calles, portales y sitios de A Coruña (© OpenStreetMap, ODbL) para el buscador, que los consulta en el móvil. Lo genera `tools/lugares_build.py`, el día 3 de cada mes o a mano (Actions → Generar calles y sitios). Solo si ahí no hay nada se pregunta a Photon a través del Worker.
 - `gtfs/`: horario programado por parada, generado por `tools/gtfs_build.py`.
 
 Todo lo del usuario se guarda en su navegador (`localStorage`, clave `mibus-trips-v1`); no hay cuentas ni servidor con datos personales.

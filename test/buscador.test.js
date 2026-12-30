@@ -45,7 +45,9 @@ test('remoto: llama al Worker con la búsqueda y la zona; si falla devuelve []',
   assert.equal(pedido, 'https://w.dev/api/buscar?q=marineda&lat=43.36&lon=-8.42');
   assert.equal(r.length, 1);
   const falla = async () => { throw new Error('sin red'); };
-  assert.deepEqual(await B.remoto('marineda', { base: 'https://w.dev', fetch: falla }), []);
+  const mal = await B.remoto('marineda', { base: 'https://w.dev', fetch: falla });
+  assert.equal(mal.length, 0);
+  assert.equal(mal.fallo, true, 'no es «Sin resultados»: no se ha podido buscar');
   assert.deepEqual(await B.remoto('ma', { base: 'https://w.dev', fetch: ok }), [], 'menos de 3 letras no llama');
 });
 
