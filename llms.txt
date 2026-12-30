@@ -26,6 +26,7 @@ Use proximos_buses only for the next few minutes: the live source allows few req
 
 ## Pages
 
+- [Cómo ir en bus a los sitios más buscados](https://corunauta.es/destinos/): lines, stop and last bus back for the mall, hospital, stations, campus, Riazor, Torre de Hércules… (published timetable)
 - [Líneas de bus de A Coruña](https://corunauta.es/lineas/): one page per line with stops in order, first and last bus and frequency (published timetable)
 - [Bus de A Coruña para personas ciegas o con baja visión](https://corunauta.es/bus-personas-ciegas/): how the voice mode works, and its limits (the alert needs the screen open and the phone unlocked; no vibration on iPhone; not yet tested with blind users)
 - [Buses de A Coruña en asistentes de IA](https://corunauta.es/asistentes-ia/): how to connect the MCP server
