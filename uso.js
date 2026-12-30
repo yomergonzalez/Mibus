@@ -55,6 +55,9 @@
     ['inicio_sugerido', '#hbody [data-p]'],
     ['inicio_falta_enviar', '#hbody [data-h="falta"]'],
     ['inicio_linea', '#hbody [data-ln]'],
+    ['inicio_lineas_abrir', '#hbody [data-linea]'],
+    ['inicio_buscador', '#hq'],
+    ['aviso_ver', '.avisol'],
     ['misparadas_editar', '#hbody [data-mp]'],
     ['misparadas_o_parada_abrir', '#hbody [data-pb]'],
     // Trayecto (pantalla principal)
@@ -113,6 +116,9 @@
     paso_inicio: ['cabecera_inicio', 'parada_inicio', 'trayecto_inicio']
   };
   SUELTOS = SUELTOS.concat(Object.keys(PASOS));
+  // Hasta dónde se baja en «¿A dónde vas?» (hMira() en index.html), una vez por apertura: mira_inicio es que se vio esa
+  // pantalla y cada mira_, que ese apartado llegó a verse; desliza_, que se movió la pantalla o la fila de líneas.
+  SUELTOS = SUELTOS.concat(['mira_inicio', 'mira_misparadas', 'mira_guardados', 'mira_guardar', 'mira_recientes', 'mira_sugeridos', 'mira_lineas', 'mira_final', 'desliza_inicio', 'desliza_lineas']);
   var REF = { 'anuncio': 'anuncio', 'facebook': 'facebook', 'pagina-fb': 'pagina_fb', 'instagram': 'instagram', 'qr': 'qr',
     'share': 'compartido', 'link': 'compartido', 'parada-qr': 'qr', 'parada-share': 'compartido', 'parada-link': 'compartido' };
   // El ?ref= de nuestros enlaces manda; si no hay, la web de la que viene. Devuelve null si no es una visita nueva:
@@ -149,6 +155,8 @@
     for (var p in PASOS) if (!dados[p] && PASOS[p].indexOf(ev) >= 0) { dados[p] = true; cola[p] = 1; }
     if (!timer) timer = setTimeout(envia, 15000); // junta los toques: una petición, no una por botón
   }
+  // Lo mismo, pero una sola vez por apertura.
+  function una(ev) { if (dados[ev] || !cuenta()) return; dados[ev] = true; n(ev); }
   // Parada más cercana al destino buscado: solo su número, nunca lo escrito ni el punto exacto.
   function destino(id) {
     if (!cuenta() || !/^\d{1,5}$/.test(id)) return;
@@ -175,7 +183,7 @@
   // La pantalla ya enseña algún bus (lo llama index.html en cada repintado): se cuenta una vez por apertura.
   var de = null, visto = false;
   function vio() { if (visto || document.hidden) return; visto = true; if (de) n('ve_' + de); }
-  window.USO = { n: n, vio: vio, destino: destino, linea: linea };
+  window.USO = { n: n, una: una, vio: vio, destino: destino, linea: linea };
 
   // En captura: antes de que el botón actúe y se repinte. isTrusted: solo toques de verdad, no los .click() del código.
   document.addEventListener('click', function (e) {

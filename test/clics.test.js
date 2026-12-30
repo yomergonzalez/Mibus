@@ -174,3 +174,10 @@ test('clics: tope por día', async () => {
   await envia(w, e, { abre_web: 1 }); await e.listo();
   assert.equal(filas(e)[0].n, 20000);
 });
+
+test('clics: cada apartado del inicio que se mide tiene su evento', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const mira = [...html.matchAll(/data-mira="([a-z]+)"/g)].map((m) => 'mira_' + m[1]).concat('mira_inicio');
+  assert.deepEqual(mira.sort(), U.SUELTOS.filter((x) => x.startsWith('mira_')).sort());
+  for (const [, ev] of html.matchAll(/USO\.una\('([a-z_]+)'\)/g)) assert.ok(U.SUELTOS.includes(ev), ev);
+});

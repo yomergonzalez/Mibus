@@ -719,7 +719,7 @@ header{background:#0f2a44}.pane{background:var(--card);-webkit-backdrop-filter:n
   <p class="sub"><a href="lineas/">Todas las líneas, con paradas y horarios</a><br><a href="bus-personas-ciegas/">Bus en voz alta para personas ciegas o con baja visión</a><br><a href="asistentes-ia/">Usarlo desde Claude o ChatGPT</a></p>
   <h3 class="lab" id="alines-t">Líneas</h3><div class="alines" role="group" aria-labelledby="alines-t"><button type="button" class="chip" data-linea="1" style="--lc:#982135" aria-label="Línea 1">1</button><button type="button" class="chip" data-linea="1A" style="--lc:#E46078" aria-label="Línea 1A">1A</button><button type="button" class="chip" data-linea="2" style="--lc:#FDB515" aria-label="Línea 2">2</button><button type="button" class="chip" data-linea="2A" style="--lc:#FDCB5A" aria-label="Línea 2A">2A</button><button type="button" class="chip" data-linea="3" style="--lc:#C0910F" aria-label="Línea 3">3</button><button type="button" class="chip" data-linea="3A" style="--lc:#D3B255" aria-label="Línea 3A">3A</button><button type="button" class="chip" data-linea="4" style="--lc:#00B17A" aria-label="Línea 4">4</button><button type="button" class="chip" data-linea="5" style="--lc:#6792BC" aria-label="Línea 5">5</button><button type="button" class="chip" data-linea="6" style="--lc:#F96B09" aria-label="Línea 6">6</button><button type="button" class="chip" data-linea="6A" style="--lc:#FC9751" aria-label="Línea 6A">6A</button><button type="button" class="chip" data-linea="7" style="--lc:#019FA2" aria-label="Línea 7">7</button><button type="button" class="chip" data-linea="11" style="--lc:#F94F8E" aria-label="Línea 11">11</button><button type="button" class="chip" data-linea="12" style="--lc:#019F02" aria-label="Línea 12">12</button><button type="button" class="chip" data-linea="12A" style="--lc:#4DB94C" aria-label="Línea 12A">12A</button><button type="button" class="chip" data-linea="14" style="--lc:#025BBF" aria-label="Línea 14">14</button><button type="button" class="chip" data-linea="17" style="--lc:#A15011" aria-label="Línea 17">17</button><button type="button" class="chip" data-linea="20" style="--lc:#982135" aria-label="Línea 20">20</button><button type="button" class="chip" data-linea="21" style="--lc:#355787" aria-label="Línea 21">21</button><button type="button" class="chip" data-linea="22" style="--lc:#934165" aria-label="Línea 22">22</button><button type="button" class="chip" data-linea="23" style="--lc:#8E47AD" aria-label="Línea 23">23</button><button type="button" class="chip" data-linea="23A" style="--lc:#AE7FC5" aria-label="Línea 23A">23A</button><button type="button" class="chip" data-linea="24" style="--lc:#056E74" aria-label="Línea 24">24</button><button type="button" class="chip" data-linea="BUH" style="--lc:#35264F" aria-label="Línea BUH">BUH</button><button type="button" class="chip" data-linea="UDC" style="--lc:#D61D3F" aria-label="Línea UDC">UDC</button></div>
 </section>
-<footer>Horas reales de iTranvías (Compañía de Tranvías de A Coruña). Se actualiza cada 30 s. Contamos de forma anónima y sin cookies las visitas, su hora, de qué web llegan, los botones pulsados, las líneas abiertas y la parada más cercana al destino buscado. Lo que escribes en el buscador no se guarda, salvo que pulses «Dínoslo». <button type="button" id="usono">No contar mi uso</button></footer>
+<footer>Horas reales de iTranvías (Compañía de Tranvías de A Coruña). Se actualiza cada 30 s. Contamos de forma anónima y sin cookies las visitas, su hora, de qué web llegan, los botones pulsados, hasta dónde se baja en el inicio, las líneas abiertas y la parada más cercana al destino buscado. Lo que escribes en el buscador no se guarda, salvo que pulses «Dínoslo». <button type="button" id="usono">No contar mi uso</button></footer>
 <script>
 {
 
@@ -3401,7 +3401,7 @@ function mpTimes(x) {
 }
 function mpHtml() {
   const ord = mpOrden(), bus = ICON_BUS.replace(/width="12" height="12"/, 'width="18" height="18"');
-  const head = '<div class="mphead"><div class="lab">Mis paradas</div><button class="mped" data-mp="edit" aria-pressed="' + mpEdit + '">' + (mpEdit ? 'Hecho' : 'Editar') + '</button></div>';
+  const head = '<div class="mphead" data-mira="misparadas"><div class="lab">Mis paradas</div><button class="mped" data-mp="edit" aria-pressed="' + mpEdit + '">' + (mpEdit ? 'Hecho' : 'Editar') + '</button></div>';
   if (mpEdit) return head + '<div class="lst">' + store.paradas.map((x, i) => '<div class="hrow mprow"><span class="ht"><b>' + esc(x.nombre) + '</b><small>Parada nº ' + esc(x.id) + (x.linea != null ? ' · línea ' + esc(lineInfo(Number(x.linea)).n) : '') + '</small></span>' +
     '<button class="mpb" data-mp="up" data-i="' + i + '"' + (i ? '' : ' disabled') + ' aria-label="Subir ' + esc(x.nombre) + '">↑</button><button class="mpb" data-mp="down" data-i="' + i + '"' + (i < store.paradas.length - 1 ? '' : ' disabled') + ' aria-label="Bajar ' + esc(x.nombre) + '">↓</button><button class="mpb del" data-mp="del" data-i="' + i + '" aria-label="Quitar ' + esc(x.nombre) + '">✕</button></div>').join('') + '</div>';
   return head + '<div class="lst">' + ord.map((o, i) => {
@@ -3505,6 +3505,7 @@ async function faltaEnvia() {
   hBody(); const m = $('hfalta'); if (m) m.focus({ preventScroll: true }); // el botón cambió: que se lea el resultado
 }
 function hBody() {
+  hMiraLuego();
   const box = $('hbody'), o = origin();
   if (H.wait && H.pend) { pinta(box, '<div class="here">' + ICON_PIN + '<span><b>Buscando tu ubicación para ir a ' + esc(H.pend.nombre) + '…</b><small>En cuanto te encontremos, seguimos solos</small></span></div><button class="bigbtn" data-h="otro">Salgo de otro sitio</button>'); return; }
   if (H.busy) { pinta(box, '<div class="here">' + ICON_PIN + '<span><b>Buscando cómo llegar a ' + esc(H.busy) + '…</b><small>Paradas y buses desde ' + esc(o && o.nombre !== 'Aquí' ? o.nombre : 'donde estás') + '</small></span></div>'); return; }
@@ -3563,23 +3564,45 @@ function hBody() {
     return '<button class="hrow" data-g="' + i + '"><span class="hi' + (casa ? ' home' : '') + '">' + (casa ? IC_HOME : icoSitio(x.nombre, IC_STAR)) + '</span><span class="ht"><b>' + esc(casa && !H.pick ? 'Volver a casa' : x.nombre) + '</b><small>' + esc(casa ? 'Casa' : x.sub) + '</small></span>' + ICON.chev + '</button>';
   });
   // «Guarda un sitio» (Yomer, 30 nov): casa, trabajo, clase… no solo la casa; el nombre se elige en el paso siguiente.
-  const addCasa = !H.pick ? '<button class="hadd" data-h="lugar"><i>' + IC_PLUS + '</i><span><b>Guarda un sitio</b><small>' + (hayCasa ? 'Trabajo, clase… para ir con un toque' : sh ? 'Tu casa, tu trabajo… para ir con un toque desde donde estés' : 'Escribe la dirección y ve con un toque') + '</small></span></button>' : '';
+  const addCasa = !H.pick ? '<button class="hadd" data-h="lugar" data-mira="guardar"><i>' + IC_PLUS + '</i><span><b>Guarda un sitio</b><small>' + (hayCasa ? 'Trabajo, clase… para ir con un toque' : sh ? 'Tu casa, tu trabajo… para ir con un toque desde donde estés' : 'Escribe la dirección y ve con un toque') + '</small></span></button>' : '';
   if (store.paradas.length && !H.pick) h += mpHtml();
-  if (rows.length || addCasa) h += '<div class="lab">' + (H.pick && !H.casa ? 'Salir desde' : 'Guardados') + '</div>' + (rows.length ? '<div class="lst">' + rows.join('') + '</div>' : '') + addCasa;
+  // Con sitios guardados, la tarjeta «Guarda un sitio» sobra (Yomer, 30 dic): salen ellos y un «Añadir» pequeño.
+  if (rows.length) h += '<div class="mphead" data-mira="guardados"><div class="lab">' + (H.pick && !H.casa ? 'Salir desde' : 'Guardados') + '</div>' + (H.pick ? '' : '<button class="mped" data-h="lugar" aria-label="Añadir un sitio">Añadir</button>') + '</div><div class="lst">' + rows.join('') + '</div>';
   if (!H.pick) {
     H.rec = store.recent.filter((r) => r && r.pos && !todos.some((x) => km(x.pos, r.pos) < 0.15) && !(yo && km(yo, r.pos) <= CERCA_DESTINO_KM)).slice(0, 4);
-    if (H.rec.length) h += '<div class="lab">Recientes</div><div class="lst">' + H.rec.map((r, i) => '<button class="hrow" data-r="' + i + '"><span class="hi">' + IC_CLOCK + '</span><span class="ht"><b>' + esc(r.nombre) + '</b><small>' + esc(cuando(r.at)) + '</small></span></button>').join('') + '</div>';
+    if (H.rec.length) h += '<div class="lab" data-mira="recientes">Recientes</div><div class="lst">' + H.rec.map((r, i) => '<button class="hrow" data-r="' + i + '"><span class="hi">' + IC_CLOCK + '</span><span class="ht"><b>' + esc(r.nombre) + '</b><small>' + esc(cuando(r.at)) + '</small></span></button>').join('') + '</div>';
   }
+  // Las líneas, debajo de lo tuyo y encima de los sugeridos: al final quedaban a dos pantallas (Yomer, 30 dic). En una sola
+  // fila que se desliza: en la cuadrícula empujaban los destinos fuera de la pantalla (Yomer, 30 nov).
+  if (!H.pick) { const al = document.querySelector('.about .alines'); if (al) h += '<div class="lab" id="hl-t" data-mira="lineas">¿Ya sabes tu línea?</div><div class="alines hlines" role="group" aria-labelledby="hl-t">' + al.innerHTML + '</div><p class="note">O busca tu parada arriba, por su nombre o su número.</p>'; }
   H.pop = LIB ? LIB.B.populares('').filter((r) => !todos.some((x) => km(x.pos, r.pos) < 0.05) && !(H.pick && H.pend && km(H.pend.pos, r.pos) <= CERCA_DESTINO_KM)) : [];
-  if (H.pop.length) h += '<div class="lab">Sugeridos</div><div class="grid2">' + H.pop.map((r, i) => '<button class="pop" data-p="' + i + '"><span class="hi">' + icoSitio(r.nombre, ICON_PIN) + '</span><span><b>' + esc(r.nombre) + '</b><small>' + esc(r.detalle) + '</small></span></button>').join('') + '</div>';
+  if (H.pop.length) h += '<div class="lab" data-mira="sugeridos">Sugeridos</div><div class="grid2">' + H.pop.map((r, i) => '<button class="pop" data-p="' + i + '"><span class="hi">' + icoSitio(r.nombre, ICON_PIN) + '</span><span><b>' + esc(r.nombre) + '</b><small>' + esc(r.detalle) + '</small></span></button>').join('') + '</div>';
   else if (!LIB) h += '<p class="note">Cargando sitios…</p>';
-  // Las líneas, al final y en una sola fila que se desliza: en la cuadrícula empujaban los destinos fuera de la pantalla (Yomer, 30 nov).
-  if (!H.pick) { const al = document.querySelector('.about .alines'); if (al) h += '<div class="lab" id="hl-t">¿Ya sabes tu línea?</div><div class="alines hlines" role="group" aria-labelledby="hl-t">' + al.innerHTML + '</div><p class="note">O busca tu parada arriba, por su nombre o su número.</p>'; }
-  if (!H.pick) h += '<div class="foot2"><button class="paylink" data-pay="1">¿Cómo se paga el bus?</button>' + SHARE_BTN + '</div>';
+  if (!rows.length) h += addCasa;
+  if (!H.pick) h += '<div class="foot2" data-mira="final"><button class="paylink" data-pay="1">¿Cómo se paga el bus?</button>' + SHARE_BTN + '</div>';
   pinta(box, h);
   // El botón que lo pidió ya no está: el foco, al mensaje («Mejor andando», «No encontramos tu ubicación»), que así se lee.
   if (H.msg && H.msg !== H.msgVisto) { H.msgVisto = H.msg; $('hmsg').focus({ preventScroll: true }); }
 }
+// Hasta dónde se baja en el inicio, para decidir el orden (Yomer, 30 dic). Un apartado se vio si su título y el
+// principio de lo que lleva debajo entraron en la pantalla. Solo en el inicio tal cual: ni buscando ni eligiendo la salida.
+let hMiraT = 0;
+function hMiraLuego() { clearTimeout(hMiraT); hMiraT = setTimeout(hMira, 500); } // al parar, no a cada píxel
+function hMira() {
+  const box = $('home'), v = window.visualViewport;
+  if (!window.USO || box.hidden || box.inert || document.hidden || H.pick || H.parada || H.casa || H.wait || H.busy || H.msg || H.q.trim()) return;
+  if ($('splash')) { hMiraLuego(); return; } // aún tapado por el arranque
+  const alto = v ? Math.min(innerHeight, v.height * v.scale) : innerHeight; // sin lo que tapa el teclado
+  window.USO.una('mira_inicio');
+  for (const e of box.querySelectorAll('[data-mira]')) if (e.getBoundingClientRect().top + 80 <= alto) window.USO.una('mira_' + e.dataset.mira);
+}
+$('home').addEventListener('scroll', (e) => { // en captura: también la fila de líneas, que se desliza de lado
+  const t = e.target; if (!window.USO) return;
+  if (t === $('home')) { if (t.scrollTop > 40 && !H.q.trim()) window.USO.una('desliza_inicio'); hMiraLuego(); }
+  else if (t.classList.contains('hlines') && t.scrollLeft > 40) window.USO.una('desliza_lineas');
+}, { capture: true, passive: true });
+$('home').addEventListener('click', hMira, true); // tocar antes de ese medio segundo también es haberlo visto
+document.addEventListener('visibilitychange', () => { if (!document.hidden) hMiraLuego(); }); // otra apertura tras media hora
 function hSearch() {
   const q = H.q;
   if (!LIB) { hBody(); return; }
