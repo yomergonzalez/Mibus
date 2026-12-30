@@ -2426,7 +2426,7 @@ var USO_EVENTOS = [
   'compartir_parada', 'compartir_enviar', 'compartir_copiar', 'pago_ver', 'otro_dia_abrir', 'otro_dia_elegir',
   'otro_dia_modo', 'voz_abrir', 'voz_repetir', 'voz_aviso', 'voz_otra_parada', 'voz_buscar', 'voz_apagar', 'voz_lector', 'inicio_cerca', 'inicio_otro_origen', 'inicio_ubicacion', 'inicio_ir_igualmente',
   'inicio_guardar_sitio', 'inicio_cancelar', 'inicio_cerrar', 'inicio_resultado', 'inicio_guardado',
-  'inicio_reciente', 'inicio_ultimo_origen', 'inicio_sugerido', 'inicio_falta_enviar', 'inicio_linea', 'misparadas_editar',
+  'inicio_reciente', 'inicio_ultimo_origen', 'inicio_sugerido', 'inicio_falta_enviar', 'inicio_linea', 'inicio_lineas_abrir', 'inicio_buscador', 'aviso_ver', 'misparadas_editar',
   'misparadas_o_parada_abrir', 'trayecto_nuevo', 'trayecto_cambiar', 'trayecto_lista', 'trayecto_borrar',
   'trayecto_ida_vuelta', 'trayecto_guardar_destino', 'trayecto_ubicacion', 'trayecto_margen',
   'trayecto_margen_elegir', 'trayecto_bajas_en', 'trayecto_ver_parada', 'trayecto_guardar_parada',
@@ -2437,6 +2437,9 @@ var USO_EVENTOS = [
   'guardar_ahora_no',
   // Hasta dónde llega la gente, una vez por apertura: PASOS en uso.js
   'paso_busca', 'paso_destino', 'paso_guarda', 'paso_inicio',
+  // Hasta dónde se baja en el inicio, una vez por apertura
+  'mira_inicio', 'mira_misparadas', 'mira_guardados', 'mira_guardar', 'mira_recientes', 'mira_sugeridos', 'mira_lineas', 'mira_final',
+  'desliza_inicio', 'desliza_lineas',
   // De dónde viene cada apertura (de_) y si llegó a ver un bus (ve_): ORIGENES en uso.js
   'de_anuncio', 'de_facebook', 'de_pagina_fb', 'de_instagram', 'de_google', 'de_buscador', 'de_ia',
   'de_qr', 'de_compartido', 'de_paginas', 'de_otra_web', 'de_otro_enlace', 'de_directo', 'de_app',
