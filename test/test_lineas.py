@@ -41,6 +41,18 @@ class Lineas(unittest.TestCase):
         self.assertEqual([n for n, _ in L.tipos_de_dia(tipos, {'0': [1], '3': [2]}, dias)],
                          ['Laborables', 'Laborables del 22 de diciembre al 23 de diciembre y del 28 de diciembre al 29 de diciembre'])
 
+    def test_primero_y_ultimo(self):
+        L_, S, D = 'Laborables', 'Sábados', 'Domingos y festivos'
+        f = L.primero_y_ultimo
+        self.assertEqual(f([[(L_, [1, 5, 9]), (S, [1, 9]), (D, [2, 9])]]), ('los laborables y sábados', [(1, 9)], True, []))
+        self.assertEqual(f([[(L_, [1, 9]), (S, [1, 9]), (D, [1, 9])]]), ('todos los días', [(1, 9)], False, []))
+        # Búho: sin laborables. UDC: sin domingos.
+        self.assertEqual(f([[(L_, []), (S, [30, 270]), (D, [30, 270])]]),
+                         ('los sábados, domingos y festivos', [(30, 270)], False, ['laborables']))
+        self.assertEqual(f([[(L_, [1, 9]), (S, [2, 9]), (D, [])]]), ('los laborables', [(1, 9)], True, ['domingos y festivos']))
+        # Basta con que cambie un sentido.
+        self.assertEqual(f([[(L_, [1, 9]), (S, [1, 9])], [(L_, [3, 7]), (S, [3, 8])]]), ('los laborables', [(1, 9), (3, 7)], True, []))
+
 
 if __name__ == '__main__':
     unittest.main()
