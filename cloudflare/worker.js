@@ -2433,7 +2433,7 @@ var USO_EVENTOS = [
   'compartir_parada', 'compartir_enviar', 'compartir_copiar', 'pago_ver', 'otro_dia_abrir', 'otro_dia_elegir',
   'otro_dia_modo', 'voz_abrir', 'voz_repetir', 'voz_aviso', 'voz_otra_parada', 'voz_buscar', 'voz_apagar', 'voz_lector', 'inicio_cerca', 'inicio_otro_origen', 'inicio_ubicacion', 'inicio_ir_igualmente',
   'inicio_guardar_sitio', 'inicio_cancelar', 'inicio_cerrar', 'inicio_resultado', 'inicio_guardado',
-  'inicio_reciente', 'inicio_ultimo_origen', 'inicio_sugerido', 'inicio_falta_enviar', 'inicio_linea', 'inicio_lineas_abrir', 'inicio_buscador', 'aviso_ver', 'misparadas_editar',
+  'inicio_reciente', 'inicio_ultimo_origen', 'inicio_fuera_salida', 'inicio_sugerido', 'inicio_falta_enviar', 'inicio_linea', 'inicio_lineas_abrir', 'inicio_buscador', 'aviso_ver', 'misparadas_editar',
   'misparadas_o_parada_abrir', 'trayecto_nuevo', 'trayecto_cambiar', 'trayecto_lista', 'trayecto_borrar',
   'trayecto_ida_vuelta', 'trayecto_guardar_destino', 'trayecto_ubicacion', 'trayecto_margen',
   'trayecto_margen_elegir', 'trayecto_bajas_en', 'trayecto_ver_parada', 'trayecto_guardar_parada',

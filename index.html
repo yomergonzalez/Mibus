@@ -1606,7 +1606,7 @@ function km(a, b) { const dx = (a[1] - b[1]) * 111.32 * Math.cos(a[0] * Math.PI 
 //   no había «Sal en» y la tarjeta grande era un bus que pasaba en 1 min, imposible a 3 min andando.
 function walkBase() {
   if (cfg.temp && !cfg.origen.aqui && tab === 'ida') return { p: cfg.origen.pos, desde: cfg.origen.nombre };
-  if (here && Date.now() - here.t <= 5 * 60000 && here.acc <= 100) return { p: here.p, desde: null };
+  if (here && Date.now() - here.t <= 5 * 60000 && here.acc <= 100 && !fuera(here.p)) return { p: here.p, desde: null };
   if (cfg.temp) return null;
   const e = tab === 'ida' ? cfg.origen : cfg.destino; // solo con coordenadas guardadas, no el centro de las paradas
   return e && e.pos ? { p: e.pos, desde: names(cfg).from } : null;
@@ -1672,7 +1672,7 @@ function locEnd(ok) {
     H.wait = false;
     if (origin()) { H.pend = null; goTo(d); return; } // la ubicación o, si no llegó, el punto de salida recordado
     H.pick = true;
-    H.msg = locDenied ? { t: 'Primero, ¿desde dónde sales?', s: 'Sin permiso de ubicación. Escribe tu calle o elige un sitio y te decimos cómo llegar a ' + d.nombre + '.' }
+    H.msg = afuera() ? msgFuera(d) : locDenied ? { t: 'Primero, ¿desde dónde sales?', s: 'Sin permiso de ubicación. Escribe tu calle o elige un sitio y te decimos cómo llegar a ' + d.nombre + '.' }
       : { t: 'No encontramos tu ubicación', s: 'Escribe tu calle o elige un sitio y te decimos cómo llegar a ' + d.nombre + '. También puedes reintentarlo.' };
   }
   hRender();
@@ -3338,7 +3338,27 @@ for (const x of [].concat(store.recent, store.origenes, store.lugares, store.ori
 // en cada búsqueda («¡Ya te lo dije!»). Pero el recordado solo suple a la ubicación: en cuanto la hay, se sale de
 // donde estás (Yomer, 28 dic). El que acabas de elegir a mano sí manda, mientras no cierres «¿A dónde vas?».
 const ORIGEN_MIN = 30, ORIGENES_MAX = 3, RECORDADO_ESPERA = 5000;
-function origenMano() { return H.origen && !(H.origen.recordado && (stHere() || hereAprox())) ? H.origen : null; }
+function origenMano() { return H.origen && !fuera(H.origen.pos) && !(H.origen.recordado && !afuera() && (stHere() || hereAprox())) ? H.origen : null; }
+// Fuera de A Coruña (Yomer, 1 ene: la abrió en Cambre para enseñarla y no pudo). A más de FUERA_KM de cualquier parada el
+// planificador no encuentra nada; dentro del municipio no hay ninguna calle tan lejos. Tu ubicación no sirve entonces de
+// salida: se dice y se elige un sitio con un toque. Vale más que los 5 min de siempre: allí no hay otra cosa que enseñar.
+const FUERA_KM = 1, FUERA_MIN = 30;
+function fuera(p, acc) {
+  const ps = p && LIB && LIB.meta.pos; if (!ps) return false;
+  const tope = FUERA_KM + (acc || 0) / 1000;
+  for (const id in ps) if (km(p, ps[id]) <= tope) return false;
+  return true;
+}
+function afuera() { return !!here && Date.now() - here.t < FUERA_MIN * 60000 && here.acc <= APROX_M && fuera(here.p, here.acc); }
+// Por dónde se suele entrar en la ciudad; si guardaste tu casa (y tiene bus), ella primero. Sin el sitio al que ya vas.
+const ENTRADAS = ['Estación de autobuses', 'Obelisco', 'Estación de tren', 'Praza de María Pita'];
+function entradas(d) {
+  const casa = lugares().find((x) => esCasa(x.nombre) && !fuera(x.pos)), pop = LIB ? LIB.B.populares('') : [];
+  return (casa ? [{ nombre: casa.nombre, detalle: 'Lugar guardado', pos: casa.pos }] : []).concat(ENTRADAS.map((n) => pop.find((x) => x.nombre === n)).filter(Boolean))
+    .filter((x) => !(d && km(d.pos, x.pos) <= CERCA_DESTINO_KM)).slice(0, 3);
+}
+// En el inicio, arriba ya pone que estás fuera; con un destino elegido, arriba pone «¿Desde dónde sales?».
+function msgFuera(d) { return d ? { t: 'Estás fuera de A Coruña', s: 'Elige desde dónde sales y te decimos cómo llegar a ' + d.nombre + '.', fuera: true } : { t: '¿Desde dónde sales?', s: 'Elige un sitio y después dinos a dónde vas.', fuera: true }; }
 function origenGuardado() { const o = store.origen; return o && o.pos && Date.now() - o.at < ORIGEN_MIN * 60000 ? { nombre: o.nombre, pos: o.pos, recordado: true } : null; }
 function fijarOrigen(o) {
   H.origen = o;
@@ -3391,7 +3411,7 @@ function lugarCerca(p) {
 // Desde dónde se calcula: el sitio que elegiste a mano o tu ubicación (con el nombre del lugar guardado si estás en él).
 function origin() {
   const mano = origenMano(); if (mano) return mano;
-  const h = stHere() || hereAprox(); if (!h) return null;
+  const h = stHere() || hereAprox(); if (!h || afuera()) return null;
   const aprox = h.acc > 100, l = aprox ? null : lugarCerca(h.p); // con 300 m de error no se sabe si estás en Casa
   return { nombre: l ? l.nombre : 'Aquí', pos: h.p, aqui: true, aprox: aprox, cerca: l ? '' : streetNear(h.p) };
 }
@@ -3452,6 +3472,7 @@ function hRender() {
   else if (H.pick) w = '<span>Elige el punto de salida</span><button data-h="cancel">Cancelar</button>';
   else if (origenMano()) w = ICON_NAV + '<span>Sales desde ' + esc(H.origen.nombre) + '</span><button data-h="otro">Cambiar</button>';
   else if (o) w = ICON_NAV + '<span>' + (o.nombre !== 'Aquí' ? 'Estás en ' + esc(o.nombre) : o.cerca ? (o.aprox ? 'Estás cerca de ' : 'Estás en ') + esc(o.cerca) + ' <small>(aprox.)</small>' : 'Usando tu ubicación') + '</span><button data-h="otro">Salgo de otro sitio</button>';
+  else if (afuera()) w = '<span>Estás fuera de A Coruña</span><button data-h="otro">Elegir desde dónde sales</button>';
   else if (locDenied || !navigator.geolocation) w = '<span>Sin tu ubicación</span><button data-h="otro">Elegir desde dónde sales</button>';
   else if (locFail && !locBusy) w = '<span>No encontramos tu ubicación</span><button data-h="loc">Reintentar</button>';
   else w = '<span>Buscando tu ubicación…</span><button data-h="otro">Salgo de otro sitio</button>';
@@ -3602,14 +3623,18 @@ function hBody() {
   if (H.wait && H.pend) { pinta(box, '<div class="here">' + ICON_PIN + '<span><b>Buscando tu ubicación para ir a ' + esc(H.pend.nombre) + '…</b><small>En cuanto te encontremos, seguimos solos</small></span></div><button class="bigbtn" data-h="otro">Salgo de otro sitio</button>'); return; }
   if (H.busy) { pinta(box, '<div class="here">' + ICON_PIN + '<span><b>Buscando cómo llegar a ' + esc(H.busy) + '…</b><small>Paradas y buses desde ' + esc(o && o.nombre !== 'Aquí' ? o.nombre : 'donde estás') + '</small></span></div>'); return; }
   // Un solo buscador (Yomer, 1 dic): sin «Mi parada» aparte. Si no tienes paradas guardadas, «Paradas cerca de ti».
-  $('hmipar').hidden = H.parada || H.pick || H.casa || !!store.paradas.length || !!H.q.trim();
+  $('hmipar').hidden = H.parada || H.pick || H.casa || afuera() || !!store.paradas.length || !!H.q.trim();
   // Otro día u hora: estaba en la pantalla del bus y allí distraía (Yomer, 27 dic). Sin nombre: se elige dentro (30 dic).
   $('hhz').hidden = H.parada || H.pick || H.casa || !!H.q.trim() || !hzUltimo();
   if (!$('hzsheet').hidden && !HZ.o && !HZ.pick) { HZ.o = hzOrigen(HZ.d); if (HZ.o) { hzFilas(); hzRun(); } } // la ubicación llegó con el panel abierto
   if (H.parada) { pinta(box, hParadaHtml()); return; }
   let h = '';
-  if (H.msg) h += '<div class="wcard"><b id="hmsg" tabindex="-1">' + esc(H.msg.t) + '</b>' + (H.msg.s ? '<p class="note">' + esc(H.msg.s) + '</p>' : '') + (H.msg.anyway ? '<button class="bigbtn" data-h="anyway">Ver los buses igualmente</button>' : '') +
-    (H.msg.loc ? '<button class="bigbtn" data-h="loc">Usar mi ubicación</button>' : '') + (H.msg.salida ? '<button class="bigbtn' + (H.msg.loc ? ' sec' : '') + '" data-h="otro">Salgo de otro sitio</button>' : '') + '</div>';
+  const af = afuera() && !H.casa, msg = H.msg || (af && !origenMano() && !H.q.trim() ? msgFuera(H.pend) : null);
+  H.ent = msg && msg.fuera ? entradas(H.pend) : [];
+  if (msg) h += '<div class="wcard"><b id="hmsg" tabindex="-1">' + esc(msg.t) + '</b>' + (msg.s ? '<p class="note">' + esc(msg.s) + '</p>' : '') +
+    (H.ent.length ? '<div class="lst ent">' + H.ent.map((x, i) => '<button class="hrow" data-fs="' + i + '" aria-label="' + esc('Salir desde ' + x.nombre) + '"><span class="hi">' + (esCasa(x.nombre) ? IC_HOME : icoSitio(x.nombre, ICON_PIN)) + '</span><span class="ht"><b>' + esc(x.nombre) + '</b><small>' + esc(x.detalle) + '</small></span>' + ICON.chev + '</button>').join('') + '</div>' : '') +
+    (msg.anyway ? '<button class="bigbtn" data-h="anyway">Ver los buses igualmente</button>' : '') +
+    (msg.loc ? '<button class="bigbtn" data-h="loc">Usar mi ubicación</button>' : '') + (msg.salida ? '<button class="bigbtn' + (msg.loc ? ' sec' : '') + '" data-h="otro">Salgo de otro sitio</button>' : '') + '</div>';
   if (H.q.trim()) {
     // «5», «línea 5», «UDC»: la línea con sus extremos, y cómo usarla aquí (la app va por destino).
     const ls = LIB ? LIB.B.lineas(H.q, LIB.meta) : [];
@@ -3637,19 +3662,20 @@ function hBody() {
   }
   $('hcount').textContent = '';
   if (!H.pick) h += avisoHtml();
-  if (!store.trips.length && !store.paradas.length && !H.pick && !H.msg) h += '<p class="note" style="font-size:15px">Dinos a dónde vas. <b style="color:var(--ink)">La parada y el bus te los damos nosotros.</b></p>';
+  if (!store.trips.length && !store.paradas.length && !H.pick && !msg) h += '<p class="note" style="font-size:15px">Dinos a dónde vas. <b style="color:var(--ink)">La parada y el bus te los damos nosotros.</b></p>';
   const yo = o && o.pos, todos = lugares(), hayCasa = todos.some((x) => esCasa(x.nombre));
   const sh = stHere(), sa = sh || hereAprox();
   // Arriba del todo al elegir desde dónde sales: tu ubicación, o reintentar si no llegó.
-  if (H.casa) { /* la casa se escribe: sin «Usar mi ubicación» */ }
+  if (H.casa || af) { /* la casa se escribe, y desde fuera tu ubicación no sirve: sin «Usar mi ubicación» */ }
   else if (H.pick && sa) h += '<div class="lst"><button class="hrow" data-h="loc"><span class="hi">' + ICON_NAV + '</span><span class="ht"><b>Usar mi ubicación</b><small>' + esc((streetNear(sa.p) || 'Donde estás ahora') + (sh ? '' : ' (aprox.)')) + '</small></span></button></div>';
   else if (H.pick && navigator.geolocation) h += '<div class="lst"><button class="hrow" data-h="loc"' + (locBusy ? ' disabled' : '') + '><span class="hi">' + ICON_NAV + '</span><span class="ht"><b>Usar mi ubicación</b><small>' + (locBusy ? 'Buscando…' : locDenied ? 'Sin permiso: actívalo en el navegador y reintenta' : 'Reintentar') + '</small></span></button></div>';
-  H.ors = H.pick && !H.casa ? store.origenes.filter((x) => x && x.pos) : [];
+  const yaEsta = (x) => H.pick && H.ent.some((y) => km(y.pos, x.pos) < 0.15); // ya sale en la tarjeta de arriba
+  H.ors = H.pick && !H.casa ? store.origenes.filter((x) => x && x.pos && !fuera(x.pos) && !yaEsta(x)) : [];
   if (H.ors.length) h += '<div class="lab">Últimos puntos de salida</div><div class="lst">' + H.ors.map((x, i) => '<button class="hrow" data-o="' + i + '"><span class="hi">' + IC_CLOCK + '</span><span class="ht"><b>' + esc(x.nombre) + '</b><small>' + esc(cuando(x.at)) + '</small></span></button>').join('') + '</div>';
   // Un destino guardado es siempre el destino (Yomer, 28 dic): sin ubicación, la lista pasaba a «¿Desde dónde sales?» con
   // los mismos sitios, y al tocar otra vez El Corte Inglés quedaba de salida. Ahí solo van Casa y los sitios de donde sales;
   // para salir de uno de tus destinos, se busca arriba.
-  const salida = (x) => x.sub !== DESTINO_G && !(H.pend && km(H.pend.pos, x.pos) <= CERCA_DESTINO_KM);
+  const salida = (x) => x.sub !== DESTINO_G && !fuera(x.pos) && !yaEsta(x) && !(H.pend && km(H.pend.pos, x.pos) <= CERCA_DESTINO_KM);
   H.rows = todos.filter((x) => (!H.pick || H.casa || salida(x)) && !(yo && !H.pick && km(yo, x.pos) <= CERCA_DESTINO_KM)).sort((a, b) => esCasa(b.nombre) - esCasa(a.nombre));
   const rows = H.rows.map((x, i) => {
     const casa = esCasa(x.nombre);
@@ -3667,7 +3693,7 @@ function hBody() {
   // Las líneas, debajo de lo tuyo y encima de los sugeridos: al final quedaban a dos pantallas (Yomer, 30 dic). En una sola
   // fila que se desliza: en la cuadrícula empujaban los destinos fuera de la pantalla (Yomer, 30 nov).
   if (!H.pick) { const al = document.querySelector('.about .alines'); if (al) h += '<div class="lab" id="hl-t" data-mira="lineas">¿Ya sabes tu línea?</div><div class="alines hlines" role="group" aria-labelledby="hl-t">' + al.innerHTML + '</div><p class="note">O busca tu parada arriba, por su nombre o su número.</p>'; }
-  H.pop = LIB ? LIB.B.populares('').filter((r) => !todos.some((x) => km(x.pos, r.pos) < 0.05) && !(H.pick && H.pend && km(H.pend.pos, r.pos) <= CERCA_DESTINO_KM)) : [];
+  H.pop = LIB ? LIB.B.populares('').filter((r) => !todos.some((x) => km(x.pos, r.pos) < 0.05) && !yaEsta(r) && !(H.pick && H.pend && km(H.pend.pos, r.pos) <= CERCA_DESTINO_KM)) : [];
   if (H.pop.length) h += '<div class="lab" data-mira="sugeridos">Sugeridos</div><div class="grid2">' + H.pop.map((r, i) => '<button class="pop" data-p="' + i + '"><span class="hi">' + icoSitio(r.nombre, ICON_PIN) + '</span><span><b>' + esc(r.nombre) + '</b><small>' + esc(r.detalle) + '</small></span></button>').join('') + '</div>';
   else if (!LIB) h += '<p class="note">Cargando sitios…</p>';
   if (!rows.length) h += addCasa;
@@ -3718,6 +3744,8 @@ function hPick(r) {
   const d = { nombre: r.nombre, pos: r.pos, detalle: r.detalle || '', tipo: r.tipo || '' };
   H.q = ''; $('hq').value = ''; H.contada = false;
   if (H.casa) { H.casa = false; H.pick = false; hRender(); openSave('lugar', null, { nombre: d.nombre, pos: d.pos }); return; }
+  // Una calle de Cambre u Oleiros: el buscador la encuentra, pero desde allí no hay bus urbano.
+  if (H.pick && fuera(d.pos)) { H.msg = { t: 'Desde ' + d.nombre + ' no hay bus urbano', s: 'Solo tenemos los buses urbanos de A Coruña. Elige otro punto de salida.', fuera: true }; hRender(); $('home').scrollTop = 0; return; }
   if (H.pick) { fijarOrigen({ nombre: d.nombre, pos: d.pos }); H.pick = false; H.msg = null; const p = H.pend; H.pend = null; hRender(); if (p) goTo(p); return; }
   goTo(d);
 }
@@ -3757,7 +3785,7 @@ async function goTo(d, anyway, sinEsperar) {
     if (o) setTimeout(() => { if (H.wait && H.pend === d && !$('home').hidden) { H.wait = false; H.pend = null; goTo(d, anyway, true); } }, RECORDADO_ESPERA);
     return;
   }
-  if (!o) { uso('ruta_sin_origen'); H.pend = d; H.pick = true; H.msg = { t: 'Primero, ¿desde dónde sales?', s: 'No vemos tu ubicación. Escribe tu calle o elige un sitio y te decimos cómo llegar a ' + d.nombre + '.' }; hRender(); $('home').scrollTop = 0; return; }
+  if (!o) { uso('ruta_sin_origen'); H.pend = d; H.pick = true; H.msg = afuera() ? msgFuera(d) : { t: 'Primero, ¿desde dónde sales?', s: 'No vemos tu ubicación. Escribe tu calle o elige un sitio y te decimos cómo llegar a ' + d.nombre + '.' }; hRender(); $('home').scrollTop = 0; return; }
   // Un destino guardado que sale de aquí (o la vuelta, si estás en su destino) se abre tal cual, con tus paradas.
   for (const t of store.trips) {
     const a = endPos(t, 'origen'), b = endPos(t, 'destino'); if (!a || !b) continue;
@@ -3770,6 +3798,7 @@ async function goTo(d, anyway, sinEsperar) {
   try { await ensureLibs(); } catch (e) { H.busy = ''; H.msg = { t: 'No se pudieron cargar las paradas', s: 'Comprueba la conexión y vuelve a intentarlo.' }; hBody(); return; }
   H.busy = '';
   if ($('home').hidden) return;
+  if (fuera(o.pos)) { goTo(d, anyway, true); return; } // no se sabía hasta cargar las paradas
   const pl = planear(o.pos, d.pos, null, null, anyway);
   addRecent(d);
   if (!anyway) usoDestino(d);
@@ -3803,10 +3832,11 @@ function hAct(e) {
   else if (a === 'falta') faltaEnvia();
   else if (a === 'anyway') { const d = H.msg && H.msg.anyway; H.msg = null; if (d) goTo(d, true); }
   // Guarda tu casa: con ubicación, donde estás; sin ella, escribiendo la dirección (usabilidad, 30 nov).
-  else if (a === 'lugar') { if (stHere()) openSave('lugar', b); else { H.casa = true; H.pick = true; H.q = ''; $('hq').value = ''; H.msg = null; hRender(); $('hq').focus(); } }
+  else if (a === 'lugar') { if (stHere() && !afuera()) openSave('lugar', b); else { H.casa = true; H.pick = true; H.q = ''; $('hq').value = ''; H.msg = null; hRender(); $('hq').focus(); } }
   else if (b.dataset.k != null) hPick(H.res[Number(b.dataset.k)]);
   else if (b.dataset.g != null) hPick(H.rows[Number(b.dataset.g)]);
   else if (b.dataset.r != null) hPick(H.rec[Number(b.dataset.r)]);
+  else if (b.dataset.fs != null) { H.pick = true; hPick(H.ent[Number(b.dataset.fs)]); if (!$('home').hidden) { $('home').scrollTop = 0; $('hq-t').focus({ preventScroll: true }); } }
   else if (b.dataset.o != null) hPick(H.ors[Number(b.dataset.o)]);
   else if (b.dataset.mp != null) mpAct(b);
   else if (b.dataset.pb != null) openPanel(b.dataset.pb, { from: b, linea: b.dataset.pbl != null ? b.dataset.pbl : null, mia: H.parada });

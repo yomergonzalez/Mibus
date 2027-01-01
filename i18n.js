@@ -144,6 +144,8 @@
     'Una calle, un sitio, un barrio…': 'A street, a place, a neighbourhood…', 'Tu calle y número…': 'Your street and number…', 'Tu calle, una parada…': 'Your street, a stop…',
     '¿Dónde está tu casa?': 'Where is your home?', 'Dirección de tu casa': 'Your home address', 'Busca la dirección de tu casa': 'Search your home address', 'Cancelar': 'Cancel',
     'Elige el punto de salida': 'Choose where you leave from', 'Usando tu ubicación': 'Using your location', 'Salgo de otro sitio': 'I’m leaving from somewhere else',
+    'Estás fuera de A Coruña': 'You’re outside A Coruña', 'Elige un sitio y después dinos a dónde vas.': 'Pick a place, then tell us where you’re going.',
+    'Solo tenemos los buses urbanos de A Coruña. Elige otro punto de salida.': 'We only have A Coruña’s city buses. Choose another starting point.',
     'Sin tu ubicación': 'Without your location', 'Elegir desde dónde sales': 'Choose where you leave from', 'No encontramos tu ubicación': 'We can’t find your location',
     'Desde tu ubicación': 'From your location', 'En cuanto te encontremos, seguimos solos': 'As soon as we find you, we’ll carry on', 'Dinos a dónde vas.': 'Tell us where you’re going.',
     'La parada y el bus te los damos nosotros.': 'We’ll give you the stop and the bus.', 'Donde estás ahora': 'Where you are now', 'Sin permiso: actívalo en el navegador y reintenta': 'No permission: turn it on in your browser and try again',
@@ -265,6 +267,9 @@
     [/^Elige tu parada y te decimos cuándo pasa\. O dinos a dónde vas y te decimos si el (\w+) te lleva\.$/, 'Pick your stop and we’ll tell you when it comes. Or tell us where you’re going and we’ll tell you if the $1 takes you there.'],
     [/^(?:Sin permiso de ubicación\. |No vemos tu ubicación\. )?Escribe tu calle o elige un sitio y te decimos cómo llegar a (.+?)\.( También puedes reintentarlo\.)?$/, function (s, x, r) {
       return (/^Sin permiso/.test(s) ? 'No location permission. ' : /^No vemos/.test(s) ? 'We can’t see your location. ' : '') + 'Type your street or pick a place and we’ll tell you how to get to ' + P(x) + '.' + (r ? ' You can also try again.' : ''); }],
+    [/^Elige desde dónde sales y te decimos cómo llegar a (.+)\.$/, function (_, x) { return 'Choose where you leave from and we’ll tell you how to get to ' + P(x) + '.'; }],
+    [/^Desde (.+) no hay bus urbano$/, function (_, x) { return 'There’s no city bus from ' + P(x); }],
+    [/^Salir desde (.+)$/, function (_, x) { return 'Leave from ' + P(x); }],
     [/^Estás en (.+)$/, function (_, x) { return 'You’re at ' + P(x); }],
     [/^Estás cerca de (.+)$/, 'You’re near $1'],
     [/^(.+): estás cerca de (.+)$/, function (_, a, b) { return t(a) + ': you’re near ' + b; }],
