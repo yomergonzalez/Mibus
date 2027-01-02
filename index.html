@@ -2287,10 +2287,10 @@ function hzLista() {
   const grupo = (t, xs, ico, sub) => (xs.length ? (t ? '<div class="lab">' + t + '</div>' : '') + '<div class="lst">' + xs.map((x) => '<button class="hrow" data-hzr="' + (HZ.rows.push(x) - 1) + '">' + (ico ? '<span class="hi">' + ico(x) + '</span>' : '') + '<span class="ht"><b>' + esc(x.nombre === 'Aquí' ? 'Usar mi ubicación' : x.nombre) + '</b><small>' + esc(sub(x)) + '</small></span></button>').join('') + '</div>' : '');
   if (HZ.q.trim()) { pinta(box, grupo('', HZ.res.filter(lejos), null, tipoTxt) || '<p class="note">' + (HZ.busca || !LIB ? 'Buscando…' : HZ.fallo ? NO_BUSCO : 'Sin resultados. Prueba con el nombre de la calle o de un sitio conocido.') + '</p>'); return; }
   const aqui = HZ.pick === 'o' ? [origin()].filter((x) => lejos(x) && x.aqui) : [];
-  const g = lugares().filter((x) => lejos(x) && !(aqui[0] && aqui[0].nombre === x.nombre)), fuera = (x) => lejos(x) && !g.some((y) => km(y.pos, x.pos) < 0.15);
+  const g = lugares().filter((x) => lejos(x) && !(aqui[0] && aqui[0].nombre === x.nombre));
   pinta(box, grupo('', aqui, () => ICON_NAV, (x) => (x.nombre === 'Aquí' ? x.cerca || 'Donde estás ahora' : 'Donde estás ahora')) +
     grupo('Guardados', g, (x) => (esCasa(x.nombre) ? IC_HOME : icoSitio(x.nombre, IC_STAR)), subLugar) +
-    grupo(HZ.pick === 'd' ? 'Recientes' : 'Últimos puntos de salida', (HZ.pick === 'd' ? store.recent : store.origenes).filter(fuera).slice(0, 5), () => IC_CLOCK, (x) => cuando(x.at)));
+    grupo(HZ.pick === 'd' ? 'Recientes' : 'Últimos puntos de salida', sinRepetir(HZ.pick === 'd' ? store.recent : store.origenes, lugares()).filter(lejos).slice(0, RECIENTES_MAX), () => IC_CLOCK, (x) => cuando(x.at)));
 }
 function hzBusca() {
   const q = HZ.q = $('hzq').value; clearTimeout(HZ.bt);
@@ -3420,6 +3420,19 @@ const DESTINO_G = 'Destino guardado';
 // en Recientes ni en Sugeridos, y parecía perdido (Carlos, 2 ene). El sitio se guarda en `lugar` y sale siempre debajo.
 const PROPIO = /^(trabajo|curro|oficina|work|job|clase|cole|colegio|insti|uni|class|school|gimnasio|gym)$/i;
 const MISMO_SITIO_KM = 0.05;
+// Un sitio sale una vez en cada lista (Yomer, 2 ene: un guardado salía también en Recientes). Con el mismo nombre se mira
+// más lejos: el buscador, las páginas de destino y el GPS ponen el mismo sitio a más de 150 m (Marineda City, a 180).
+const RECIENTES_MAX = 3;
+function mismoSitio(a, b) {
+  const igual = [a.nombre, a.sitio].some((n) => n && norm(n) === norm(b.nombre));
+  return km(a.pos, b.pos) <= (igual ? CERCA_DESTINO_KM : MISMO_SITIO_KM);
+}
+// De `xs`, del más nuevo al más viejo, lo que no está ya en `vistos` ni repetido.
+function sinRepetir(xs, vistos) {
+  const out = [];
+  for (const x of xs) if (x && x.pos && !vistos.concat(out).some((y) => mismoSitio(y, x))) out.push(x);
+  return out;
+}
 function conLugar(d, sitio) { return sitio && norm(sitio) !== norm(d.nombre) ? Object.assign(d, { lugar: sitio }) : d; }
 function sitioDe(nombre, pos) {
   if (!pos || !nombre || esCasa(nombre)) return '';
@@ -3500,7 +3513,7 @@ function cuando(at) {
 }
 function addRecent(d) {
   store.recent = [{ nombre: d.nombre, detalle: d.detalle || '', pos: d.pos, tipo: d.tipo || '', at: Date.now() }]
-    .concat(store.recent.filter((r) => !(norm(r.nombre) === norm(d.nombre) && km(r.pos, d.pos) < 0.15))).slice(0, 8);
+    .concat(store.recent.filter((r) => r && r.pos && !(norm(r.nombre) === norm(d.nombre) && mismoSitio(r, d)))).slice(0, 8);
   save();
 }
 
@@ -3728,12 +3741,12 @@ function hBody() {
   else if (H.pick && sa) h += '<div class="lst"><button class="hrow" data-h="loc"><span class="hi">' + ICON_NAV + '</span><span class="ht"><b>Usar mi ubicación</b><small>' + esc((streetNear(sa.p) || 'Donde estás ahora') + (sh ? '' : ' (aprox.)')) + '</small></span></button></div>';
   else if (H.pick && navigator.geolocation) h += '<div class="lst"><button class="hrow" data-h="loc"' + (locBusy ? ' disabled' : '') + '><span class="hi">' + ICON_NAV + '</span><span class="ht"><b>Usar mi ubicación</b><small>' + (locBusy ? 'Buscando…' : locDenied ? 'Sin permiso: actívalo en el navegador y reintenta' : 'Reintentar') + '</small></span></button></div>';
   const yaEsta = (x) => H.pick && H.ent.some((y) => km(y.pos, x.pos) < 0.15); // ya sale en la tarjeta de arriba
-  H.ors = H.pick && !H.casa ? store.origenes.filter((x) => x && x.pos && !fuera(x.pos) && !yaEsta(x)) : [];
-  if (H.ors.length) h += '<div class="lab">Últimos puntos de salida</div><div class="lst">' + H.ors.map((x, i) => '<button class="hrow" data-o="' + i + '"><span class="hi">' + IC_CLOCK + '</span><span class="ht"><b>' + esc(x.nombre) + '</b><small>' + esc(cuando(x.at)) + '</small></span></button>').join('') + '</div>';
   // Un destino guardado es siempre el destino (Yomer, 28 dic): sin ubicación, la lista pasaba a «¿Desde dónde sales?» con
   // los mismos sitios, y al tocar otra vez El Corte Inglés quedaba de salida. Ahí solo van Casa y los sitios de donde sales;
   // para salir de uno de tus destinos, se busca arriba.
   const salida = (x) => x.sub !== DESTINO_G && !fuera(x.pos) && !yaEsta(x) && !(H.pend && km(H.pend.pos, x.pos) <= CERCA_DESTINO_KM);
+  H.ors = H.pick && !H.casa ? sinRepetir(store.origenes, todos.filter(salida)).filter((x) => !fuera(x.pos) && !yaEsta(x)) : [];
+  if (H.ors.length) h += '<div class="lab">Últimos puntos de salida</div><div class="lst">' + H.ors.map((x, i) => '<button class="hrow" data-o="' + i + '"><span class="hi">' + IC_CLOCK + '</span><span class="ht"><b>' + esc(x.nombre) + '</b><small>' + esc(cuando(x.at)) + '</small></span></button>').join('') + '</div>';
   H.rows = todos.filter((x) => (!H.pick || H.casa || salida(x)) && !(yo && !H.pick && km(yo, x.pos) <= CERCA_DESTINO_KM)).sort((a, b) => esCasa(b.nombre) - esCasa(a.nombre));
   const rows = H.rows.map((x, i) => {
     const casa = esCasa(x.nombre);
@@ -3745,13 +3758,13 @@ function hBody() {
   // Con sitios guardados, la tarjeta «Guarda un sitio» sobra (Yomer, 30 dic): salen ellos y un «Añadir» pequeño.
   if (rows.length) h += '<div class="mphead" data-mira="guardados"><div class="lab">' + (H.pick && !H.casa ? 'Salir desde' : 'Guardados') + '</div>' + (H.pick ? '' : '<button class="mped" data-h="lugar" aria-label="Añadir un sitio">Añadir</button>') + '</div><div class="lst">' + rows.join('') + '</div>';
   if (!H.pick) {
-    H.rec = store.recent.filter((r) => r && r.pos && !todos.some((x) => km(x.pos, r.pos) < ([x.nombre, x.sitio].some((n) => norm(n) === norm(r.nombre)) ? 0.15 : MISMO_SITIO_KM)) && !(yo && km(yo, r.pos) <= CERCA_DESTINO_KM)).slice(0, 4);
+    H.rec = sinRepetir(store.recent, todos).filter((r) => !(yo && km(yo, r.pos) <= CERCA_DESTINO_KM)).slice(0, RECIENTES_MAX);
     if (H.rec.length) h += '<div class="lab" data-mira="recientes">Recientes</div><div class="lst">' + H.rec.map((r, i) => '<button class="hrow" data-r="' + i + '"><span class="hi">' + IC_CLOCK + '</span><span class="ht"><b>' + esc(r.nombre) + '</b><small>' + esc(cuando(r.at)) + '</small></span></button>').join('') + '</div>';
   }
   // Las líneas, debajo de lo tuyo y encima de los sugeridos: al final quedaban a dos pantallas (Yomer, 30 dic). En una sola
   // fila que se desliza: en la cuadrícula empujaban los destinos fuera de la pantalla (Yomer, 30 nov).
   if (!H.pick) { const al = document.querySelector('.about .alines'); if (al) h += '<div class="lab" id="hl-t" data-mira="lineas">¿Ya sabes tu línea?</div><div class="alines hlines" role="group" aria-labelledby="hl-t">' + al.innerHTML + '</div><p class="note">O busca tu parada arriba, por su nombre o su número.</p>'; }
-  H.pop = LIB ? LIB.B.populares('').filter((r) => !todos.some((x) => km(x.pos, r.pos) < 0.05) && !yaEsta(r) && !(H.pick && H.pend && km(H.pend.pos, r.pos) <= CERCA_DESTINO_KM)) : [];
+  H.pop = LIB ? LIB.B.populares('').filter((r) => !todos.some((x) => mismoSitio(x, r)) && !yaEsta(r) && !(H.pick && H.pend && km(H.pend.pos, r.pos) <= CERCA_DESTINO_KM)) : [];
   if (H.pop.length) h += '<div class="lab" data-mira="sugeridos">Sugeridos</div><div class="grid2">' + H.pop.map((r, i) => '<button class="pop" data-p="' + i + '"><span class="hi">' + icoSitio(r.nombre, ICON_PIN) + '</span><span><b>' + esc(r.nombre) + '</b><small>' + esc(r.detalle) + '</small></span></button>').join('') + '</div>';
   else if (!LIB) h += '<p class="note">Cargando sitios…</p>';
   if (!rows.length) h += addCasa;
