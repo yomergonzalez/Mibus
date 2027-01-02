@@ -1227,7 +1227,7 @@ const ICON_CHEVR = '<svg class="sc" width="14" height="14" viewBox="0 0 24 24" f
 // «📍 Ronda de Nelle 109 ›» en la tarjeta grande: abre el mapa, con los metros y lo que pone el bus (Yomer, 27 dic: menos texto).
 // Debajo, lo que andas hasta ella (Yomer, 28 dic): antes iba en una fila «Sal en X min» que quitaba protagonismo a los minutos.
 function stopBtn(id, b) {
-  const base = walkBase(), desde = base && base.desde !== names(cfg).from ? base.desde : null; // «desde Casa» sobra si es lo que pone el trayecto
+  const base = walkBase(), desde = !base ? null : base.lejos ? salidaDicha() : base.desde !== names(cfg).from ? base.desde : null; // «desde Casa» sobra si es lo que pone el trayecto
   const pie = !b || b.walk == null ? '' : b.walk === 0 ? '<small class="aqui">Ya estás en la parada</small>'
     : '<small><span>' + Math.max(1, b.walk - margen()) + ' min andando</span>' + (desde ? ' desde ' + esc(desde) : '') + '</small>';
   return '<button class="stpb" data-map="' + id + '" aria-haspopup="dialog"><span class="pi">' + ICON.pin + '</span><span class="sb"><span>Subes en </span><b>' + esc(stopName(id)) + '</b>' + (pie && '<span class="vh">, </span>') + pie + '</span>' +
@@ -1250,6 +1250,7 @@ function rideRow(b, pq) {
 // Aviso encima de la parada, solo si hace falta: vas justo, no llegas o el bus ya está. Con tiempo no sale nada; el
 // «Sal en X min» está en la hoja de la parada (stUpdate). Sin ubicación, el botón que la pide explicando para qué.
 function leaveBox(b) {
+  if (mirando()) return '';
   if (b.walk == null) {
     if (here || locDenied || !navigator.geolocation) return '';
     return '<button class="locbtn" data-a="loc">' + ICON.nav + '<span><b>¿Te da tiempo a llegar?</b><small>Activa la ubicación y te lo digo</small></span></button>';
@@ -1259,7 +1260,7 @@ function leaveBox(b) {
   if (b.walk === 0) return b.left === 0 && b.linea != null && !b.prog && !b.old ? '<div class="leave ok">' + ICON.walk + '<span><b>Ya está aquí</b></span></div>' : '';
   return vaJusto(b) ? '<div class="leave bad">' + ICON.walk + '<span><b>¡Sal ya!</b><small>' + alSalir(b) + '</small></span></div>' : '';
 }
-const vaJusto = (b) => !!b && b.walk > 0 && !b.miss && !b.quiza && b.left <= b.walk;
+const vaJusto = (b) => !!b && !mirando() && b.walk > 0 && !b.miss && !b.quiza && b.left <= b.walk;
 const teSobra = (b) => b.left - Math.max(0, b.walk - margen()); // saliendo ahora mismo
 function alSalir(b) { const n = teSobra(b); return n > 0 ? 'Llegas ' + n + ' min antes del bus' : 'Llegas justo'; }
 // El aviso aparece solo, así que el lector de pantalla lo dice una vez por bus (no en cada repintado).
@@ -1336,7 +1337,7 @@ function viaHero(s) {
   const b2s = busesOf(V.id, V.lines), b1s = busesOf(s.id, s.lines);
   if (!b2s.length) return '';
   const w1 = walkFrom(s.id), w2 = walkFrom(V.id), m = margen();
-  const can = (b, w) => w == null || b.left >= w - m;
+  const can = (b, w) => w == null || mirando() || b.left >= w - m;
   // En bus: para cada primer bus al que llegas, el primer segundo bus que pasa después de que llegues a su parada.
   let bus = null;
   for (const b1 of b1s) {
@@ -1503,7 +1504,7 @@ function renderList(stops) {
   // Una parada puede estar dos veces (directa y con cambio): una sola tarjeta, con las líneas de las dos.
   const favOf = (id, l) => stops.some((s) => s.id === id && (!s.lines || s.lines.indexOf(l) >= 0));
   stops = stops.filter((s, i) => stops.findIndex((x) => x.id === s.id) === i);
-  const all = [], errs = [];
+  const all = [], errs = [], solo = mirando();
   let pending = false;
   for (const s of stops) {
     const d = data[s.id];
@@ -1518,7 +1519,7 @@ function renderList(stops) {
         if (t - el < -1) continue;
         // Sin GPS no se puede decir "Llegando": un bus del horario a su hora se quita.
         if ((d.prog || b.programado) && Math.round(t - el) < 1) continue;
-        all.push({ walk: w, miss: w != null && Math.round(t - el) < w - margen(), linea: l.linea, fav: fav, left: Math.max(0, Math.round(t - el)), at: d.at + t * 60000, stop: s.id, prog: !!(d.prog || b.programado), old: !d.prog && !!(vieja(d) || b.sinSenal), ghost: !!b.sinSenal });
+        all.push({ walk: w, miss: !solo && w != null && Math.round(t - el) < w - margen(), linea: l.linea, fav: fav, left: Math.max(0, Math.round(t - el)), at: d.at + t * 60000, stop: s.id, prog: !!(d.prog || b.programado), old: !d.prog && !!(vieja(d) || b.sinSenal), ghost: !!b.sinSenal });
       }
     }
   }
@@ -1554,7 +1555,7 @@ function renderList(stops) {
   const then = first ? all.filter((b) => b !== first && (!b.miss || (first.quiza && cercaLlega(b))) && b.at >= first.at && b.stop === first.stop && (b.linea === first.linea || (b.fav && van && van[Number(b.linea)]))).slice(0, 6) : [];
   // El que está a punto de pasar y no te da tiempo: se ve como referencia (por si ya estás en la parada o lo ves llegar).
   const gone = first && !first.miss ? all.filter((b) => b.miss && b.linea === first.linea && b.stop === first.stop && b.at < first.at).pop() : null;
-  const hereOn = all.some((b) => b.walk != null);
+  const hereOn = !solo && all.some((b) => b.walk != null);
   let hero = viaS ? viaHero(viaS) : '', sobre = hero ? viaHero.prox.html : '';
   if (first && !hero) {
     const sv = guardada(first.stop);
@@ -1608,7 +1609,7 @@ function renderList(stops) {
   const empty = !all.length && !pending ? '<div class="card"><p class="sub">' + (errs.length === stops.length ? 'No se pudo conectar con iTranvías. Prueba a actualizar.' : 'Sin buses próximos ahora mismo.') + '</p></div>' : '';
   // Se repinta cada 15 s: sin esto, el lector de pantalla perdía el foco (se iba al principio de la página).
   const fa = document.activeElement, fl = fa && $('list').contains(fa) ? ['data-map', 'data-a', 'data-pay', 'data-share', 'data-baja', 'data-save', 'data-via', 'data-pb'].filter((k) => fa.hasAttribute(k)).map((k) => '[' + k + '="' + fa.getAttribute(k) + '"]')[0] : null;
-  pinta($('list'), hero + (cfg.temp ? SAVE_BTN : '') + a2hsHtml() + avisoHtml() + note + empty + '<h2 class="gh">' + (stops.length > 1 ? 'Tus paradas' : 'Tu parada') + '</h2>' + groups.map(card).join('') + missHtml +
+  pinta($('list'), hero + (cfg.temp ? SAVE_BTN : '') + a2hsHtml() + avisoHtml() + note + empty + '<h2 class="gh">' + esc(tituloParadas(stops.length)) + '</h2>' + groups.map(card).join('') + missHtml +
     '<p class="legend" role="list" aria-label="Leyenda"><span class="t live" role="listitem">hora real</span><span class="t old" role="listitem">hora aproximada</span><span class="t sched" role="listitem">según el horario</span></p><button class="paylink" data-pay="1">¿Cómo se paga el bus?</button>' + SHARE_BTN);
   if (fl) { const e = $('list').querySelector(fl); if (e) e.focus({ preventScroll: true }); }
   if (focoRes && Date.now() - focoRes < 15000) { const h = $('prox').querySelector('.lbl'); if (h) { focoRes = 0; h.focus({ preventScroll: true }); } }
@@ -1641,15 +1642,31 @@ function km(a, b) { const dx = (a[1] - b[1]) * 111.32 * Math.cos(a[0] * Math.PI 
 // Minutos desde donde estás hasta la parada, margen incluido; null si no hay ubicación fiable o estás lejos.
 // Desde dónde se cuenta lo que andas: { p, desde } (desde = nombre del punto si no es tu ubicación) o null.
 // - «Salgo de otro sitio» (destino temporal desde un punto elegido): desde ese punto.
-// - Con ubicación reciente y precisa: desde donde estás.
+// - Con ubicación reciente y precisa: desde donde estás (salvo que mires la vuelta desde lejos: desde el destino).
 // - Trayecto guardado sin ubicación: desde su punto de salida. Usabilidad (30 nov): al reabrir «Clase» sin GPS
 //   no había «Sal en» y la tarjeta grande era un bus que pasaba en 1 min, imposible a 3 min andando.
 function walkBase() {
   if (cfg.temp && !cfg.origen.aqui && tab === 'ida') return { p: cfg.origen.pos, desde: cfg.origen.nombre };
-  if (here && Date.now() - here.t <= 5 * 60000 && here.acc <= 100 && !fuera(here.p)) return { p: here.p, desde: null };
-  if (cfg.temp) return null;
+  const lejos = lejosDeLaVuelta();
+  if (!lejos && here && Date.now() - here.t <= 5 * 60000 && here.acc <= 100 && !fuera(here.p)) return { p: here.p, desde: null };
+  if (cfg.temp && !lejos) return null;
   const e = tab === 'ida' ? cfg.origen : cfg.destino; // solo con coordenadas guardadas, no el centro de las paradas
-  return e && e.pos ? { p: e.pos, desde: names(cfg).from } : null;
+  return e && e.pos ? { p: e.pos, desde: names(cfg).from, lejos } : null;
+}
+// Miras la vuelta sin haber ido todavía: estás a más de CERCA_INICIO_KM (más el error del GPS) del destino y de todas sus
+// paradas de vuelta. Yomer (2 ene): desde casa, las de El Corte Inglés salían «a 2 km». Ahí se cuenta desde el destino y
+// no se te mete prisa: ni «¡Sal ya!» ni «no te da tiempo». Al llegar, vuelve a mandar tu ubicación.
+function lejosDeLaVuelta() {
+  if (tab !== 'vuelta' || !here || Date.now() - here.t > 5 * 60000) return false;
+  const pts = [endPos(cfg, 'destino')].concat(cfg.vuelta.map((s) => posOf(s.id))).filter(Boolean);
+  return !!pts.length && pts.every((p) => km(here.p, p) > CERCA_INICIO_KM + here.acc / 1000);
+}
+const mirando = () => { const b = walkBase(); return !!b && !!b.lejos; };
+// De dónde sales, con el nombre del sitio si lo guardaste como «Trabajo».
+function salidaDicha() { const n = names(cfg).from; return sitioDe(n, tripEnds().from) || n; }
+function tituloParadas(n) {
+  const b = tab === 'vuelta' && walkBase();
+  return (b && b.desde) || lejosDeLaVuelta() ? (n > 1 ? 'Paradas' : 'Parada') + ' cerca de ' + salidaDicha() : n > 1 ? 'Tus paradas' : 'Tu parada';
 }
 // Camino real por la calle (de «Ver parada»), por parada y desde dónde se pidió: la tarjeta usa el mismo número
 // que el mapa (ronda 2, n.º 5: «6 min · 430 m» en la tarjeta y «8 min · 540 m» en la hoja).
@@ -2069,7 +2086,7 @@ function renderMg() {
   const m = margen(), opts = MG_OPTS.includes(m) ? MG_OPTS : MG_OPTS.concat(m).sort((a, b) => a - b);
   $('mgopts').innerHTML = opts.map((v) => '<button data-m="' + v + '" aria-pressed="' + (v === m) + '">' + (v ? v + ' min' : 'Justo') + '</button>').join('');
   const b = heroBus;
-  if (b && b.walk && !b.miss && !b.quiza) {
+  if (b && b.walk && !b.miss && !b.quiza && !mirando()) {
     const s = b.left - b.walk;
     $('mgprev').innerHTML = '<div class="leave ' + (s < 5 ? 'bad' : s < 10 ? 'warn' : 'ok') + '">' + ICON.walk + '<span><small>Con el ' + esc(lineInfo(b.linea).n) + ' de las ' + hhmm(b.at) + '</small><b>' + (s <= 0 ? '¡Sal ya!' : 'Sal en ' + s + ' min') + '</b><small>' + leaveWhy(b) + '</small></span></div>';
   } else $('mgprev').innerHTML = '';
@@ -2144,9 +2161,9 @@ function closeStop() {
 function stUpdate() {
   if (!ST) return;
   if (ST.baja) return stBaja();
-  const id = ST.id, q = posOf(id), me = stHere(), n = names(cfg);
+  const id = ST.id, q = posOf(id), lejosV = !ST.libre && mirando(), me = lejosV ? { p: walkBase().p, acc: 0 } : stHere(), n = names(cfg);
   const recta = me && q ? km(me.p, q) * 1000 : null;
-  const cerca = recta != null && recta < Math.max(60, me.acc), lejos = recta != null && recta > 2500;
+  const cerca = !lejosV && recta != null && recta < Math.max(60, me.acc), lejos = recta != null && recta > 2500;
   const real = ST.ruta && !ST.ruta.recta ? ST.ruta : null;
   $('st-sub').textContent = 'Parada nº ' + id;
   // Chips: cuánto andas (por la calle si hay ruta; si no, la estimación de siempre) y el sentido.
@@ -2154,7 +2171,7 @@ function stUpdate() {
   if (cerca) chips += '<span>' + ICON.walk + '<b>' + Math.max(5, Math.round(recta / 5) * 5) + ' m</b></span>';
   else if (recta != null && !lejos) {
     const m = real ? real.m : recta * RODEO;
-    chips += '<span>' + ICON.walk + '<b>' + Math.max(1, Math.ceil(m / ANDAR_M_MIN)) + ' min</b> · ' + hablado(metrosTxt(m)) + '</span>';
+    chips += '<span>' + ICON.walk + '<b>' + Math.max(1, Math.ceil(m / ANDAR_M_MIN)) + ' min</b> · ' + hablado(metrosTxt(m)) + (lejosV ? ' desde ' + esc(salidaDicha()) : '') + '</span>';
   }
   // Abierta desde una parada suelta (Mis paradas, «Ver en el mapa»): sin el sentido de tu trayecto; su próximo bus (de tu línea, si la guardaste).
   // Desde la tarjeta grande, su mismo bus (antes la hoja enseñaba otro: «pasa a las 13:39» frente a «el de las 14:09»).
@@ -2189,18 +2206,18 @@ function stUpdate() {
     let cls = 'nt', big = 'Pasa a las ' + hhmm(b.at), small = when.replace(/^pasa a las \d\d:\d\d · /, '');
     if (cerca || b.walk === 0) { cls = 'ok'; big = 'Ya estás en la parada'; small = when; }
     else if (b.quiza) { cls = 'bad'; big = 'Quizá no llegas'; small = when; }
-    else if (b.walk != null) { const s = b.left - b.walk; cls = s < 5 ? 'bad' : s < 10 ? 'warn' : 'ok'; big = s <= 0 ? '¡Sal ya!' : 'Sal en ' + s + ' min'; small = when; }
+    else if (b.walk != null && !lejosV) { const s = b.left - b.walk; cls = s < 5 ? 'bad' : s < 10 ? 'warn' : 'ok'; big = s <= 0 ? '¡Sal ya!' : 'Sal en ' + s + ' min'; small = when; }
     box = '<div class="leave ' + cls + '">' + chip + '<span><b>' + big + '</b><small>' + small + '</small></span></div>';
   }
   pinta($('stleave'), box);
   // El margen es del trayecto: solo desde su tarjeta, y si hay que andar.
-  $('stmg').hidden = ST.libre || cerca || !b || !b.walk;
+  $('stmg').hidden = ST.libre || lejosV || cerca || !b || !b.walk;
   $('stmgt').textContent = margen() ? 'Llegas a la parada ' + margen() + ' min antes del bus' : 'Llegas a la parada justo cuando pasa';
   // En la parada ya no hace falta «Cómo llegar»: queda «Listo».
   $('stgo').hidden = cerca; $('stok').hidden = !cerca; $('stnote').hidden = cerca || !q;
   if (q) { $('stgo').href = mapsLink(q); $('stgo').innerHTML = ICON.go + 'Cómo llegar andando'; }
   // Camino real: se pide al abrir y otra vez si te has movido más de ~60 m.
-  if (me && q && !cerca && !lejos && PROXY && (!ST.rutaDe || km(ST.rutaDe, me.p) > 0.06)) {
+  if (me && !lejosV && q && !cerca && !lejos && PROXY && (!ST.rutaDe || km(ST.rutaDe, me.p) > 0.06)) {
     const st = ST; st.rutaDe = me.p;
     tryFetch(PROXY.replace(/\/$/, '') + '/api/ruta?id=' + id + '&lat=' + me.p[0].toFixed(5) + '&lon=' + me.p[1].toFixed(5), 8000)
       .then((j) => {
@@ -2211,7 +2228,7 @@ function stUpdate() {
   }
   if (ST.map && q) {
     const ls = [...new Set(busesAll.filter((x) => x.stop === id && x.fav).map((x) => x.linea))].map((l) => lineInfo(l));
-    ST.map.pintar({ parada: q, lineas: ls, yo: me ? { p: me.p, acc: me.acc } : null, camino: real ? real.linea : null, recta: !real, cerca: cerca, bus: busPos });
+    ST.map.pintar({ parada: q, lineas: ls, yo: me && !lejosV ? { p: me.p, acc: me.acc } : null, camino: real ? real.linea : null, recta: !real, cerca: cerca, bus: busPos });
     if (!ST.centrado || ST.cerca !== cerca) { ST.map.tamano(); ST.map.centrar(); ST.centrado = true; }
   }
   ST.cerca = cerca;
