@@ -11,8 +11,18 @@ const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RD = globalThis.Date, realTimeout = globalThis.setTimeout;
 let now = RD.UTC(2026, 10, 27, 10, 0), llamadas = [], falla = false;
 globalThis.Date = class extends RD { constructor(...a) { a.length ? super(...a) : super(now); } static now() { return now; } };
-// Las esperas del Worker adelantan el reloj en vez de tardar.
-globalThis.setTimeout = (fn, ms = 0) => { const t = now + ms; return realTimeout(() => { now = Math.max(now, t); fn(); }, 1); };
+// Las esperas del Worker adelantan el reloj en vez de tardar. Salta siempre la que vence antes, como en la
+// realidad: por orden de creación, el reloj se pasaba de una espera más corta y dos consultas separadas por el
+// Worker salían a la misma hora simulada.
+const esperas = [];
+globalThis.setTimeout = (fn, ms = 0) => {
+  esperas.push({ t: now + ms, fn });
+  return realTimeout(() => {
+    const e = esperas.reduce((x, y) => (y.t < x.t ? y : x));
+    esperas.splice(esperas.indexOf(e), 1);
+    now = Math.max(now, e.t); e.fn();
+  }, 1);
+};
 globalThis.fetch = async (u) => {
   u = String(u);
   const m = u.match(/\/(gtfs\/.+\.json)/);
