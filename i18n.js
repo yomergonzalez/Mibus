@@ -70,7 +70,7 @@
     // Lista principal
     'Próximo bus': 'Next bus', 'Próximo al que llegas': 'Next one you can catch', 'Próximo en tu parada guardada': 'Next at your saved stop', 'Próximo en tu parada': 'Next at your stop', 'Pasa a las': 'Comes at', 'Línea': 'Line', 'margen': 'margin', 'Ya está aquí': 'It’s here', 'Sin datos ahora mismo': 'No data right now',
     'Llegando': 'Arriving', 'Si pierdes este': 'If you miss this one', 'el': 'the', 'Subes en': 'Get on at', 'Bajas en': 'Get off at', 'Llegas a las': 'You arrive at', 'a las': 'at', 'Está llegando, no te da tiempo:': 'Arriving now, you won’t make it:', 'Antes pasa uno, no te da tiempo:': 'One comes earlier, you won’t make it:',
-    '¿Otro día u hora?': 'Another day or time?', 'Ver parada': 'See stop', 'Tu parada': 'Your stop', 'Tus paradas': 'Your stops',
+    '¿Otro día u hora?': 'Another day or time?', 'Ver parada': 'See stop', 'Dónde coger el bus': 'Where to get the bus', 'Parada cerca de ti': 'Stop near you',
     'hora real': 'live time', '(hora real)': '(live time)', 'Sin resultados': 'No results', 'Mapa de la parada': 'Stop map', 'Hora real': 'Live time', 'hora aproximada': 'rough time', 'Hora aproximada': 'Rough time', 'según el horario': 'from the timetable', 'Según el horario': 'From the timetable', 'llegando': 'arriving',
     '(pasa antes del que te da tiempo)': '(comes before the one you can catch)', '(según el horario)': '(from the timetable)', '(hora aproximada)': '(rough time)', '(aprox.)': '(approx.)',
     '¿Cómo se paga el bus?': 'How do I pay for the bus?', 'Mirando…': 'Checking…', 'Sin datos de iTranvías ahora mismo.': 'No data from iTranvías right now.',

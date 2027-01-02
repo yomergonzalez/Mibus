@@ -1609,7 +1609,7 @@ function renderList(stops) {
   const empty = !all.length && !pending ? '<div class="card"><p class="sub">' + (errs.length === stops.length ? 'No se pudo conectar con iTranvías. Prueba a actualizar.' : 'Sin buses próximos ahora mismo.') + '</p></div>' : '';
   // Se repinta cada 15 s: sin esto, el lector de pantalla perdía el foco (se iba al principio de la página).
   const fa = document.activeElement, fl = fa && $('list').contains(fa) ? ['data-map', 'data-a', 'data-pay', 'data-share', 'data-baja', 'data-save', 'data-via', 'data-pb'].filter((k) => fa.hasAttribute(k)).map((k) => '[' + k + '="' + fa.getAttribute(k) + '"]')[0] : null;
-  pinta($('list'), hero + (cfg.temp ? SAVE_BTN : '') + a2hsHtml() + avisoHtml() + note + empty + '<h2 class="gh">' + esc(tituloParadas(stops.length)) + '</h2>' + groups.map(card).join('') + missHtml +
+  pinta($('list'), hero + (cfg.temp ? SAVE_BTN : '') + a2hsHtml() + avisoHtml() + note + empty + '<h2 class="gh">' + esc(tituloParadas(stops)) + '</h2>' + groups.map(card).join('') + missHtml +
     '<p class="legend" role="list" aria-label="Leyenda"><span class="t live" role="listitem">hora real</span><span class="t old" role="listitem">hora aproximada</span><span class="t sched" role="listitem">según el horario</span></p><button class="paylink" data-pay="1">¿Cómo se paga el bus?</button>' + SHARE_BTN);
   if (fl) { const e = $('list').querySelector(fl); if (e) e.focus({ preventScroll: true }); }
   if (focoRes && Date.now() - focoRes < 15000) { const h = $('prox').querySelector('.lbl'); if (h) { focoRes = 0; h.focus({ preventScroll: true }); } }
@@ -1664,9 +1664,13 @@ function lejosDeLaVuelta() {
 const mirando = () => { const b = walkBase(); return !!b && !!b.lejos; };
 // De dónde sales, con el nombre del sitio si lo guardaste como «Trabajo».
 function salidaDicha() { const n = names(cfg).from; return sitioDe(n, tripEnds().from) || n; }
-function tituloParadas(n) {
-  const b = tab === 'vuelta' && walkBase();
-  return (b && b.desde) || lejosDeLaVuelta() ? (n > 1 ? 'Paradas' : 'Parada') + ' cerca de ' + salidaDicha() : n > 1 ? 'Tus paradas' : 'Tu parada';
+// Encima de la lista: de dónde cuentan los metros (Yomer, 2 ene). «Tus paradas» se confundía con «Mis paradas», las guardadas.
+// «Cerca de ti» solo con ubicación y alguna a mano; si no, cerca de la salida; y si la salida no tiene nombre, sin decirlo.
+function tituloParadas(list) {
+  const b = walkBase(), P = list.length > 1 ? 'Paradas' : 'Parada';
+  if (b && !b.desde && list.some((s) => calleA(s.id) != null)) return P + ' cerca de ti';
+  const n = salidaDicha();
+  return /^(Aquí|Mi ubicación)$/.test(n) ? 'Dónde coger el bus' : P + ' cerca de ' + n;
 }
 // Camino real por la calle (de «Ver parada»), por parada y desde dónde se pidió: la tarjeta usa el mismo número
 // que el mapa (ronda 2, n.º 5: «6 min · 430 m» en la tarjeta y «8 min · 540 m» en la hoja).
