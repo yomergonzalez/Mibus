@@ -12,9 +12,9 @@ const km = (a, b) => Math.hypot((a[0] - b[0]) * 111, (a[1] - b[1]) * 80.7);
 const ECI = B.POPULARES.find((x) => x.nombre === 'El Corte Inglés').pos, CASA = { nombre: 'Casa', pos: [43.3624, -8.4168] };
 const app = (store) => {
   store = Object.assign({ lugares: [], trips: [], recent: [] }, store);
-  const f = new Function('store', 'km', 'norm', 'esCasa', 'endPos', 'streetNear', 'CERCA_DESTINO_KM', 'DESTINO_G', 'LIB', 'save', 'renderTrip',
+  const f = new Function('store', 'km', 'norm', 'esCasa', 'endPos', 'streetNear', 'CERCA_DESTINO_KM', 'DESTINO_G', 'LIB', 'save', 'renderTrip', 'esCalleDeParada',
     trozo + '\nreturn { conLugar, sitioDe, subLugar, sinSitio, apuntaSitios, lugares };')(
-    store, km, B.norm, (n) => n === 'Casa', (t, k) => t[k].pos || t.centro, () => 'Ramón y Cajal', 0.3, 'Destino guardado', { B }, () => {}, () => {});
+    store, km, B.norm, (n) => n === 'Casa', (t, k) => t[k].pos || t.centro, () => 'Ramón y Cajal', 0.3, 'Destino guardado', { B }, () => {}, () => {}, () => false);
   return Object.assign(f, { store });
 };
 const trip = (destino, centro) => ({ id: 't', origen: CASA, destino, centro });

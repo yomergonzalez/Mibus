@@ -796,6 +796,7 @@ let manual = false, byLoc = false, hiddenAt = 0, filt = null, manualFilt = false
 // cfg es el trayecto abierto (sus ida/vuelta son las listas de paradas de siempre) y tab el sentido.
 const STORE_KEY = 'mibus-trips-v1';
 const CERCA_DESTINO_KM = 0.3;
+const ESTAS = /^Estás (en|cerca de) /;
 // Sin trayectos (los borraste todos): un trayecto vacío para que nada se rompa, y el asistente.
 const EMPTY = { id: '', origen: { nombre: 'Casa', pos: null }, destino: { nombre: 'Destino', pos: null }, ida: [], vuelta: [] };
 let store = loadStore();
@@ -970,7 +971,7 @@ const RARROW = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stro
 function renderTrip() {
   const none = !store.trips.length && !cfg.temp;
   $('swap').disabled = none; $('editbtn').hidden = none || !!cfg.temp;
-  const estas = /^Estás en /.test(renderWhere());
+  const donde = renderWhere(), estas = ESTAS.test(donde);
   const solo = store.trips.length === 1 && !cfg.temp;
   $('drow').hidden = !store.trips.length || solo;
   if (none) {
@@ -982,8 +983,8 @@ function renderTrip() {
   const n = names(cfg), home = cfg.temp ? (store.trips[0] && store.trips[0].origen.nombre) : cfg.origen.nombre;
   // «Trabajo» solo no dice a dónde vas: con él va el sitio («El Corte Inglés»).
   const e = tripEnds(), sf = sitioDe(n.from, e.from), st = sitioDe(n.to, e.to), dicho = (x, s) => x + (s ? ' (' + s + ')' : '');
-  // Si estás en la salida, se dice en su línea («Estás en Rda. de Nelle»): en dos, el nombre salía repetido y todo apretado.
-  const sale = estas ? 'Estás en ' + n.from : n.from;
+  // Si estás en la salida, se dice en su línea («Estás en Casa»): en dos, el nombre salía repetido y todo apretado.
+  const sale = estas ? donde : n.from;
   const ruta = '<span class="from">' + (estas ? ICON_NAV : '') + (sf ? '<span>' + esc(sale) + '</span> · <span>' + esc(sf) + '</span>' : '<span>' + esc(sale) + '</span>') + '</span><span class="tol">' + RARROW + '<span class="to">' + esc(n.to) + '</span>' + (solo ? CHEV : '') + '</span>' +
     (st ? '<span class="sit">' + esc(st) + '</span>' : '');
   const deA = 'De ' + dicho(n.from, sf) + ' a ' + dicho(n.to, st);
@@ -3496,13 +3497,23 @@ const IC_PLUS = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" str
 const esCasa = (n) => ['casa', 'home'].indexOf(norm(n).trim()) >= 0;
 
 // Calle aproximada: la de la parada más cercana («Rda. de Nelle, 109» → «Rda. de Nelle»), sin pedir nada a la red.
+function posParadas() { return Object.assign({}, FALL_POS, meta.pos || {}, (LIB && LIB.meta && LIB.meta.pos) || {}); }
 function streetNear(p) {
-  const pos = Object.assign({}, FALL_POS, meta.pos || {}, (LIB && LIB.meta && LIB.meta.pos) || {});
+  const pos = posParadas();
   let best = null, bd = Infinity;
   for (const id in pos) { const d = km(p, pos[id]); if (d < bd) { bd = d; best = id; } }
   if (best == null || bd > 0.5) return '';
   const n = (LIB && LIB.meta && LIB.meta.stops[best]) || stopName(Number(best));
   return String(n).replace(/,.*$/, '').trim();
+}
+// ¿El nombre de una salida es solo la calle de una parada de al lado? Lo pone la app al guardar un destino desde «Aquí», y no
+// es donde estás: a Yomer le decía «Estás en Rda. de Nelle» en su casa, en Gramela (2 ene). Con esos, «Estás cerca de…».
+function esCalleDeParada(nombre, p) {
+  const via = (x) => norm(String(x || '').replace(/,.*$/, '')).trim(), n = via(nombre);
+  if (!p || !n) return false;
+  const pos = posParadas(), nom = (LIB && LIB.meta && LIB.meta.stops) || {};
+  for (const id in pos) if (km(p, pos[id]) <= 0.5 && (via(nom[id]) === n || via(stopName(Number(id))) === n)) return true;
+  return false;
 }
 // Lugares con nombre: los que guardaste (Casa) y los extremos de tus destinos guardados.
 const DESTINO_G = 'Destino guardado';
@@ -3553,18 +3564,22 @@ function apuntaSitios() {
   save(); renderTrip();
 }
 function lugares() {
-  const out = [], add = (nombre, pos, sub) => {
+  const out = [], add = (nombre, pos, sub, calle) => {
     if (!pos || !nombre || out.some((x) => norm(x.nombre) === norm(nombre) && km(x.pos, pos) < 0.3)) return;
-    out.push({ nombre, pos, sub, sitio: sitioDe(nombre, pos) });
+    out.push({ nombre, pos, sub, sitio: sitioDe(nombre, pos), calle: !!calle });
   };
   for (const l of store.lugares) add(l.nombre, l.pos, 'Lugar guardado');
-  for (const t of store.trips) add(t.origen.nombre, endPos(t, 'origen'), 'Lugar guardado');
+  for (const t of store.trips) { const p = endPos(t, 'origen'); add(t.origen.nombre, p, 'Lugar guardado', esCalleDeParada(t.origen.nombre, p)); }
   for (const t of store.trips) add(t.destino.nombre, endPos(t, 'destino'), DESTINO_G);
   return out;
 }
-function lugarCerca(p) {
+// Con `calle`, también las salidas que solo llevan la calle de una parada; un sitio con nombre (Casa) va siempre antes.
+function lugarCerca(p, calle) {
   let best = null, bd = Infinity;
-  for (const x of lugares()) { const d = km(p, x.pos); if (d < bd) { bd = d; best = x; } }
+  for (const x of lugares()) {
+    if (x.calle && !calle) continue;
+    const d = km(p, x.pos); if (d < bd) { bd = d; best = x; }
+  }
   return bd <= CERCA_DESTINO_KM ? best : null;
 }
 // Desde dónde se calcula: el sitio que elegiste a mano o tu ubicación (con el nombre del lugar guardado si estás en él).
@@ -3572,7 +3587,7 @@ function origin() {
   const mano = origenMano(); if (mano) return mano;
   const h = stHere() || hereAprox(); if (!h || afuera()) return null;
   const aprox = h.acc > 100, l = aprox ? null : lugarCerca(h.p); // con 300 m de error no se sabe si estás en Casa
-  return { nombre: l ? l.nombre : 'Aquí', pos: h.p, aqui: true, aprox: aprox, cerca: l ? '' : streetNear(h.p) };
+  return { nombre: l ? l.nombre : 'Aquí', pos: h.p, aqui: true, aprox: aprox, cerca: l ? '' : (!aprox && (lugarCerca(h.p, true) || {}).nombre) || streetNear(h.p) };
 }
 function lejosDe(t, p) {
   const a = t && endPos(t, 'origen'), b = t && endPos(t, 'destino');
@@ -3588,10 +3603,13 @@ function renderWhere() {
     else t = 'Vuelta a ' + (nm || o.cerca || 'donde estabas');
   } else if (store.trips.length) {
     const h = stHere(), from = endPos(cfg, tab === 'ida' ? 'origen' : 'destino');
-    if (h && from && km(h.p, from) <= CERCA_DESTINO_KM) t = 'Estás en ' + names(cfg).from;
+    if (h && from && km(h.p, from) <= CERCA_DESTINO_KM) {
+      const n = names(cfg).from, calle = tab === 'ida' && esCalleDeParada(n, from), l = calle && lugarCerca(h.p);
+      t = l ? 'Estás en ' + l.nombre : (calle ? 'Estás cerca de ' : 'Estás en ') + n;
+    }
   }
   // «Estás en…» ya se ve con la ruta; aquí queda solo para el lector de pantalla.
-  el.hidden = !t; el.classList.toggle('vh', /^Estás en /.test(t)); pinta(el, t ? ICON_NAV + esc(t) : '');
+  el.hidden = !t; el.classList.toggle('vh', ESTAS.test(t)); pinta(el, t ? ICON_NAV + esc(t) : '');
   return t;
 }
 function cuando(at) {
@@ -3632,7 +3650,7 @@ function hRender() {
   else if (H.pick && H.casa) w = '<span>Busca la dirección del sitio</span><button data-h="cancel">Cancelar</button>';
   else if (H.pick) w = '<span>Elige el punto de salida</span><button data-h="cancel">Cancelar</button>';
   else if (origenMano()) w = ICON_NAV + '<span>Sales desde ' + esc(H.origen.nombre) + '</span><button data-h="otro">Cambiar</button>';
-  else if (o) w = ICON_NAV + '<span>' + (o.nombre !== 'Aquí' ? 'Estás en ' + esc(o.nombre) : o.cerca ? (o.aprox ? 'Estás cerca de ' : 'Estás en ') + esc(o.cerca) + ' <small>(aprox.)</small>' : 'Usando tu ubicación') + '</span><button data-h="otro">Salgo de otro sitio</button>';
+  else if (o) w = ICON_NAV + '<span>' + (o.nombre !== 'Aquí' ? 'Estás en ' + esc(o.nombre) : o.cerca ? 'Estás cerca de ' + esc(o.cerca) + (o.aprox ? ' <small>(aprox.)</small>' : '') : 'Usando tu ubicación') + '</span><button data-h="otro">Salgo de otro sitio</button>';
   else if (afuera()) w = '<span>Estás fuera de A Coruña</span><button data-h="otro">Elegir desde dónde sales</button>';
   else if (locDenied || !navigator.geolocation) w = '<span>Sin tu ubicación</span><button data-h="otro">Elegir desde dónde sales</button>';
   else if (locFail && !locBusy) w = '<span>No encontramos tu ubicación</span><button data-h="loc">Reintentar</button>';
