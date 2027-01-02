@@ -68,8 +68,7 @@ header{background:none;color:var(--ink);padding:max(12px,env(safe-area-inset-top
 .trip .swap{background:none;box-shadow:none;border-radius:0;color:inherit;padding:0;font-size:16px;min-height:48px}.trip .swap span{max-width:6.6em;line-height:1.15;text-align:left}.trip .swap svg{flex:none;width:24px;height:24px}
 /* «Bus de vuelta», un cristal que solo se ve por abajo, como un reflejo (Yomer, 2 ene). Va por fuera del texto: no le quita
    sitio al destino. El borde, a más de 3:1 con el fondo. */
-.trip .swap{position:relative;z-index:0}.trip .swap::before{content:"";position:absolute;z-index:-1;inset:2px -11px 2px -9px;border-radius:22px;border:0 solid transparent;border-bottom:1.5px solid light-dark(#7a8fa4,#6f8dab);background:linear-gradient(transparent 15%,light-dark(rgba(15,42,68,.065),rgba(255,255,255,.085)))}
-@media (max-width:340px){.trip .swap::before{left:-4px}}
+.trip .swap{position:relative;z-index:0}.trip .swap::before{content:"";position:absolute;z-index:-1;inset:2px -6px 2px -5px;border-radius:22px;border:0 solid transparent;border-bottom:1.5px solid light-dark(#7a8fa4,#6f8dab);background:linear-gradient(transparent 50%,light-dark(rgba(15,42,68,.065),rgba(255,255,255,.085)))}
 /* Lo que abre una parada o una lista: el subrayado de «Subes en» (Yomer, 2 ene: no se notaba que eran botones). */
 .stopb .nm,.mped{text-decoration:underline 1px light-dark(#9fb1c2,#58738d);text-underline-offset:4px}.stopb .nm{text-decoration-color:light-dark(#7d95ac,#7f9bb6);padding-bottom:3px;margin-bottom:-3px}.mped{text-decoration-color:currentColor}
 .where{margin:0 0 2px;color:var(--mute);font-size:14px}.where svg,.hwhere svg,.hcerca svg{color:var(--verde)}
