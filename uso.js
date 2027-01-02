@@ -51,6 +51,7 @@
     ['inicio_resultado', '#hbody [data-k]'],
     ['inicio_guardado', '#hbody [data-g]'],
     ['inicio_reciente', '#hbody [data-r]'],
+    ['inicio_fuera_salida', '#hbody [data-fs]'], // fuera de A Coruña: eligió de dónde sale
     ['inicio_ultimo_origen', '#hbody [data-o]'],
     ['inicio_sugerido', '#hbody [data-p]'],
     ['inicio_falta_enviar', '#hbody [data-h="falta"]'],

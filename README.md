@@ -11,7 +11,7 @@ Todo lo del usuario se guarda en su navegador (`localStorage`, clave `mibus-trip
 
 ## Cómo funciona la app
 
-- **Inicio («¿A dónde vas?»).** Buscador de calles, sitios, paradas y líneas; destinos guardados (Casa, Trabajo…), sugeridos y recientes. Desde dónde sales: tu ubicación o un sitio elegido (se recuerda 30 min).
+- **Inicio («¿A dónde vas?»).** Buscador de calles, sitios, paradas y líneas; destinos guardados (Casa, Trabajo…), sugeridos y recientes. Desde dónde sales: tu ubicación o un sitio elegido (se recuerda 30 min). Si estás fuera de A Coruña (a más de 1 km de cualquier parada), lo dice y ofrece tres salidas con un toque (`ENTRADAS`, en `index.html`).
 - **Resultado de una ruta.** Tarjeta grande, en este orden: el próximo bus al que llegas, «¡Sal ya!» solo si vas justo, la parada (con lo que andas hasta ella), dónde bajas, los siguientes y, debajo, las paradas cercanas con sus líneas. Con transbordo, las dos opciones (bus + bus o andando + bus). «¿Otro día u hora?» planifica con el GTFS.
 - **Guardar una parada (Mis paradas).** Una sola acción: «Guardar esta parada» en la tarjeta grande (o la estrella de cada parada) la guarda con su línea. Ya guardada, en la tarjeta queda solo la estrella llena, que la quita (con «Deshacer»). También desde «Mi parada» en el inicio, sin destino: buscas la parada, eliges la línea y guardas. Una parada guardada:
   - sale en el inicio, en Mis paradas, como «toca para ver» (sus horas se ven al tocarla, en el panel de la parada; al abrir el inicio no se consulta iTranvías);

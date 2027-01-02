@@ -158,6 +158,7 @@ background:linear-gradient(var(--cara),var(--cara)) padding-box,linear-gradient(
 
 /* ---------- Tarjetas, listas y paneles: superficie lisa y filo fino ---------- */
 .card,.stop,.missed,.a2hs,.lst,.dlist,.dadd,.pop,.here,.optl,.opt,.wcard,.hadd,.pay li,.shtip,.pbmine,.pbl,.hzr,.vzl,.hztime{background:var(--g1);border-radius:22px;box-shadow:inset 0 0 0 1px var(--filo)}
+.wcard .lst.ent{margin:0 -14px -12px;background:none;border-radius:0 0 22px 22px;box-shadow:none;border-top:1px solid var(--filo)}
 .optl .opt{background:none;box-shadow:none;border-radius:0}.opt:not(.optl .opt){border-color:transparent}.opt[aria-pressed=true]{border-color:var(--verde)}.hadd{border:0}
 /* «Tus paradas» (Yomer, 28 dic: «hace falta algo de distinción»): el nombre sobre azul claro, el próximo bus en grueso y una columna por hora. */
 .stop{position:relative}.stop>h3{background:light-dark(#e3ecf4,#1b3a58);font-size:18px;color:var(--ink)}.stop>h3 .nm{font-family:Figtree,system-ui,sans-serif;font-weight:700}
