@@ -41,6 +41,8 @@
 /* Letra con carácter para lo que se lee de un vistazo: hora, línea, destino y títulos. El resto, Figtree. */
 .hero .big,.hero .in,.leave b,.chip,.route .to,.home h1.hq,.wb h2,.pane h2,.vleg b,.vozb b,.bigbtn,.stop>h3 .nm,.mpn{font-family:Texto,system-ui,sans-serif;font-weight:800}
 .hero .big{letter-spacing:-.01em!important}
+/* Dos toques seguidos no hacen zoom (iPhone); pellizcar sí, para quien ve poco. */
+html{touch-action:manipulation}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Texto,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 header{background:#0f2a44;color:#fff;padding:max(12px,env(safe-area-inset-top)) 14px 10px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:640px;margin:0 auto}
@@ -1842,7 +1844,14 @@ function tick() {
 }
 
 $('upd').onclick = () => { liveFail = 0; refresh(); };
-$('swap').onclick = () => setTrip(cfg.id, tab === 'ida' ? 'vuelta' : 'ida');
+// Un doble toque sin querer cambiaba dos veces y te dejaba donde estabas: el segundo no cuenta.
+const DOBLE_TOQUE_MS = 400;
+let ultimoCambio = -Infinity;
+$('swap').onclick = (e) => {
+  if (e.timeStamp - ultimoCambio < DOBLE_TOQUE_MS) return;
+  ultimoCambio = e.timeStamp;
+  setTrip(cfg.id, tab === 'ida' ? 'vuelta' : 'ida');
+};
 // «Eliminar» en cada destino: el primer toque pide confirmar en el mismo botón; el segundo lo borra.
 let delArmed = '';
 const TRASH = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-papelera"/></svg>';
