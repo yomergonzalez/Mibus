@@ -29,7 +29,7 @@
     // Cabecera, arranque y pie
     'Cargando…': 'Loading…', 'Actualizar': 'Refresh', 'Actualizando…': 'Updating…', 'Actualizando': 'Updating', 'Sin hora real': 'No live times', 'probando otra vez…': 'trying again…', 'No llegan las horas reales': 'Live times aren’t coming through', 'No llegan las horas reales. Reintentar': 'Live times aren’t coming through. Retry', 'Cambiar margen': 'Change buffer', 'Datos actualizados ahora': 'Updated just now', 'ahora': 'now',
     'No hace falta saber tu parada.': 'No need to know your stop.', 'Buscando tu bus…': 'Finding your bus…',
-    '¿A dónde vas?': 'Where are you going?', 'A dónde vas': 'Where are you going', 'Ver la vuelta': 'See the way back', 'Ver la ida': 'See the way there',
+    '¿A dónde vas?': 'Where are you going?', 'A dónde vas': 'Where are you going', 'Bus de vuelta': 'Bus back', 'Bus de ida': 'Bus there',
     'Tus destinos': 'Your destinations', 'Nuevo destino': 'New destination', 'Un destino más': 'One more destination', 'Sin trayectos': 'No trips',
     'Bus urbano de A Coruña en tiempo real': 'A Coruña city buses in real time',
     'Cómo ir a Marineda, el hospital, las estaciones…': 'How to get to Marineda, the hospital, the stations… (in Spanish)',
@@ -189,8 +189,8 @@
   // «1,2 km» → «1.2 km»; «250 metros» (lo que oye quien usa lector de pantalla) → «250 metres».
   function dist(d) { return d.replace(/^(\d+),(\d)/, '$1.$2').replace('kilómetro', 'kilometre').replace('metros', 'metres'); }
   var PAT = [
-    [/^Ver la vuelta: de (.+) a (.+)$/, 'See the way back: from $1 to $2'],
-    [/^Ver la ida: de (.+) a (.+)$/, 'See the way there: from $1 to $2'],
+    [/^Bus de vuelta: de (.+) a (.+)$/, 'Bus back: from $1 to $2'],
+    [/^Bus de ida: de (.+) a (.+)$/, 'Bus there: from $1 to $2'],
     [/^Mapa: parada (.+)$/, 'Map: stop $1'],
     [/^(\d+) resultados?$/, function (m, n) { return n + (n === '1' ? ' result' : ' results'); }],
     [/^Parada nº (\w+)$/, 'Stop $1'],
