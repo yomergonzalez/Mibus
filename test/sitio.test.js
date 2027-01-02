@@ -48,3 +48,19 @@ test('sin sitio conocido se dice por dónde cae, y un nombre normal no cambia', 
 test('el aviso al ponerle otro nombre está en inglés', () => {
   assert.notStrictEqual(I.t('Debajo saldrá también «El Corte Inglés».'), 'Debajo saldrá también «El Corte Inglés».');
 });
+
+const listas = new Function('km', 'norm', 'CERCA_DESTINO_KM', html.slice(html.indexOf('const MISMO_SITIO_KM'), html.indexOf('function conLugar(')) + '\nreturn { sinRepetir, RECIENTES_MAX };')(km, B.norm, 0.3);
+const nombres = (recent, guardados) => listas.sinRepetir(recent, guardados).map((x) => x.nombre);
+
+test('un guardado no sale también en Recientes', () => {
+  const pop = B.POPULARES.find((x) => x.nombre === 'Marineda City'), pag = { nombre: 'Marineda City', pos: B.DESTINOS['marineda-city'][1] };
+  assert.ok(km(pop.pos, pag.pos) > 0.15); // el mismo sitio, con dos puntos
+  assert.deepStrictEqual(nombres([pag], [{ nombre: 'Marineda City', pos: pop.pos }]), []);
+  assert.deepStrictEqual(nombres([{ nombre: 'El Corte Inglés', pos: [ECI[0] + 0.0018, ECI[1]] }], [{ nombre: 'Trabajo', sitio: 'El Corte Inglés', pos: ECI }]), []);
+});
+
+test('dos recientes del mismo sitio salen una vez; un vecino con otro nombre sí sale', () => {
+  const a = { nombre: 'Obelisco', pos: [43.3687, -8.4018] }, b = { nombre: 'Os Cantóns', pos: [43.3688, -8.4018] }, c = { nombre: 'Teatro Rosalía', pos: [43.3697, -8.4018] };
+  assert.deepStrictEqual(nombres([a, null, b, c], []), ['Obelisco', 'Teatro Rosalía']);
+  assert.strictEqual(listas.RECIENTES_MAX, 3);
+});
