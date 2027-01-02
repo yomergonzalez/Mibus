@@ -964,7 +964,7 @@ const RARROW = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stro
 function renderTrip() {
   const none = !store.trips.length && !cfg.temp;
   $('swap').disabled = none; $('editbtn').hidden = none || !!cfg.temp;
-  renderWhere();
+  const estas = /^Estás en /.test(renderWhere());
   const solo = store.trips.length === 1 && !cfg.temp;
   $('drow').hidden = !store.trips.length || solo;
   if (none) {
@@ -976,8 +976,10 @@ function renderTrip() {
   const n = names(cfg), home = cfg.temp ? (store.trips[0] && store.trips[0].origen.nombre) : cfg.origen.nombre;
   // «Trabajo» solo no dice a dónde vas: con él va el sitio («El Corte Inglés»).
   const e = tripEnds(), sf = sitioDe(n.from, e.from), st = sitioDe(n.to, e.to), dicho = (x, s) => x + (s ? ' (' + s + ')' : '');
-  const ruta = '<span class="from">' + (sf ? '<span>' + esc(n.from) + '</span> · <span>' + esc(sf) + '</span>' : esc(n.from)) + '</span><span class="tol">' + RARROW + '<span class="to">' + esc(n.to) + '</span>' + (solo ? CHEV : '') + '</span>' +
-    (st ? '<span class="from sit">' + esc(st) + '</span>' : '');
+  // Si estás en la salida, se dice en su línea («Estás en Rda. de Nelle»): en dos, el nombre salía repetido y todo apretado.
+  const sale = estas ? 'Estás en ' + n.from : n.from;
+  const ruta = '<span class="from">' + (estas ? ICON_NAV : '') + (sf ? '<span>' + esc(sale) + '</span> · <span>' + esc(sf) + '</span>' : '<span>' + esc(sale) + '</span>') + '</span><span class="tol">' + RARROW + '<span class="to">' + esc(n.to) + '</span>' + (solo ? CHEV : '') + '</span>' +
+    (st ? '<span class="sit">' + esc(st) + '</span>' : '');
   const deA = 'De ' + dicho(n.from, sf) + ' a ' + dicho(n.to, st);
   pinta($('route'), solo ? '<button class="rb" data-more="1" aria-haspopup="dialog" aria-label="' + esc(deA) + '. Ver tus trayectos">' + ruta + '</button>' : ruta);
   if (solo) $('route').removeAttribute('aria-label'); else $('route').setAttribute('aria-label', deA);
@@ -3448,7 +3450,9 @@ function renderWhere() {
     const h = stHere(), from = endPos(cfg, tab === 'ida' ? 'origen' : 'destino');
     if (h && from && km(h.p, from) <= CERCA_DESTINO_KM) t = 'Estás en ' + names(cfg).from;
   }
-  el.hidden = !t; pinta(el, t ? ICON_NAV + esc(t) : '');
+  // «Estás en…» ya se ve con la ruta; aquí queda solo para el lector de pantalla.
+  el.hidden = !t; el.classList.toggle('vh', /^Estás en /.test(t)); pinta(el, t ? ICON_NAV + esc(t) : '');
+  return t;
 }
 function cuando(at) {
   const d = new Date(at), days = Math.round((new Date(new Date().toDateString()) - new Date(d.toDateString())) / 864e5);
