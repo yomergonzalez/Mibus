@@ -81,7 +81,7 @@
     'Quizá no llegas': 'You might not make it', 'No llegas andando': 'You can’t make it walking', 'Es el próximo, pero no da tiempo': 'It’s the next one, but there isn’t time', 'Ya estás en la parada': 'You’re already at the stop',
     '¡Sal ya!': 'Leave now!', 'en bus': 'on the bus', 'si sales ya, llegas justo': 'if you leave now, you’ll just make it', 'estás aquí': 'you’re here',
     '¿Cómo quieres ir?': 'How do you want to go?', 'Fijar arriba': 'Pin to top', 'Guardar esta parada': 'Save this stop', 'esta parada': 'this stop', 'Parada guardada': 'Stop saved', 'Sale en el inicio · toca para quitarla': 'Shows on the home screen · tap to remove', 'Guardada. La verás en el inicio': 'Saved. You’ll see it on the home screen', 'La verás en el inicio y la primera en tus trayectos': 'You’ll see it on the home screen and first in your trips',
-    'No sabemos qué líneas paran aquí.': 'We don’t know which lines stop here.', 'Líneas': 'Lines', 'Quitar parada': 'Remove stop', 'Deshacer': 'Undo',
+    'No sabemos qué líneas paran aquí.': 'We don’t know which lines stop here.', 'Líneas': 'Lines', 'Quitar parada': 'Remove stop', 'Deshacer': 'Undo', 'Mostrar': 'Show',
     'Deja al menos una línea. Si esta parada no te sirve, quítala.': 'Keep at least one line. If this stop is no use, remove it.',
     // Instalar
     'Tenlo a mano como una app': 'Keep it handy like an app', 'Ábrelo desde tu pantalla de inicio, sin buscarlo.': 'Open it from your home screen, no searching.',
@@ -188,11 +188,16 @@
   var DIA = { 'laborable': 'weekdays', 'día laborable': 'weekdays', 'sábado': 'Saturdays', 'domingo o festivo': 'Sundays and holidays', 'festivo': 'a public holiday', 'Nochevieja': 'New Year’s Eve', 'Año Nuevo': 'New Year’s Day' };
   // «1,2 km» → «1.2 km»; «250 metros» (lo que oye quien usa lector de pantalla) → «250 metres».
   function dist(d) { return d.replace(/^(\d+),(\d)/, '$1.$2').replace('kilómetro', 'kilometre').replace('metros', 'metres'); }
+  // «El 14, el 20 y el 1A» → «The 14, the 20 and the 1A».
+  function las(l) { return l.replace(/^El /, 'The ').replace(/\bel /g, 'the ').replace(' y ', ' and '); }
   var PAT = [
     [/^Bus de vuelta: de (.+) a (.+)$/, 'Bus back: from $1 to $2'],
     [/^Bus de ida: de (.+) a (.+)$/, 'Bus there: from $1 to $2'],
     [/^Mapa: parada (.+)$/, 'Map: stop $1'],
     [/^(\d+) resultados?$/, function (m, n) { return n + (n === '1' ? ' result' : ' results'); }],
+    [/^(El \w+(?:(?:, | y )el \w+)*) está(n?) ocultos?$/, function (_, l, n) { return las(l) + (n ? ' are hidden' : ' is hidden'); }],
+    [/^Mostrar (el \w+(?:(?:, | y )el \w+)*)$/, function (_, l) { return 'Show ' + las(l); }],
+    [/^Ya salen? (el \w+(?:(?:, | y )el \w+)*)$/, function (_, l) { return 'Now showing ' + las(l); }],
     [/^Parada nº (\w+)$/, 'Stop $1'],
     [/^‹ Línea (\w+)$/, '‹ Line $1'],
     [/^Guardar parada · línea (\w+)$/, 'Save stop · line $1'],

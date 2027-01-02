@@ -366,6 +366,7 @@ a.bigbtn{display:flex;align-items:center;justify-content:center;gap:10px;text-de
 .then{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.then>span{font-size:13px;color:var(--mute);font-weight:600;margin-right:2px}
 .t.gone{opacity:.7}.t.gone::before{animation:none}
 .none{padding:12px 14px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}.none.err{color:var(--redtx)}
+.ocu{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}.ocu button{flex:none;min-height:44px;padding:0 14px;margin-right:-14px;border:0;background:none;color:var(--redtx);font:700 14px Texto,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .missed{background:var(--card);border-radius:18px;overflow:hidden}
 .missed summary{list-style:none;display:flex;align-items:center;gap:10px;padding:10px 14px;min-height:52px;cursor:pointer;color:var(--mute)}
 .missed summary::-webkit-details-marker{display:none}.missed summary>span{flex:1}
@@ -1157,6 +1158,34 @@ function directFrom(id, t, dir) {
   }
   return out;
 }
+// Líneas apagadas en «Editar paradas»: parada → [línea]. Yomer (2 ene): tenía apagado el 14 en Oza, no se acordaba y
+// parecía que no pasaba. Cuentan las mismas que el editor pone en «Te llevan a…»: las que no van a tu destino, no.
+function ocultasDe(stops) {
+  const out = {};
+  if (cfg.temp || !LIB) return out;
+  for (const s of stops) {
+    const suyas = stops.filter((x) => x.id === s.id); // directa y con cambio a la vez: con que salga en una, vale
+    if (s.via || suyas.some((x) => !x.lines)) continue;
+    const ls = Object.keys(directFrom(s.id) || {}).map(Number).filter((l) => !suyas.some((x) => x.lines.map(Number).includes(l)));
+    if (ls.length) out[s.id] = ls;
+  }
+  return out;
+}
+const elY = (ls) => ls.map((l) => 'el ' + lineInfo(l).n).join(', ').replace(/, ([^,]*)$/, ' y $1');
+function ocultasHtml(id, ls) {
+  if (!ls) return '';
+  const q = elY(ls);
+  return '<div class="ocu"><span>E' + esc(q.slice(1)) + (ls.length > 1 ? ' están ocultos' : ' está oculto') + '</span><button data-ver="' + esc(id) + '" aria-label="Mostrar ' + esc(q) + '">Mostrar</button></div>';
+}
+// «Mostrar»: vuelven a tu lista, con «Deshacer» por si las tenías quitadas a propósito.
+function muestraOcultas(id) {
+  const s = cfg[tab].find((x) => String(x.id) === String(id) && !x.via), ls = s && ocultasDe(cfg[tab])[s.id];
+  if (!ls) return;
+  const antes = s.lines;
+  s.lines = antes.concat(ls); save(); render();
+  toast((ls.length > 1 ? 'Ya salen ' : 'Ya sale ') + elY(ls), { label: 'Deshacer', fn: () => { s.lines = antes; save(); render(); } });
+  const b = $('list').querySelector('.stopb[data-map="' + s.id + '"]'); if (b) b.focus({ preventScroll: true });
+}
 // «Llegas en 9 min» + «5 en bus + 4 andando · bajas en …» (sin contar la espera ni ir a la parada).
 function goTxt(g) {
   return { big: 'Llegas en ' + (g.bus + g.pie) + ' min', small: g.bus + ' en bus + ' + g.pie + ' andando · bajas en ' + g.baja,
@@ -1594,6 +1623,7 @@ function renderList(stops) {
     const key = lead ? lead.left : Infinity;
     return { s: s, lines: lines, lead: lead, key: key, missed: all.some((b) => b.stop === s.id && b.miss && b.fav) };
   }).sort((a, b) => (mio ? (b.s.id === mio.stop) - (a.s.id === mio.stop) : 0) || ((b.s.id === pinned) - (a.s.id === pinned)) || a.key - b.key);
+  const ocultas = ocultasDe(cfg[tab]);
   const card = (g) => {
     const d = data[g.s.id];
     let body;
@@ -1607,7 +1637,7 @@ function renderList(stops) {
     }).join('');
     const on = g.s.id === pinned;
     return '<section class="stop' + (on ? ' pinned' : '') + '"><h3><button class="stopb" data-map="' + g.s.id + '" aria-haspopup="dialog" aria-label="Ver ' + esc(stopName(g.s.id)) + ' en el mapa">' + ICON.pin + '<span class="nm">' + esc(shortName(g.s.id)) + '</span>' + ICON_CHEVR + '</button>' + goShort(g.s.id) +
-      (stops.length > 1 ? '<button class="pinb" data-save="' + g.s.id + '"' + (g.lead ? ' data-sl="' + esc(g.lead.linea) + '"' : '') + ' aria-pressed="' + guardada(g.s.id) + '" aria-label="' + (guardada(g.s.id) ? 'Quitar de Mis paradas ' : 'Guardar en Mis paradas ') + esc(stopName(g.s.id)) + '">' + ICON.star + '</button>' : '') + '</h3>' + body + '</section>';
+      (stops.length > 1 ? '<button class="pinb" data-save="' + g.s.id + '"' + (g.lead ? ' data-sl="' + esc(g.lead.linea) + '"' : '') + ' aria-pressed="' + guardada(g.s.id) + '" aria-label="' + (guardada(g.s.id) ? 'Quitar de Mis paradas ' : 'Guardar en Mis paradas ') + esc(stopName(g.s.id)) + '">' + ICON.star + '</button>' : '') + '</h3>' + body + ocultasHtml(g.s.id, ocultas[g.s.id]) + '</section>';
   };
   const missed = favs.filter((b) => b.miss && !shown.has(b));
   let missHtml = '';
@@ -1622,7 +1652,7 @@ function renderList(stops) {
     (cfg.temp && cfg.andar && tab === 'ida' ? '<p class="note">Andando tardarías ' + cfg.andar + ' min.</p>' : '');
   const empty = !all.length && !pending ? '<div class="card"><p class="sub">' + (errs.length === stops.length ? 'No se pudo conectar con iTranvías. Prueba a actualizar.' : 'Sin buses próximos ahora mismo.') + '</p></div>' : '';
   // Se repinta cada 15 s: sin esto, el lector de pantalla perdía el foco (se iba al principio de la página).
-  const fa = document.activeElement, fl = fa && $('list').contains(fa) ? ['data-map', 'data-a', 'data-pay', 'data-share', 'data-baja', 'data-save', 'data-via', 'data-pb'].filter((k) => fa.hasAttribute(k)).map((k) => '[' + k + '="' + fa.getAttribute(k) + '"]')[0] : null;
+  const fa = document.activeElement, fl = fa && $('list').contains(fa) ? ['data-map', 'data-a', 'data-pay', 'data-share', 'data-baja', 'data-save', 'data-via', 'data-pb', 'data-ver'].filter((k) => fa.hasAttribute(k)).map((k) => '[' + k + '="' + fa.getAttribute(k) + '"]')[0] : null;
   pinta($('list'), hero + (cfg.temp ? SAVE_BTN : '') + a2hsHtml() + avisoHtml() + note + empty + '<h2 class="gh">' + esc(tituloParadas(stops)) + '</h2>' + groups.map(card).join('') + missHtml +
     '<p class="legend" role="list" aria-label="Leyenda"><span class="t live" role="listitem">hora real</span><span class="t old" role="listitem">hora aproximada</span><span class="t sched" role="listitem">según el horario</span></p><button class="paylink" data-pay="1">¿Cómo se paga el bus?</button>' + SHARE_BTN);
   if (fl) { const e = $('list').querySelector(fl); if (e) e.focus({ preventScroll: true }); }
@@ -1915,6 +1945,7 @@ $('list').onclick = (e) => {
   if (b.dataset.map) { openStop(Number(b.dataset.map), b); return; }
   if (b.dataset.baja) { const e = tripEnds(); openStop(Number(b.dataset.baja), b, { libre: true, linea: b.dataset.bl, baja: { to: e.to, dest: e.dest, pie: Number(b.dataset.pie), bus: Number(b.dataset.bus), hacia: b.dataset.hacia, pq: b.dataset.pq } }); return; }
   if (b.dataset.a === 'wizard') { openHome(); return; }
+  if (b.dataset.ver) { muestraOcultas(b.dataset.ver); return; }
   if (b.dataset.a === 'savetemp') { openSave('dest', b); return; }
   if (b.dataset.a === 'loc') { locDenied = false; autoTab(); return; }
   if (b.dataset.a === 'a2hs' || b.dataset.a === 'a2hsno') {
