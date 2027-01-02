@@ -776,6 +776,7 @@ let meta = { lines: {}, stops: {}, pos: {} };
 try { const c = JSON.parse(localStorage.getItem("mibus-meta2")); if (c && c.m && c.m.lines) meta = c.m; } catch (e) {}
 // Dónde estás (de autoTab), para el "sal en X min". Solo se usa si es reciente y precisa.
 let here = null, locDenied = false, missOpen = false;
+let vista = []; // los buses que enseña la tarjeta de arriba: el grande o, con cambio, los dos
 let heroBus = null, mgFrom = null, busesAll = [], ST = null; // ST: hoja «Ver parada» abierta // bus de la tarjeta grande (para el ejemplo de la hoja) y botón que abrió la hoja
 const MARGEN_SALIDA = 3;   // margen por defecto, el mismo que el Worker (ascensor, portal…)
 // Cada uno elige su margen (en su móvil), por trayecto y sentido: salir de casa no es salir de un piso 7.
@@ -1180,6 +1181,20 @@ function renderEdit(stops) {
 }
 const ICON_TRASH = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-papelera"/></svg>';
 
+// Una hora real deja de serlo si la última consulta falló, si el Worker la da por vieja o si tiene más de 3 min (STALE_SHOW
+// del Worker). Lo último cuenta al abrir la app: pinta lo guardado, de hasta 15 min, antes de que llegue lo nuevo.
+const REAL_MAX = 180000;
+function vieja(d) { return !!(d.err || d.stale) || Date.now() - d.at > REAL_MAX; }
+// Las paradas de las que habla el aviso de arriba: las de los buses de la tarjeta; sin ninguno, todas las del trayecto.
+// Yomer (2 ene): ponía «Sin hora real» con el 12 en hora real, porque fallaba otra parada, que tiene su propia marca abajo.
+function paradasVista() {
+  const todas = [];
+  for (const s of cfg[tab]) for (const id of [s.id, s.via && s.via.id]) if (id != null && !todas.includes(id)) todas.push(id);
+  const v = todas.filter((id) => vista.some((b) => String(b.stop) === String(id)));
+  return v.length ? v : todas;
+}
+function sinReal() { return paradasVista().some((id) => data[id] && (data[id].prog || data[id].err)); }
+
 // Fuente de cada hora: ● verde en vivo, ● ámbar dato viejo, 🕒 horario programado.
 function src(b) { return b.prog ? 'sched' : b.old ? 'old' : 'live'; }
 // Bajo la hora solo va el aviso de la fuente; los metros del bus no se muestran (confundían).
@@ -1295,7 +1310,7 @@ function busesOf(id, lines) {
       const t = mins(b.tiempo), left = Math.round(t - el);
       if (t - el < -1) continue;
       if ((d.prog || b.programado) && left < 1) continue;
-      out.push({ linea: l.linea, left: Math.max(0, left), at: d.at + t * 60000, stop: id, prog: !!(d.prog || b.programado), old: !d.prog && !!(d.err || d.stale || b.sinSenal), ghost: !!b.sinSenal });
+      out.push({ linea: l.linea, left: Math.max(0, left), at: d.at + t * 60000, stop: id, prog: !!(d.prog || b.programado), old: !d.prog && !!(vieja(d) || b.sinSenal), ghost: !!b.sinSenal });
     }
   }
   return sinFantasmas(out.sort((a, b) => a.at - b.at));
@@ -1377,7 +1392,7 @@ function viaHero(s) {
   h += '<div class="vleg">' + chip(lineInfo(b2.linea)) + at(b2) + '<span class="n">' + esc(shortName(V.id)) + '</span></div></div>' + (g2 ? rideRow(b2) : '');
   const next = b2s.find((x) => x.at > b2.at);
   if (next) h += '<div class="vfoot">Si lo pierdes, el siguiente ' + esc(l2.n) + ' pasa a las <b>' + hhmm(next.at) + '</b></div>';
-  heroBus = null;
+  heroBus = null; vista = mode === 'bus' ? [o.b1, b2] : [b2];
   return h + '</section>';
 }
 // Lista agrupada por parada: el «sal en» depende de la parada (lo que tardas andando), así que va una vez por parada
@@ -1503,7 +1518,7 @@ function renderList(stops) {
         if (t - el < -1) continue;
         // Sin GPS no se puede decir "Llegando": un bus del horario a su hora se quita.
         if ((d.prog || b.programado) && Math.round(t - el) < 1) continue;
-        all.push({ walk: w, miss: w != null && Math.round(t - el) < w - margen(), linea: l.linea, fav: fav, left: Math.max(0, Math.round(t - el)), at: d.at + t * 60000, stop: s.id, prog: !!(d.prog || b.programado), old: !d.prog && !!(d.err || d.stale || b.sinSenal), ghost: !!b.sinSenal });
+        all.push({ walk: w, miss: w != null && Math.round(t - el) < w - margen(), linea: l.linea, fav: fav, left: Math.max(0, Math.round(t - el)), at: d.at + t * 60000, stop: s.id, prog: !!(d.prog || b.programado), old: !d.prog && !!(vieja(d) || b.sinSenal), ghost: !!b.sinSenal });
       }
     }
   }
@@ -1527,7 +1542,7 @@ function renderList(stops) {
   // El que está llegando a esa parada, si la tienes al lado, se queda arriba hasta que se va; el elegido pasa a «Si pierdes este».
   const first = elLlegando(elegido, favs, atPin[0] ? lPin : undefined) || elegido;
   if (first && first !== elegido || cercaLlega(first)) { first.miss = false; first.quiza = true; }
-  heroBus = first || null;
+  heroBus = first || null; vista = first ? [first] : [];
   if (heroBus && !tapada()) usoVio();
   avisaSal(viaS ? null : heroBus);
   // Si aun así es del horario y hay buses en vivo de esa línea, se dice.
@@ -1749,7 +1764,7 @@ function autoTab() {
 
 let busy = false, again = false, liveFail = 0, liveRetry = 0, liveFailAt = 0; // liveFail: 0 bien, 1 reintentando, 2 falló el reintento
 function saveLast() { try { localStorage.setItem("mibus-last", JSON.stringify(data)); } catch (e) {} }
-try { const l = JSON.parse(localStorage.getItem("mibus-last")) || {}; for (const k in l) if (Date.now() - l[k].at < 15 * 60000) data[k] = { at: l[k].at, lineas: l[k].lineas }; } catch (e) {}
+try { const l = JSON.parse(localStorage.getItem("mibus-last")) || {}; for (const k in l) if (Date.now() - l[k].at < 15 * 60000) data[k] = { at: l[k].at, lineas: l[k].lineas, prog: !!l[k].prog, stale: !!l[k].stale, edad: l[k].edad || 0 }; } catch (e) {}
 async function loadStop(id, sec) {
   try { data[id] = await getStop(id, sec); return true; }
   catch (e) { data[id] = Object.assign({ at: Date.now(), lineas: [] }, data[id], { err: true }); return false; }
@@ -1771,14 +1786,13 @@ async function refresh() {
   for (const s of cfg[tab]) for (const id of [s.id, s.via && s.via.id]) if (id != null && ids.indexOf(id) < 0) ids.push(id);
   // La de la tarjeta grande (o la primera) va delante; las demás, como secundarias (sec): con mucha gente
   // a la vez, el Worker gasta primero el cupo en las principales.
-  const prin = heroBus && ids.find((id) => String(id) === String(heroBus.stop)) || ids[0];
+  const prin = vista[0] && ids.find((id) => String(id) === String(vista[0].stop)) || ids[0];
   ids.sort((a, b) => (b === prin) - (a === prin));
   $('upd').textContent = 'Actualizando…';
   // iTranvías admite 4 consultas/min: si falla, un único reintento a los 8 s (ronda 2: «Sin tiempo real»
   // sin explicación y sin volver hasta el siguiente ciclo de 30 s). Mientras, se sigue mostrando el último dato.
-  const oks = await Promise.all(ids.map((id) => loadStop(id, id !== prin).then((r) => { render(); return r; })));
-  const fallo = oks.includes(false) || ids.some((id) => data[id] && data[id].prog);
-  if (!fallo) { liveFail = 0; clearTimeout(liveRetry); }
+  await Promise.all(ids.map((id) => loadStop(id, id !== prin).then(render)));
+  if (!sinReal()) { liveFail = 0; clearTimeout(liveRetry); }
   else if (liveFail === 0) { liveFail = 1; liveFailAt = Date.now(); liveRetry = setTimeout(refresh, 8000); }
   else if (Date.now() - liveFailAt >= 7000) liveFail = 2; // falló también el reintento (no otra consulta lanzada a la vez)
   lastAt = Date.now();
@@ -1791,19 +1805,18 @@ async function refresh() {
 
 function tick() {
   if (lastAt) {
-    // Edad real del dato más viejo de la pestaña (no de cuándo pulsaste Actualizar)
-    const ats = cfg[tab].map((x) => data[x.id] && data[x.id].at - (data[x.id].edad || 0) * 1000).filter(Boolean);
+    // Edad real del dato más viejo de la tarjeta (no de cuándo pulsaste Actualizar)
+    const ats = paradasVista().map((id) => data[id] && data[id].at - (data[id].edad || 0) * 1000).filter(Boolean);
     const s = Math.round((Date.now() - (ats.length ? Math.min.apply(null, ats) : lastAt)) / 1000);
-    const prog = cfg[tab].some((x) => data[x.id] && data[x.id].prog);
-    const err = cfg[tab].some((x) => data[x.id] && data[x.id].err);
-    // El estado de cada bus va en su tarjeta; aquí solo si la app está recibiendo datos.
+    // El estado de cada bus va en su tarjeta; aquí solo si llega la hora real del que se enseña.
     // Naranja a partir de 180 s (STALE_SHOW del Worker): con su caché de 60 s y el refresco de 30 s, 60–90 s es lo normal.
     const age = s < 5 ? 'ahora' : 'hace ' + (s < 120 ? s + ' s' : Math.round(s / 60) + ' min');
-    const u = $('upd'), txt = busy ? 'Actualizando…' : liveFail === 1 ? 'Sin hora real · probando otra vez…' : liveFail === 2 ? 'Sin hora real · Reintentar' : prog ? 'Sin hora real' : age;
-    u.className = 'upd' + (prog || err || liveFail || s >= 180 ? ' old' : '');
-    u.disabled = liveFail !== 2;
+    const sin = sinReal(), otra = sin && !busy && liveFail !== 1; // otra: se puede tocar para reintentar
+    const u = $('upd'), txt = busy ? 'Actualizando…' : otra ? 'Sin hora real · Reintentar' : sin ? 'Sin hora real · probando otra vez…' : age;
+    u.className = 'upd' + (sin || s >= 180 ? ' old' : '');
+    u.disabled = !otra;
     if (u.textContent !== txt) u.textContent = txt;
-    u.setAttribute('aria-label', liveFail === 2 ? 'No llegan las horas reales. Reintentar' : busy ? 'Actualizando' : prog || liveFail ? 'No llegan las horas reales' : 'Datos actualizados ' + age);
+    u.setAttribute('aria-label', busy ? 'Actualizando' : otra ? 'No llegan las horas reales. Reintentar' : sin ? 'No llegan las horas reales' : 'Datos actualizados ' + age);
   }
 }
 
