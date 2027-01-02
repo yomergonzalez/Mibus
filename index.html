@@ -1433,6 +1433,21 @@ function elLlegando(elegido, list, linea) {
   const b = llegaAntes(antes.concat(elegido));
   return b && b !== elegido ? b : suya || null;
 }
+// Yomer (2 ene): si ya estás en una parada, ¿de qué sirve que salga primero un bus que pasa a cuatro calles? El grande es el
+// de tu parada, aunque con otro llegues algo antes. Solo si con el otro llegas AQUI_CEDE min antes o más, manda ese.
+// «Estar en la parada» pide GPS fino: dentro de casa (65 m de error o más) no se sabe y se elige como siempre.
+const AQUI_M = 60, AQUI_CEDE = 10;
+function enElla(id) {
+  const base = walkBase(), q = posOf(id);
+  return !!base && !base.desde && !!q && here.acc <= AQUI_M && km(base.p, q) * 1000 <= AQUI_M;
+}
+function enTuParada(list) {
+  const mios = list.filter((b) => enElla(b.stop)); if (!mios.length) return null;
+  const mio = llegaAntes(mios) || mios[0], otro = llegaAntes(list);
+  if (!otro || otro === mio) return mio;
+  const llega = (b) => { const x = directFrom(b.stop)[Number(b.linea)]; return b.at + (x.bus + x.pie) * 60000; };
+  return llega(mio) - llega(otro) >= AQUI_CEDE * 60000 ? null : mio;
+}
 function pinDe(stops) {
   for (const x of store.paradas) if (stops.some((s) => Number(s.id) === Number(x.id))) return Number(x.id);
   return null;
@@ -1494,11 +1509,13 @@ function renderList(stops) {
   const pinned = pinDe(stops);
   const lPin = pinned == null ? null : (store.paradas.find((x) => String(x.id) === String(pinned)) || {}).linea;
   const enPin = pinned == null ? [] : (favs.some((b) => b.stop === pinned) ? favs : all).filter((b) => b.stop === pinned && !b.miss);
-  const atPin = lPin != null && enPin.some((b) => Number(b.linea) === Number(lPin)) ? enPin.filter((b) => Number(b.linea) === Number(lPin)).concat(enPin.filter((b) => Number(b.linea) !== Number(lPin))) : enPin;
+  // La parada donde estás va antes que una guardada que te pilla más lejos.
+  const mio = pinned != null && enElla(pinned) && enPin.length ? null : enTuParada(favs.filter((b) => !b.miss));
+  const atPin = mio ? [] : lPin != null && enPin.some((b) => Number(b.linea) === Number(lPin)) ? enPin.filter((b) => Number(b.linea) === Number(lPin)).concat(enPin.filter((b) => Number(b.linea) !== Number(lPin))) : enPin;
   // Con ubicación, el grande es el que antes te deja en el destino (si no, el primero al que llegas andando).
-  const first0 = atPin[0] || llegaAntes(favs.filter((b) => !b.miss)) || favs.find((b) => !b.miss) || favs[0];
+  const first0 = mio || atPin[0] || llegaAntes(favs.filter((b) => !b.miss)) || favs.find((b) => !b.miss) || favs[0];
   // Ronda 3 (P1): si el elegido es solo del horario y un bus en vivo igual de bueno pasa poco después, va ese.
-  const elegido = (first0 && first0.prog && !first0.miss && mejorVivo(first0, (atPin[0] ? atPin : favs).filter((b) => !b.miss))) || first0;
+  const elegido = (first0 && first0.prog && !first0.miss && mejorVivo(first0, (atPin[0] ? atPin : mio ? favs.filter((b) => b.stop === mio.stop) : favs).filter((b) => !b.miss))) || first0;
   // El que está llegando a esa parada, si la tienes al lado, se queda arriba hasta que se va; el elegido pasa a «Si pierdes este».
   const first = elLlegando(elegido, favs, atPin[0] ? lPin : undefined) || elegido;
   if (first && first !== elegido || cercaLlega(first)) { first.miss = false; first.quiza = true; }
@@ -1518,7 +1535,7 @@ function renderList(stops) {
   let hero = viaS ? viaHero(viaS) : '', sobre = hero ? viaHero.prox.html : '';
   if (first && !hero) {
     const sv = guardada(first.stop);
-    sobre = prox(first, fromPin ? 'Próximo en tu parada guardada' : hereOn && !first.miss && !first.quiza ? 'Próximo al que llegas' : 'Próximo bus');
+    sobre = prox(first, fromPin ? 'Próximo en tu parada guardada' : mio ? 'Próximo en tu parada' : hereOn && !first.miss && !first.quiza ? 'Próximo al que llegas' : 'Próximo bus');
     hero = '<section class="hero">' + leaveBox(first) + '<div class="fila">' + stopBtn(first.stop, first) + (sv ? estrellaBtn(first.stop) : guardarBtn(first.stop, first.linea)) + '</div>' + rideRow(first, atPin[0] ? '' : porQue(favs.filter((b) => !b.miss), first)) +
       (gone ? '<div class="then"><span>' + (gone.left <= 3 ? 'Está llegando, no te da tiempo:' : 'Antes pasa uno, no te da tiempo:') + '</span><span class="cual">' + chipDe(gone.linea) + tchip(gone) + '</span>' + '</div>' : '') +
       (sigVivo ? '<div class="vnote">Esta hora es la del horario y puede variar. El siguiente con hora real: ' + hhmm(sigVivo.at) + '</div>' : '') +
@@ -1538,7 +1555,7 @@ function renderList(stops) {
     const lead = bs.find((b) => b.fav) || bs[0];
     const key = lead ? lead.left : Infinity;
     return { s: s, lines: lines, lead: lead, key: key, missed: all.some((b) => b.stop === s.id && b.miss && b.fav) };
-  }).sort((a, b) => ((b.s.id === pinned) - (a.s.id === pinned)) || a.key - b.key);
+  }).sort((a, b) => (mio ? (b.s.id === mio.stop) - (a.s.id === mio.stop) : 0) || ((b.s.id === pinned) - (a.s.id === pinned)) || a.key - b.key);
   const card = (g) => {
     const d = data[g.s.id];
     let body;
@@ -3743,6 +3760,21 @@ function tempSel(d) {
   }
   return d;
 }
+// Las paradas donde ya estás y desde las que vas directo a `d`: [{ id, lines, total }]. El sentido lo mira el planificador,
+// así que la de enfrente, que va al revés, no sale.
+function directasAqui(o, d) {
+  if (!LIB || !o.aqui || !stHere() || here.acc > AQUI_M) return [];
+  return LIB.P.porParadaDeSubida(LIB.P.opcionesDirectas(o.pos, d.pos, { radioOrigenM: AQUI_M, radioDestinoM: 400 }))
+    .map((g) => ({ id: Number(g.parada.id), lines: g.opciones.map((x) => Number(x.linea)), total: g.total }));
+}
+// La parada donde estás, siempre entre las del viaje (tempSel solo deja las más rápidas). Un viaje con cambio que sale de
+// otro sitio se quita: la tarjeta del cambio iría por delante de tu bus directo. Salvo que gane por AQUI_CEDE min o más.
+function conTuParada(ida, aqui, via) {
+  if (!aqui.length) return ida;
+  const mejorVia = via.length ? Math.min.apply(null, via.map((x) => x.best.total)) : Infinity;
+  const out = ida.filter((s) => !s.via || mejorVia + AQUI_CEDE <= aqui[0].total), faltan = aqui.filter((a) => !out.some((s) => !s.via && s.id === a.id));
+  return faltan.map((a) => ({ id: a.id, lines: a.lines })).concat(out).slice(0, Math.max(TEMP_MAX, out.length));
+}
 // Sales de donde vas: se dice por qué (tu ubicación o el punto que elegiste) y se deja cambiar sin volver a elegir destino.
 const YA_ESTAS_KM = 0.06;
 function yaEstas(o, d) {
@@ -3763,6 +3795,9 @@ async function goTo(d, anyway, sinEsperar) {
     const a = endPos(t, 'origen'), b = endPos(t, 'destino'); if (!a || !b) continue;
     const ida = km(o.pos, a) <= CERCA_INICIO_KM && km(d.pos, b) <= CERCA_DESTINO_KM;
     const vta = km(o.pos, b) <= CERCA_INICIO_KM && km(d.pos, a) <= CERCA_DESTINO_KM;
+    // Estás en una parada que te lleva y no es de las de ese trayecto: se calcula desde aquí, con ella.
+    const aqui = directasAqui(o, d);
+    if ((ida || vta) && aqui.length && !t[ida ? 'ida' : 'vuelta'].some((s) => aqui.some((a) => a.id === Number(s.id)))) break;
     if (ida || vta) { uso('ruta_ok'); addRecent(d); closeHome(); focoRes = Date.now(); setTrip(t.id, ida ? 'ida' : 'vuelta'); window.scrollTo(0, 0); return; }
   }
   if (km(o.pos, d.pos) <= YA_ESTAS_KM) { H.msg = yaEstas(o, d); hBody(); $('home').scrollTop = 0; return; }
@@ -3773,7 +3808,7 @@ async function goTo(d, anyway, sinEsperar) {
   const pl = planear(o.pos, d.pos, null, null, anyway);
   addRecent(d);
   if (!anyway) usoDestino(d);
-  const ida = chosenStops(tempSel(pl.ida));
+  const ida = conTuParada(chosenStops(tempSel(pl.ida)), directasAqui(o, d), pl.ida.via.list);
   if (!ida.length) { uso(pl.slower || pl.walkMin <= 15 ? 'ruta_mejor_andando' : 'ruta_sin_bus'); H.msg = sinBus(pl, d); hBody(); $('home').scrollTop = 0; return; }
   // Las opciones con cambio no miran si andando llegas antes (p. ej. casa → Praza das Conchiñas, a una calle).
   const best = Math.min.apply(null, pl.opts.map((x) => x.best.total));
