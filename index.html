@@ -337,7 +337,7 @@ main{max-width:640px;margin:0 auto;padding:10px 10px 14px;display:grid;gap:10px}
 .ride>span:nth-child(2){flex:1;min-width:0}.ride b{display:block;font-size:15px;font-weight:700}.ride small{display:block;font-size:13px;color:var(--mute)}
 .stpb>svg{flex:none;color:var(--mute)}
 .stopb{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:44px;margin:-11px 0 -11px -14px;padding:0 0 0 14px;border:0;background:transparent;color:inherit;font:inherit;text-align:left}
-.stopb .ic{color:var(--redtx)!important}.stopb .sc{flex:none;color:var(--mute);width:14px;height:14px}
+.stopb .ic{color:var(--redtx)!important}
 #stsheet .pane{gap:12px;padding-top:8px}#stsheet [hidden]{display:none!important}
 .smapw{position:relative;height:290px;max-height:42vh;border-radius:16px;overflow:hidden;background:light-dark(#eef0f2,#2a2d33)}
 .smap{position:absolute;inset:0}
@@ -1269,7 +1269,6 @@ const ICON = {
   flag: '<svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-bandera"/></svg>',
   chev: '<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>'
 };
-const ICON_CHEVR = '<svg class="sc" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
 // «📍 Ronda de Nelle 109 ›» en la tarjeta grande: abre el mapa, con los metros y lo que pone el bus (Yomer, 27 dic: menos texto).
 // Debajo, lo que andas hasta ella (Yomer, 28 dic): antes iba en una fila «Sal en X min» que quitaba protagonismo a los minutos.
 function stopBtn(id, b) {
@@ -1639,7 +1638,7 @@ function renderList(stops) {
       return '<div class="ln' + (x.fav ? '' : ' other') + '"><div class="chip" style="--lc:' + li.c + '" aria-hidden="true">' + esc(li.n) + '</div><div class="ts" role="list" aria-label="Línea ' + esc(li.n) + '">' + x.list.map(tli).join('') + '</div></div>';
     }).join('');
     const on = g.s.id === pinned;
-    return '<section class="stop' + (on ? ' pinned' : '') + '"><h3><button class="stopb" data-map="' + g.s.id + '" aria-haspopup="dialog" aria-label="Ver ' + esc(stopName(g.s.id)) + ' en el mapa">' + ICON.pin + '<span class="nm">' + esc(shortName(g.s.id)) + '</span>' + ICON_CHEVR + '</button>' + goShort(g.s.id) +
+    return '<section class="stop' + (on ? ' pinned' : '') + '"><h3><button class="stopb" data-map="' + g.s.id + '" aria-haspopup="dialog" aria-label="Ver ' + esc(stopName(g.s.id)) + ' en el mapa">' + ICON.pin + '<span class="nm">' + esc(shortName(g.s.id)) + '</span></button>' + goShort(g.s.id) +
       (stops.length > 1 ? '<button class="pinb" data-save="' + g.s.id + '"' + (g.lead ? ' data-sl="' + esc(g.lead.linea) + '"' : '') + ' aria-pressed="' + guardada(g.s.id) + '" aria-label="' + (guardada(g.s.id) ? 'Quitar de Mis paradas ' : 'Guardar en Mis paradas ') + esc(stopName(g.s.id)) + '">' + ICON.star + '</button>' : '') + '</h3>' + body + ocultasHtml(g.s.id, ocultas[g.s.id]) + '</section>';
   };
   const missed = favs.filter((b) => b.miss && !shown.has(b));
