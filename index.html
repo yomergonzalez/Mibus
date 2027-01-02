@@ -75,6 +75,8 @@ h1.brand svg{flex:none;margin:-2px 0 -4px -3px}
 .hcerca{display:flex;align-items:center;gap:6px;margin:10px auto 0;min-height:44px;padding:0 4px;border:0;background:none;color:#fff;font:700 15px Texto,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.hcerca svg{flex:none;color:#2bd47d}.hcerca[hidden]{display:none}
 .lst>.hrow>span.hi.stop,.hi.stop{background:light-dark(#e6f7ee,#173a28);color:light-dark(#11804a,#2bd47d)}
 .hrow{min-height:60px}.hrow>.ht{flex:1;min-width:0}.hrow>svg{flex:none;color:var(--mute)}
+/* El día, a la derecha del nombre: cada reciente ocupa una línea (Yomer, 2 ene). Si no cabe (nombre largo, letra grande), baja él solo. */
+.lst>.hrow.dia{min-height:52px;padding-top:6px;padding-bottom:6px}.hrow.dia>.ht{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px}
 .lst>.hrow>span.hi,.hi{flex:none;width:36px;height:36px;border-radius:18px;display:grid;place-items:center;background:var(--bg);color:var(--mute)}.hi.home{background:var(--soft);color:var(--redtx)}
 .hadd{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:0 14px;border:1.5px dashed light-dark(#c9c9d1,#44444c);border-radius:16px;background:transparent;color:var(--ink);font:inherit;text-align:left}
 .hadd b{display:block;font-size:16px}.hadd small{display:block;font-size:13px;color:var(--mute)}
@@ -2284,7 +2286,7 @@ function hzElige(k) {
 function hzLista() {
   const box = $('hzplist'), otro = HZ.pick === 'd' ? HZ.o : HZ.d, lejos = (x) => x && x.pos && !(otro && km(x.pos, otro.pos) <= CERCA_DESTINO_KM);
   HZ.rows = [];
-  const grupo = (t, xs, ico, sub) => (xs.length ? (t ? '<div class="lab">' + t + '</div>' : '') + '<div class="lst">' + xs.map((x) => '<button class="hrow" data-hzr="' + (HZ.rows.push(x) - 1) + '">' + (ico ? '<span class="hi">' + ico(x) + '</span>' : '') + '<span class="ht"><b>' + esc(x.nombre === 'Aquí' ? 'Usar mi ubicación' : x.nombre) + '</b><small>' + esc(sub(x)) + '</small></span></button>').join('') + '</div>' : '');
+  const grupo = (t, xs, ico, sub) => (xs.length ? (t ? '<div class="lab">' + t + '</div>' : '') + '<div class="lst">' + xs.map((x) => '<button class="hrow' + (x.at ? ' dia' : '') + '" data-hzr="' + (HZ.rows.push(x) - 1) + '">' + (ico ? '<span class="hi">' + ico(x) + '</span>' : '') + '<span class="ht"><b>' + esc(x.nombre === 'Aquí' ? 'Usar mi ubicación' : x.nombre) + '</b><small>' + esc(sub(x)) + '</small></span></button>').join('') + '</div>' : '');
   if (HZ.q.trim()) { pinta(box, grupo('', HZ.res.filter(lejos), null, tipoTxt) || '<p class="note">' + (HZ.busca || !LIB ? 'Buscando…' : HZ.fallo ? NO_BUSCO : 'Sin resultados. Prueba con el nombre de la calle o de un sitio conocido.') + '</p>'); return; }
   const aqui = HZ.pick === 'o' ? [origin()].filter((x) => lejos(x) && x.aqui) : [];
   const g = lugares().filter((x) => lejos(x) && !(aqui[0] && aqui[0].nombre === x.nombre));
@@ -3746,7 +3748,7 @@ function hBody() {
   // para salir de uno de tus destinos, se busca arriba.
   const salida = (x) => x.sub !== DESTINO_G && !fuera(x.pos) && !yaEsta(x) && !(H.pend && km(H.pend.pos, x.pos) <= CERCA_DESTINO_KM);
   H.ors = H.pick && !H.casa ? sinRepetir(store.origenes, todos.filter(salida)).filter((x) => !fuera(x.pos) && !yaEsta(x)) : [];
-  if (H.ors.length) h += '<div class="lab">Últimos puntos de salida</div><div class="lst">' + H.ors.map((x, i) => '<button class="hrow" data-o="' + i + '"><span class="hi">' + IC_CLOCK + '</span><span class="ht"><b>' + esc(x.nombre) + '</b><small>' + esc(cuando(x.at)) + '</small></span></button>').join('') + '</div>';
+  if (H.ors.length) h += '<div class="lab">Últimos puntos de salida</div><div class="lst">' + H.ors.map((x, i) => '<button class="hrow dia" data-o="' + i + '"><span class="hi">' + IC_CLOCK + '</span><span class="ht"><b>' + esc(x.nombre) + '</b><small>' + esc(cuando(x.at)) + '</small></span></button>').join('') + '</div>';
   H.rows = todos.filter((x) => (!H.pick || H.casa || salida(x)) && !(yo && !H.pick && km(yo, x.pos) <= CERCA_DESTINO_KM)).sort((a, b) => esCasa(b.nombre) - esCasa(a.nombre));
   const rows = H.rows.map((x, i) => {
     const casa = esCasa(x.nombre);
@@ -3759,7 +3761,7 @@ function hBody() {
   if (rows.length) h += '<div class="mphead" data-mira="guardados"><div class="lab">' + (H.pick && !H.casa ? 'Salir desde' : 'Guardados') + '</div>' + (H.pick ? '' : '<button class="mped" data-h="lugar" aria-label="Añadir un sitio">Añadir</button>') + '</div><div class="lst">' + rows.join('') + '</div>';
   if (!H.pick) {
     H.rec = sinRepetir(store.recent, todos).filter((r) => !(yo && km(yo, r.pos) <= CERCA_DESTINO_KM)).slice(0, RECIENTES_MAX);
-    if (H.rec.length) h += '<div class="lab" data-mira="recientes">Recientes</div><div class="lst">' + H.rec.map((r, i) => '<button class="hrow" data-r="' + i + '"><span class="hi">' + IC_CLOCK + '</span><span class="ht"><b>' + esc(r.nombre) + '</b><small>' + esc(cuando(r.at)) + '</small></span></button>').join('') + '</div>';
+    if (H.rec.length) h += '<div class="lab" data-mira="recientes">Recientes</div><div class="lst">' + H.rec.map((r, i) => '<button class="hrow dia" data-r="' + i + '"><span class="hi">' + IC_CLOCK + '</span><span class="ht"><b>' + esc(r.nombre) + '</b><small>' + esc(cuando(r.at)) + '</small></span></button>').join('') + '</div>';
   }
   // Las líneas, debajo de lo tuyo y encima de los sugeridos: al final quedaban a dos pantallas (Yomer, 30 dic). En una sola
   // fila que se desliza: en la cuadrícula empujaban los destinos fuera de la pantalla (Yomer, 30 nov).
