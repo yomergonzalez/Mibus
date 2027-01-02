@@ -154,7 +154,7 @@ h1.brand svg{flex:none;margin:-2px 0 -4px -3px}
 .dsel{flex:1;min-width:0;display:grid;gap:4px;min-height:66px;padding:10px 4px 10px 14px;border:0;background:transparent;color:var(--ink);text-align:left;font:inherit}
 .dsel b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dsel .dl{display:flex;align-items:center;gap:4px;min-width:0}.dsel .chip{flex:none;min-width:28px;height:22px;font-size:12px;padding:0 5px}
-.dsel small{margin-left:4px;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dsel>small{margin-left:0!important}.dsel small{margin-left:4px;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tedit{flex:none;align-self:center;display:grid;place-items:center;width:44px;height:44px;margin-right:6px;border:0;border-radius:12px;background:transparent;color:var(--mute)}
 .tedit.armed{width:auto;height:36px;margin-right:10px;padding:0 14px;border-radius:18px;background:var(--red);color:#fff;font:800 14px Texto,system-ui,sans-serif}
 .dadd{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 14px;border:0;border-radius:16px;background:var(--card);color:var(--ink);font:800 16px Texto,system-ui,sans-serif;text-align:left;box-shadow:0 1px 2px rgba(0,0,0,.05)}
@@ -974,9 +974,13 @@ function renderTrip() {
     $('swaplbl').textContent = 'Ver la vuelta'; $('plan').hidden = true; return;
   }
   const n = names(cfg), home = cfg.temp ? (store.trips[0] && store.trips[0].origen.nombre) : cfg.origen.nombre;
-  const ruta = '<span class="from">' + esc(n.from) + '</span><span class="tol">' + RARROW + '<span class="to">' + esc(n.to) + '</span>' + (solo ? CHEV : '') + '</span>';
-  pinta($('route'), solo ? '<button class="rb" data-more="1" aria-haspopup="dialog" aria-label="De ' + esc(n.from) + ' a ' + esc(n.to) + '. Ver tus trayectos">' + ruta + '</button>' : ruta);
-  if (solo) $('route').removeAttribute('aria-label'); else $('route').setAttribute('aria-label', 'De ' + n.from + ' a ' + n.to);
+  // «Trabajo» solo no dice a dónde vas: con él va el sitio («El Corte Inglés»).
+  const e = tripEnds(), sf = sitioDe(n.from, e.from), st = sitioDe(n.to, e.to), dicho = (x, s) => x + (s ? ' (' + s + ')' : '');
+  const ruta = '<span class="from">' + (sf ? '<span>' + esc(n.from) + '</span> · <span>' + esc(sf) + '</span>' : esc(n.from)) + '</span><span class="tol">' + RARROW + '<span class="to">' + esc(n.to) + '</span>' + (solo ? CHEV : '') + '</span>' +
+    (st ? '<span class="from sit">' + esc(st) + '</span>' : '');
+  const deA = 'De ' + dicho(n.from, sf) + ' a ' + dicho(n.to, st);
+  pinta($('route'), solo ? '<button class="rb" data-more="1" aria-haspopup="dialog" aria-label="' + esc(deA) + '. Ver tus trayectos">' + ruta + '</button>' : ruta);
+  if (solo) $('route').removeAttribute('aria-label'); else $('route').setAttribute('aria-label', deA);
   const key = store.trips.map((t) => t.id + t.origen.nombre + t.destino.nombre).join('|') + cfg.id;
   if ($('drow').dataset.k !== key) {
     $('drow').dataset.k = key;
@@ -1795,8 +1799,8 @@ function openSheet() {
   $('triplist').innerHTML = store.trips.map((t) => {
     const on = t === cfg, seen = new Set();
     const lines = [].concat(...t[tab].map((s) => s.lines || [])).map(lineInfo).filter((li) => !seen.has(li.n) && seen.add(li.n));
-    const sub = t[tab].map((s) => shortName(s.id)).join(' · ');
-    return '<div class="drw' + (on ? ' on' : '') + '"><button class="dsel" data-trip="' + esc(t.id) + '" aria-pressed="' + on + '"><b>' + esc(t.destino.nombre) + '</b>' +
+    const sub = t[tab].map((s) => shortName(s.id)).join(' · '), sitio = sitioDe(t.destino.nombre, endPos(t, 'destino'));
+    return '<div class="drw' + (on ? ' on' : '') + '"><button class="dsel" data-trip="' + esc(t.id) + '" aria-pressed="' + on + '"><b>' + esc(t.destino.nombre) + '</b>' + (sitio ? '<small>' + esc(sitio) + '</small>' : '') +
       '<span class="dl">' + lines.map((li) => '<span class="chip" style="--lc:' + li.c + '">' + esc(li.n) + '</span>').join('') +
       '<small>' + esc((one ? '' : 'desde ' + t.origen.nombre + ' · ') + (sub || 'Sin paradas')) + '</small></span></button>' +
       '<button class="tedit" data-del="' + esc(t.id) + '" aria-label="Eliminar ' + esc(t.destino.nombre) + '">' + TRASH + '</button></div>';
@@ -2246,8 +2250,8 @@ function hzViaje() {
   return (HZ.tr = { t: { id: 'hz', temp: true, origen: o, destino: d, ida: chosenStops(tempSel(pl.ida)), vuelta: [] }, dir: 'ida', pl });
 }
 function hzFilas() {
-  const o = HZ.o, d = HZ.d, fila = (k, l, n) => '<button class="hrow" data-hzp="' + k + '"><span class="ht"><small>' + l + '</small><b>' + esc(n) + '</b></span><span class="hzcam">' + (n === 'Elige' ? '' : 'Cambiar') + '</span></button>';
-  pinta($('hzviaje'), fila('o', o && o.aqui && o.nombre === 'Aquí' ? 'Sales de donde estás ahora' : 'Sales de', !o ? 'Elige' : o.nombre === 'Aquí' ? o.cerca || 'Tu ubicación' : o.nombre) + fila('d', 'Vas a', d ? d.nombre : 'Elige'));
+  const o = HZ.o, d = HZ.d, fila = (k, l, n, s) => '<button class="hrow" data-hzp="' + k + '"><span class="ht"><small>' + l + '</small><b>' + esc(n) + '</b>' + (s ? '<small>' + esc(s) + '</small>' : '') + '</span><span class="hzcam">' + (n === 'Elige' ? '' : 'Cambiar') + '</span></button>';
+  pinta($('hzviaje'), fila('o', o && o.aqui && o.nombre === 'Aquí' ? 'Sales de donde estás ahora' : 'Sales de', !o ? 'Elige' : o.nombre === 'Aquí' ? o.cerca || 'Tu ubicación' : o.nombre) + fila('d', 'Vas a', d ? d.nombre : 'Elige', d ? sitioDe(d.nombre, d.pos) : ''));
 }
 // Elegir el destino ('d') o la salida ('o') sin salir del panel; '' vuelve.
 function hzElige(k) {
@@ -2266,7 +2270,7 @@ function hzLista() {
   const aqui = HZ.pick === 'o' ? [origin()].filter((x) => lejos(x) && x.aqui) : [];
   const g = lugares().filter((x) => lejos(x) && !(aqui[0] && aqui[0].nombre === x.nombre)), fuera = (x) => lejos(x) && !g.some((y) => km(y.pos, x.pos) < 0.15);
   pinta(box, grupo('', aqui, () => ICON_NAV, (x) => (x.nombre === 'Aquí' ? x.cerca || 'Donde estás ahora' : 'Donde estás ahora')) +
-    grupo('Guardados', g, (x) => (esCasa(x.nombre) ? IC_HOME : icoSitio(x.nombre, IC_STAR)), (x) => x.sub) +
+    grupo('Guardados', g, (x) => (esCasa(x.nombre) ? IC_HOME : icoSitio(x.nombre, IC_STAR)), subLugar) +
     grupo(HZ.pick === 'd' ? 'Recientes' : 'Últimos puntos de salida', (HZ.pick === 'd' ? store.recent : store.origenes).filter(fuera).slice(0, 5), () => IC_CLOCK, (x) => cuando(x.at)));
 }
 function hzBusca() {
@@ -2936,7 +2940,7 @@ function ensureLibs() {
     fetch(PAGES + 'gtfs/meta.json').then((r) => r.json()),
     fetch(PAGES + 'gtfs/routes.json').then((r) => r.json()),
   ]), 15000).then((x) => (LIB = { P: window.MiBusPlanner.crear({ meta: x[2], routes: x[3] }), B: window.MiBusBuscador, meta: x[2] }))
-    .catch((e) => { libs = null; throw e; });
+    .then((l) => { apuntaSitios(); return l; }).catch((e) => { libs = null; throw e; });
   return libs;
 }
 const ICON_PIN = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sitio"/></svg>';
@@ -2954,7 +2958,7 @@ function openWizard(o) {
   W = { step: 1, mode: 'loc', origen: null, destino: null, q: '', res: [], locating: false, err: '', opts: null, ida: null, vta: null, nombre: '', trip: o.trip || null, lib: null };
   if (W.trip) {
     W.origen = { nombre: W.trip.origen.nombre, pos: endPos(W.trip, 'origen') };
-    W.destino = { nombre: W.trip.destino.nombre, pos: endPos(W.trip, 'destino') };
+    W.destino = { nombre: W.trip.destino.nombre, pos: endPos(W.trip, 'destino'), lugar: W.trip.destino.lugar };
     W.nombre = W.trip.destino.nombre; W.step = 3;
   } else if (o.desde && endPos(o.desde, 'origen')) {
     // «＋ Nuevo» desde los chips: sales del mismo sitio que el trayecto abierto; vamos directos a «¿a dónde vas?».
@@ -3135,7 +3139,7 @@ function wSave() {
   const ida = chosenStops(W.ida);
   if (!ida.length) return;
   const nombre = (W.nombre || W.destino.nombre || '').trim().slice(0, 40) || 'Destino';
-  const d = { origen: { nombre: (W.origen.nombre || '').trim().slice(0, 40) || 'Casa', pos: W.origen.pos }, destino: { nombre, pos: W.destino.pos }, ida, vuelta: chosenStops(W.vta) };
+  const d = { origen: { nombre: (W.origen.nombre || '').trim().slice(0, 40) || 'Casa', pos: W.origen.pos }, destino: conLugar({ nombre, pos: W.destino.pos }, W.trip ? W.destino.lugar : W.destino.nombre), ida, vuelta: chosenStops(W.vta) };
   let t = W.trip;
   if (t) Object.assign(t, d); else { t = Object.assign({ id: 't' + Date.now().toString(36) }, d); store.trips.push(t); }
   closeWizard();
@@ -3373,10 +3377,43 @@ function streetNear(p) {
 }
 // Lugares con nombre: los que guardaste (Casa) y los extremos de tus destinos guardados.
 const DESTINO_G = 'Destino guardado';
+// «Trabajo», «Clase»… los pone la app de un toque al guardar y tapaban el nombre del sitio: El Corte Inglés ya no salía ni
+// en Recientes ni en Sugeridos, y parecía perdido (Carlos, 2 ene). El sitio se guarda en `lugar` y sale siempre debajo.
+const PROPIO = /^(trabajo|curro|oficina|work|job|clase|cole|colegio|insti|uni|class|school|gimnasio|gym)$/i;
+const MISMO_SITIO_KM = 0.05;
+function conLugar(d, sitio) { return sitio && norm(sitio) !== norm(d.nombre) ? Object.assign(d, { lugar: sitio }) : d; }
+function sitioDe(nombre, pos) {
+  if (!pos || !nombre || esCasa(nombre)) return '';
+  const es = (e, p) => e.lugar && p && norm(e.nombre) === norm(nombre) && km(p, pos) < 0.3;
+  const l = store.lugares.find((x) => es(x, x.pos)); if (l) return l.lugar;
+  const t = store.trips.find((x) => es(x.destino, endPos(x, 'destino'))); return t ? t.destino.lugar : '';
+}
+// Debajo del nombre, en las listas: el sitio; si no se sabe, por dónde cae; si no, qué es.
+function subLugar(x) {
+  const calle = !x.sitio && PROPIO.test(x.nombre.trim()) ? streetNear(x.pos) : '';
+  return x.sitio || (calle ? 'Cerca de ' + calle : x.sub);
+}
+// Los guardados de antes no llevan el sitio: se busca una vez entre los conocidos, tus otros destinos y lo que buscaste.
+// Solo para «Trabajo» y parecidos: en los demás, un sitio de al lado confundiría.
+function sinSitio() {
+  return store.lugares.map((x) => [x, x.pos]).concat(store.trips.map((t) => [t.destino, endPos(t, 'destino')]))
+    .filter(([x, p]) => p && x.lugar == null && PROPIO.test(String(x.nombre).trim()));
+}
+function apuntaSitios() {
+  const faltan = sinSitio(); if (!faltan.length || !LIB) return;
+  const otros = [].concat(LIB.B.populares(''), store.trips.map((t) => ({ nombre: t.destino.nombre, pos: endPos(t, 'destino') })), store.recent.filter((r) => r && r.tipo !== 'parada'))
+    .filter((r) => r.pos && r.nombre && !esCasa(r.nombre) && !PROPIO.test(r.nombre.trim()));
+  for (const [x, p] of faltan) {
+    // Los trayectos de la primera versión no tienen punto, solo el centro de sus paradas: se mira un poco más lejos.
+    const r = otros.find((y) => km(y.pos, p) <= (x.pos ? MISMO_SITIO_KM : CERCA_DESTINO_KM));
+    x.lugar = r ? r.nombre : '';
+  }
+  save(); renderTrip();
+}
 function lugares() {
   const out = [], add = (nombre, pos, sub) => {
     if (!pos || !nombre || out.some((x) => norm(x.nombre) === norm(nombre) && km(x.pos, pos) < 0.3)) return;
-    out.push({ nombre, pos, sub });
+    out.push({ nombre, pos, sub, sitio: sitioDe(nombre, pos) });
   };
   for (const l of store.lugares) add(l.nombre, l.pos, 'Lugar guardado');
   for (const t of store.trips) add(t.origen.nombre, endPos(t, 'origen'), 'Lugar guardado');
@@ -3653,7 +3690,7 @@ function hBody() {
   H.rows = todos.filter((x) => (!H.pick || H.casa || salida(x)) && !(yo && !H.pick && km(yo, x.pos) <= CERCA_DESTINO_KM)).sort((a, b) => esCasa(b.nombre) - esCasa(a.nombre));
   const rows = H.rows.map((x, i) => {
     const casa = esCasa(x.nombre);
-    return '<button class="hrow" data-g="' + i + '"><span class="hi' + (casa ? ' home' : '') + '">' + (casa ? IC_HOME : icoSitio(x.nombre, IC_STAR)) + '</span><span class="ht"><b>' + esc(casa && !H.pick ? 'Volver a casa' : x.nombre) + '</b><small>' + esc(casa ? 'Casa' : x.sub) + '</small></span>' + ICON.chev + '</button>';
+    return '<button class="hrow" data-g="' + i + '"><span class="hi' + (casa ? ' home' : '') + '">' + (casa ? IC_HOME : icoSitio(x.nombre, IC_STAR)) + '</span><span class="ht"><b>' + esc(casa && !H.pick ? 'Volver a casa' : x.nombre) + '</b><small>' + esc(casa ? 'Casa' : subLugar(x)) + '</small></span>' + ICON.chev + '</button>';
   });
   // «Guarda un sitio» (Yomer, 30 nov): casa, trabajo, clase… no solo la casa; el nombre se elige en el paso siguiente.
   const addCasa = !H.pick ? '<button class="hadd" data-h="lugar" data-mira="guardar"><i>' + IC_PLUS + '</i><span><b>Guarda un sitio</b><small>' + (hayCasa ? 'Trabajo, clase… para ir con un toque' : sh ? 'Tu casa, tu trabajo… para ir con un toque desde donde estés' : 'Escribe la dirección y ve con un toque') + '</small></span></button>' : '';
@@ -3661,7 +3698,7 @@ function hBody() {
   // Con sitios guardados, la tarjeta «Guarda un sitio» sobra (Yomer, 30 dic): salen ellos y un «Añadir» pequeño.
   if (rows.length) h += '<div class="mphead" data-mira="guardados"><div class="lab">' + (H.pick && !H.casa ? 'Salir desde' : 'Guardados') + '</div>' + (H.pick ? '' : '<button class="mped" data-h="lugar" aria-label="Añadir un sitio">Añadir</button>') + '</div><div class="lst">' + rows.join('') + '</div>';
   if (!H.pick) {
-    H.rec = store.recent.filter((r) => r && r.pos && !todos.some((x) => km(x.pos, r.pos) < 0.15) && !(yo && km(yo, r.pos) <= CERCA_DESTINO_KM)).slice(0, 4);
+    H.rec = store.recent.filter((r) => r && r.pos && !todos.some((x) => km(x.pos, r.pos) < ([x.nombre, x.sitio].some((n) => norm(n) === norm(r.nombre)) ? 0.15 : MISMO_SITIO_KM)) && !(yo && km(yo, r.pos) <= CERCA_DESTINO_KM)).slice(0, 4);
     if (H.rec.length) h += '<div class="lab" data-mira="recientes">Recientes</div><div class="lst">' + H.rec.map((r, i) => '<button class="hrow" data-r="' + i + '"><span class="hi">' + IC_CLOCK + '</span><span class="ht"><b>' + esc(r.nombre) + '</b><small>' + esc(cuando(r.at)) + '</small></span></button>').join('') + '</div>';
   }
   // Las líneas, debajo de lo tuyo y encima de los sugeridos: al final quedaban a dos pantallas (Yomer, 30 dic). En una sola
@@ -3859,6 +3896,8 @@ function svCheck() {
   for (const b of bs) b.setAttribute('aria-pressed', lugar ? b === (igual || (v ? bs.find((x) => !x.dataset.n) : null)) : false);
   if (lugar) $('sv-n').textContent = esCasa(v) ? 'Lo usamos como punto de salida y para «Volver a casa».' : 'Así lo verás en Guardados. Puedes cambiarlo.';
   else $('sv-n').textContent = 'Así lo verás en tus destinos. Puedes cambiarlo.';
+  const sitio = lugar ? SV.at && SV.at.nombre : cfg.destino.nombre;
+  if (v && sitio && !esCasa(v) && norm(v) !== norm(sitio)) $('sv-n').textContent = 'Debajo saldrá también «' + sitio + '».';
 }
 function closeSave() {
   capa('svsheet', false); const f = SV && SV.from; SV = null;
@@ -3879,7 +3918,7 @@ $('svok').onclick = () => {
   const n = $('svname').value.trim().slice(0, 40); if (!n || !SV) return;
   if (SV.mode === 'lugar') {
     const h = SV.at ? { p: SV.at.pos } : stHere(); if (!h) return;
-    store.lugares = store.lugares.filter((l) => norm(l.nombre) !== norm(n)).concat({ nombre: n, pos: h.p });
+    store.lugares = store.lugares.filter((l) => norm(l.nombre) !== norm(n)).concat(conLugar({ nombre: n, pos: h.p }, SV.at && SV.at.nombre));
     // Tus destinos que salen de aquí (guardados como «Rda. de Nelle») pasan a salir de «Casa».
     const otros = new Set(store.lugares.map((l) => norm(l.nombre)));
     for (const t of store.trips) { const a = endPos(t, 'origen'); if (a && km(a, h.p) <= CERCA_DESTINO_KM && !otros.has(norm(t.origen.nombre))) t.origen.nombre = n; }
@@ -3887,7 +3926,7 @@ $('svok').onclick = () => {
   }
   const T = cfg; if (!T.temp) { closeSave(); return; }
   const o = T.origen;
-  const t = { id: 't' + Date.now().toString(36), origen: { nombre: o.nombre !== 'Aquí' ? o.nombre : (o.cerca || 'Mi ubicación'), pos: o.pos }, destino: Object.assign({ nombre: n, pos: T.destino.pos }, norm(n) !== norm(T.destino.nombre) ? { lugar: T.destino.nombre } : {}), ida: T.ida, vuelta: T.vuelta };
+  const t = { id: 't' + Date.now().toString(36), origen: { nombre: o.nombre !== 'Aquí' ? o.nombre : (o.cerca || 'Mi ubicación'), pos: o.pos }, destino: conLugar({ nombre: n, pos: T.destino.pos }, sitioDe(T.destino.nombre, T.destino.pos) || T.destino.nombre), ida: T.ida, vuelta: T.vuelta };
   store.trips.push(t); SV = null; capa('svsheet', false);
   setTrip(t.id, tab);
   toast('Guardado en tus destinos');
@@ -3959,6 +3998,7 @@ try {
     ensureLibs().then((l) => { const d = l.B.destino(ir); if (d) { openHome(); hPick(d); } }).catch(() => {});
   }
 } catch (e) {}
+if (sinSitio().length) ensureLibs().catch(() => {}); // los «Trabajo» de antes, con su sitio
 setInterval(refresh, 30000);
 setInterval(() => { if (!document.hidden) autoTab(); }, 20000); // al ir andando a la parada, que se entere de que ya llegaste
 setInterval(() => { tick(); }, 1000);

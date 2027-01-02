@@ -319,6 +319,7 @@
     [/^(\d+) destinos más$/, '$1 more destinations'],
     [/^Paradas cerca de (.+)$/, function (_, x) { return 'Stops near ' + P(x); }],
     [/^Cerca de (.+), con bus directo a (.+)$/, function (_, a, b) { return 'Near ' + P(a) + ', with a direct bus to ' + P(b); }],
+    [/^Debajo saldrá también «(.+)»\.$/, function (_, x) { return '“' + P(x) + '” will also show below it.'; }],
     [/^Cerca de (.+)$/, function (_, x) { return 'Near ' + P(x); }],
     [/^El (\w+) de las (\d\d:\d\d) no llega al (\w+) de las (\d\d:\d\d)\. Mejor ve andando hasta su parada\.$/, 'The $1 at $2 doesn’t make the $3 at $4. Better walk to its stop.'],
     [/^Ahora no hay ningún (\w+) que llegue a tiempo\.$/, 'No $1 gets there in time right now.'],
