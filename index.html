@@ -306,7 +306,7 @@ main{max-width:640px;margin:0 auto;padding:10px 10px 14px;display:grid;gap:10px}
 .vfoot{border-top:1px solid var(--line);padding-top:10px;font-size:14px;color:var(--mute)}.vfoot b{color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.vleg i{animation:none}}
 .locbtn{background:light-dark(#f3f3f6,#26262c);color:var(--ink)}.locbtn b{font-size:15px}.locbtn small{color:var(--mute)}.locbtn .ic{color:var(--redtx)}
-.gh{font-size:13px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.08em;margin:10px 6px -2px}
+.gh{font-size:13px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.08em;margin:var(--baja,10px) 6px -2px}
 .stop{background:var(--card);border-radius:18px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.05)}
 .stop>h3{margin:0;display:flex;align-items:center;gap:8px;padding:11px 14px;font-size:16px;font-weight:800;background:light-dark(#fafafb,#202026)}
 .stop>h3 .ic{color:var(--mute);flex:none}.stop>h3 .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1054,8 +1054,9 @@ function proxPinta(html) {
 }
 // Al deslizar no se pierde nada: los minutos se quedan en una tira arriba cuando la cabecera ya no se ve, y sobre la barra de
 // abajo una línea dice lo primero que queda tapado (dónde bajas, los de «Luego»…); al tocarla, baja hasta ahí.
-let asomaA = null, asomaEn = 0;
-function asoma() {
+let asomaA = null, asomaEn = 0, encajaYa = false, encajado = '';
+function asoma(e) {
+  if (!e || e.type !== 'scroll') encajaYa = true;
   if (asomaEn) return;
   asomaEn = requestAnimationFrame(() => {
     asomaEn = 0;
@@ -1071,25 +1072,38 @@ function asoma() {
     const filas = [...$('list').querySelectorAll('.hero .fila, .hero .vleg, .hero .ride, .hero .luego')];
     const tapada = (y) => filas.find((f) => { const r = f.getBoundingClientRect(); return (f.matches('.luego') ? r.bottom - 10 : r.top + 26) > y; }); // con el título a la vista, basta
     asomaA = tapada(tope) && tapada(tope - 34);
-    // «Tu parada» cortada por la barra, con solo el borde a la vista: baja entera y la línea de abajo dice que está.
-    // El hueco que deja se reparte entre las filas del viaje; «Subes en» y «Bajas en» van juntas y cuentan como una.
-    const gh = $('list').querySelector('.gh'), tj = gh && gh.nextElementSibling, he = $('list').querySelector('.hero');
-    if (gh && tj && he) {
-      const n = he.children.length - (he.querySelector('.lgh') ? 2 : 1) - (he.querySelector('.fila + .ride') ? 1 : 0), aire = parseFloat(he.style.getPropertyValue('--aire')) || 0;
-      const y0 = gh.getBoundingClientRect().top + scrollY - (parseFloat(gh.style.marginTop) || 10) - n * aire;
-      const falta = tope < Infinity ? tope + 14 - y0 : 0, alto = tj.getBoundingClientRect().top - gh.getBoundingClientRect().top;
-      const corta = falta > 24 && y0 + 10 + alto + 110 > tope, a = corta ? Math.min(14, Math.max(0, Math.floor((falta - 64) / n))) : 0;
-      const mt = corta ? Math.ceil(falta - n * a) + 'px' : '';
-      if (a !== aire) he.style.setProperty('--aire', a + 'px');
-      if (gh.style.marginTop !== mt) gh.style.marginTop = mt;
-      if (!asomaA && gh.getBoundingClientRect().top > tope - 34 && he.getBoundingClientRect().bottom < tope - 26) asomaA = gh;
-    }
+    if (encajaYa) { encajaYa = false; encaja(); }
+    const gh = $('list').querySelector('.gh'), he = $('list').querySelector('.hero');
+    if (gh && he && !asomaA && gh.getBoundingClientRect().top > tope - 34 && he.getBoundingClientRect().bottom < tope - 26) asomaA = gh;
     b.hidden = !asomaA;
     if (!asomaA) return;
     const lg = asomaA.matches('.luego');
     const t = lg ? '<span>' + esc($('lg-t').textContent) + '</span>' + [...asomaA.children].slice(0, 2).map((x) => x.querySelector('.chip').outerHTML + '<b>' + esc(x.querySelector('b').textContent) + '</b>').join('') : (asomaA.matches('.vleg') ? asomaA.querySelector('.chip').outerHTML : '') + '<b>' + esc((asomaA.querySelector('b') || asomaA).textContent) + '</b>';
     if (b.dataset.t !== t) { b.dataset.t = t; b.innerHTML = '<span class="tx">' + t + '</span>' + ICON.chev; }
   });
+}
+// «Tu parada» cortada por la barra, con solo el borde a la vista: baja entera y la línea de abajo dice que está.
+// El hueco que deja se reparte entre las filas del viaje (--aire).
+// Cambia el alto de la página, así que nunca al deslizar: el navegador recoloca el scroll (iOS 27 también), eso es otro
+// «scroll», y la pantalla se quedaba temblando (Yomer, 2 ene). Por lo mismo se mide con la barra de Safari desplegada (svh),
+// y cuánto baja el título por cada píxel de --aire se mide, no se calcula.
+function encaja() {
+  const gh = $('list').querySelector('.gh'), tj = gh && gh.nextElementSibling, he = $('list').querySelector('.hero'), barra = document.querySelector('.acc');
+  if (!gh || !tj || !he || !barra.offsetHeight) return;
+  const regla = document.createElement('div'); regla.style.cssText = 'position:absolute;visibility:hidden;height:100vh;height:100svh'; document.body.appendChild(regla);
+  const tope = getComputedStyle(barra).position === 'fixed' ? regla.offsetHeight - barra.offsetHeight : Infinity; regla.remove();
+  const en = $('list').style; // en #list y no en sus hijos: al repintar se les quitaba y la página daba un salto
+  const arriba = () => gh.getBoundingClientRect().top - he.getBoundingClientRect().top;
+  const estado = () => [tope, he.getBoundingClientRect().top + scrollY, arriba(), tj.getBoundingClientRect().top - gh.getBoundingClientRect().top, en.getPropertyValue('--aire'), en.getPropertyValue('--baja')].map((x) => (typeof x === 'number' ? Math.round(x) : x)).join('|');
+  if (estado() === encajado) return;
+  const pon = (a, baja) => { en.setProperty('--aire', a + 'px'); en.setProperty('--baja', baja + 'px'); };
+  pon(14, 10); const con = arriba();
+  pon(0, 10); const sin = arriba(), n = (con - sin) / 14;
+  const y0 = he.getBoundingClientRect().top + scrollY + sin - 10, alto = tj.getBoundingClientRect().top - gh.getBoundingClientRect().top; // 10: el margen de .gh (--baja)
+  const falta = tope < Infinity ? tope + 14 - y0 : 0, corta = falta > 24 && y0 + 10 + alto + 110 > tope;
+  const a = corta && n > 0 ? Math.min(14, Math.max(0, Math.floor((falta - 64) / n))) : 0;
+  pon(a, corta ? Math.ceil(falta - n * a) : 10);
+  encajado = estado();
 }
 addEventListener('scroll', asoma, { passive: true }); addEventListener('resize', asoma);
 $('asoma').onclick = () => {
